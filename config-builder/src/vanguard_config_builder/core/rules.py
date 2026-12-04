@@ -14,6 +14,13 @@ It works on the legacy-shaped plain dicts (``CvarDatabase.as_legacy_dict()``
 / ``as_legacy_rules()``) because that is what the validator, GUI and
 CLI already pass around.
 
+Every check returns ``Issue`` objects (strings with a ``severity``,
+see ``core.issues``). Unmet ``requires`` and deprecated cvars are
+always warnings — the config still works, a setting is just ignored or
+living on borrowed time. Top-level rules carry their own severity
+(``severity:`` in cvars.yaml, default per kind in
+``DEFAULT_RULE_SEVERITY``).
+
 Everything here is pure (no I/O, no tkinter) so the validator, the CLI
 and the GUI hint can share one implementation and the headless test
 suite can cover it.
@@ -25,7 +32,12 @@ import operator
 from collections.abc import Callable
 from typing import Any
 
-from .cvar_database import DEFAULT_INCREASING_MESSAGE, DEFAULT_REQUIREMENT_MESSAGE
+from .cvar_database import (
+    DEFAULT_INCREASING_MESSAGE,
+    DEFAULT_REQUIREMENT_MESSAGE,
+    DEFAULT_RULE_SEVERITY,
+)
+from .issues import SEVERITY_WARNING, Issue, Severity
 
 # Operator symbol (as written in cvars.yaml) -> Python comparison.
 _OPS: dict[str, Callable[[Any, Any], bool]] = {
@@ -117,13 +129,17 @@ def requirement_met(
 def check_requirements(
     values: dict[str, Any],
     cvars: dict[str, dict[str, Any]],
-) -> list[str]:
+) -> list[Issue]:
     """Return one warning per active cvar whose requirement is unmet.
+
+    Always severity ``warning``: the dependent cvar is merely ignored
+    by the mod while its prerequisite is off — nothing breaks, the
+    admin just wastes a setting.
 
     Iterates *values* (not the whole table) so the warnings follow the
     order of the config, matching the per-cvar checks in the validator.
     """
-    issues: list[str] = []
+    issues: list[Issue] = []
     for name, value in values.items():
         meta = cvars.get(name)
         # ``.get`` with a default: hand-built legacy tables (tests,
@@ -136,21 +152,24 @@ def check_requirements(
             if requirement_met(req, values, cvars) is not False:
                 continue
             template = req.get("message") or DEFAULT_REQUIREMENT_MESSAGE
-            issues.append(template.format(
+            issues.append(Issue(template.format(
                 cvar=name,
                 value=value,
                 required_cvar=req["cvar"],
                 required_value=req["value"],
                 actual=values[req["cvar"]],
-            ))
+            ), SEVERITY_WARNING))
     return issues
 
 
 def check_deprecated(
     values: dict[str, Any],
     cvars: dict[str, dict[str, Any]],
-) -> list[str]:
+) -> list[Issue]:
     """Warn about deprecated cvars that are actually in use.
+
+    Severity ``warning``: the cvar still works in the current mod
+    release; the warning is advance notice, not a defect.
 
     "In use" = active in the ``is_active`` sense (value differs from
     ``inactive_value`` / ``default``). The GUI always holds every cvar,
@@ -158,17 +177,18 @@ def check_deprecated(
     that explicitly sets a deprecated cvar to a non-default value is
     what will break once the cvar is removed.
     """
-    issues: list[str] = []
+    issues: list[Issue] = []
     for name, value in values.items():
         meta = cvars.get(name)
         # ``.get``: hand-built legacy tables predate the key.
         if not meta or not meta.get("deprecated"):
             continue
         if is_active(value, meta):
-            issues.append(
+            issues.append(Issue(
                 f"{name} is deprecated and may be removed in a future "
-                f"VanguardMod release"
-            )
+                f"VanguardMod release",
+                SEVERITY_WARNING,
+            ))
     return issues
 
 
@@ -214,26 +234,37 @@ def condition_holds(
     return _OPS[cond["op"]](actual, expected)
 
 
+def rule_severity(rule: dict[str, Any]) -> Severity:
+    """Severity of a plain-dict *rule*: its ``severity`` or the kind default.
+
+    Rules from the loader always carry ``severity`` (the pydantic model
+    fills in the per-kind default). Hand-built dicts in tests and
+    scripts may omit it — or pass ``None`` — and then get the same
+    default the YAML would have given them.
+    """
+    return rule.get("severity") or DEFAULT_RULE_SEVERITY[rule["kind"]]
+
+
 def _check_conflict(
     rule: dict[str, Any],
     values: dict[str, Any],
     cvars: dict[str, dict[str, Any]],
-) -> list[str]:
-    """One warning when every condition of a ``conflict`` rule holds."""
+) -> list[Issue]:
+    """One issue when every condition of a ``conflict`` rule holds."""
     if not all(condition_holds(c, values, cvars) for c in rule["when"]):
         return []
     # Placeholders are the condition cvar names; all of them are
     # present in *values* here because every condition held.
     fields = {c["cvar"]: values[c["cvar"]] for c in rule["when"]}
-    return [rule["message"].format(**fields)]
+    return [Issue(rule["message"].format(**fields), rule_severity(rule))]
 
 
 def _check_increasing(
     rule: dict[str, Any],
     values: dict[str, Any],
     cvars: dict[str, dict[str, Any]],
-) -> list[str]:
-    """One warning per adjacent out-of-order pair of an ``increasing`` rule.
+) -> list[Issue]:
+    """One issue per adjacent out-of-order pair of an ``increasing`` rule.
 
     Only cvars present in *values* with a coercible number take part;
     the remaining ones are compared with their nearest present
@@ -250,23 +281,24 @@ def _check_increasing(
         present.append((name, values[name], number))
 
     template = rule.get("message") or DEFAULT_INCREASING_MESSAGE
-    issues: list[str] = []
+    severity = rule_severity(rule)
+    issues: list[Issue] = []
     # Adjacent pairs; ``strict=False`` because the second sequence is
     # deliberately one shorter (py3.10+ keyword, target is py310).
     for (lo_name, lo_raw, lo_num), (hi_name, hi_raw, hi_num) in zip(
         present, present[1:], strict=False,
     ):
         if not lo_num < hi_num:
-            issues.append(template.format(
+            issues.append(Issue(template.format(
                 lower=lo_name, lower_value=lo_raw,
                 higher=hi_name, higher_value=hi_raw,
-            ))
+            ), severity))
     return issues
 
 
 # Rule kind (``kind:`` in cvars.yaml) -> evaluator. Adding a kind means
 # a schema model in cvar_database.py plus one entry here.
-_RULE_CHECKERS: dict[str, Callable[..., list[str]]] = {
+_RULE_CHECKERS: dict[str, Callable[..., list[Issue]]] = {
     "conflict": _check_conflict,
     "increasing": _check_increasing,
 }
@@ -276,7 +308,7 @@ def check_rules(
     values: dict[str, Any],
     cvars: dict[str, dict[str, Any]],
     rules: list[dict[str, Any]],
-) -> list[str]:
+) -> list[Issue]:
     """Evaluate the top-level ``rules`` list in YAML order.
 
     Args:
@@ -285,9 +317,10 @@ def check_rules(
         rules: Plain-dict rules (``CvarDatabase.as_legacy_rules()``).
 
     Returns:
-        Warning strings, rules in declaration order.
+        Issues (each with the rule's severity), rules in declaration
+        order.
     """
-    issues: list[str] = []
+    issues: list[Issue] = []
     for rule in rules:
         issues.extend(_RULE_CHECKERS[rule["kind"]](rule, values, cvars))
     return issues

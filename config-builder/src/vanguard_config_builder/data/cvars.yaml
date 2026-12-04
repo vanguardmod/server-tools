@@ -540,9 +540,12 @@ cvars:
 # Checks that involve several cvars and don't fit the per-cvar `requires`
 # field. Evaluated in this order by core/rules.py; format reference in
 # docs/CVAR_DATABASE_SCHEMA.md ("Cross-cvar rules").
-#   kind: conflict    -> warn when ALL `when` conditions hold
-#   kind: increasing  -> warn when the listed numeric cvars are not
-#                        strictly increasing
+#   kind: conflict    -> report when ALL `when` conditions hold
+#                        (default severity: warning)
+#   kind: increasing  -> report when the listed numeric cvars are not
+#                        strictly increasing (default severity: error)
+# Optional `severity: error|warning` per rule overrides the default;
+# errors fail `validate` / `generate`, warnings are only printed.
 # A cvar missing from the config never triggers a rule (layered configs).
 # =============================================================================
 rules:
@@ -550,6 +553,9 @@ rules:
   # Moved here from the hard-coded v0.1.0 validator; message unchanged.
   - id: high-fps-without-antilag
     kind: conflict
+    # Warning (the kind default, spelled out): unusual but playable —
+    # some LAN setups run high fps without lag compensation on purpose.
+    severity: warning
     description: >-
       At 40+ server fps lag compensation is what keeps hit registration
       fair; turning it off there is almost always an oversight.
@@ -563,6 +569,9 @@ rules:
   # unreachable (see vanguard docs/VG_FUN_MODE.md, v0.7.3).
   - id: vg-fun-falldmg-delta-order
     kind: increasing
+    # Error (the kind default, spelled out): an out-of-order pair makes
+    # a damage band unreachable — broken gameplay, not a style issue.
+    severity: error
     description: >-
       Landing thresholds must keep short < 10 < 15 < 25 < 50 < die.
     cvars:

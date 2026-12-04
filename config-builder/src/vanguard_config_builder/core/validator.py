@@ -7,12 +7,19 @@ Extracted from `main.py` during Phase 2 (M3). Since Phase 3 every
 cross-cvar check is data-driven: per-cvar ``requires`` and the
 top-level ``rules:`` list in ``cvars.yaml``, evaluated by
 ``core.rules``. This module only does the per-cvar type/range checks
-and then delegates. (Severity levels are still a TODO.)
+and then delegates.
 
-The validator returns a list of human-readable issue strings. Callers
-decide how to surface them (the GUI renders them in the validation
-panel; the CLI's ``validate`` subcommand prints them and exits non-zero
-when the list is non-empty).
+The validator returns a list of ``Issue`` objects — human-readable
+strings that also carry a ``severity`` (``core.issues``):
+
+* errors — wrong type, unparseable value, out of range, not an enum
+  option, and rules declared/defaulting to ``severity: error``;
+* warnings — unknown cvars, unmet ``requires``, deprecated cvars in
+  use, and ``conflict`` rules (unless declared ``error``).
+
+Callers decide how to surface them: the GUI colours errors red and
+warnings orange; the CLI's ``validate`` / ``generate`` fail (exit 2)
+only on errors unless ``--warnings-as-errors`` is given.
 """
 
 from __future__ import annotations
@@ -20,6 +27,7 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Any
 
+from .issues import SEVERITY_ERROR, SEVERITY_WARNING, Issue
 from .rules import check_deprecated, check_requirements, check_rules
 
 
@@ -44,7 +52,7 @@ def validate(
     values: dict[str, Any],
     cvars: dict[str, dict[str, Any]],
     rules: list[dict[str, Any]] | None = None,
-) -> list[str]:
+) -> list[Issue]:
     """Return a list of human-readable validation issues.
 
     Args:
@@ -59,27 +67,39 @@ def validate(
             run without any top-level rules.
 
     Returns:
-        Empty list when *values* is fully valid. Otherwise one short
-        string per problem, suitable for direct rendering in a status
-        panel or CLI output.
+        Empty list when *values* is fully valid. Otherwise one
+        ``Issue`` per problem — a plain-text message (it *is* a
+        ``str``) suitable for direct rendering in a status panel or CLI
+        output, plus ``.severity``. Order: per-cvar checks in config
+        order, then requires, deprecated, rules.
     """
-    issues: list[str] = []
+    issues: list[Issue] = []
+
+    # Shorthand: every per-cvar type/range problem below is an error —
+    # the engine would reject, clamp or misread the value, so the
+    # config does not do what it says.
+    def error(message: str) -> None:
+        issues.append(Issue(message, SEVERITY_ERROR))
 
     for cvar, value in values.items():
         meta = cvars.get(cvar)
         if not meta:
-            issues.append(f"unknown cvar: {cvar}")
+            # Warning, not error: real-world cfgs legitimately set
+            # engine/other-mod cvars this database doesn't describe,
+            # and the generator preserves them verbatim. A typo'd name
+            # is still surfaced, just without failing CI.
+            issues.append(Issue(f"unknown cvar: {cvar}", SEVERITY_WARNING))
             continue
 
         if meta["type"] == "int":
             try:
                 ivalue = int(value)
             except (TypeError, ValueError):
-                issues.append(f"{cvar}: value '{value}' is not an integer")
+                error(f"{cvar}: value '{value}' is not an integer")
                 continue
             rng = meta["range"]
             if rng and not (rng[0] <= ivalue <= rng[1]):
-                issues.append(
+                error(
                     f"{cvar}: value {ivalue} out of range "
                     f"[{rng[0]}..{rng[1]}]"
                 )
@@ -88,23 +108,23 @@ def validate(
             try:
                 fvalue = float(value)
             except (TypeError, ValueError):
-                issues.append(f"{cvar}: value '{value}' is not a number")
+                error(f"{cvar}: value '{value}' is not a number")
                 continue
             rng = meta["range"]
             if rng and not (rng[0] <= fvalue <= rng[1]):
-                issues.append(
+                error(
                     f"{cvar}: value {fvalue:g} out of range "
                     f"[{rng[0]:g}..{rng[1]:g}]"
                 )
 
         elif meta["type"] == "bool":
             if value not in (0, 1, "0", "1"):
-                issues.append(f"{cvar}: bool must be 0 or 1, got '{value}'")
+                error(f"{cvar}: bool must be 0 or 1, got '{value}'")
 
         elif meta["type"] == "enum":
             options = meta["range"] or []
             if value not in options:
-                issues.append(
+                error(
                     f"{cvar}: value '{value}' not in {options}"
                 )
 

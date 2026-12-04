@@ -15,7 +15,11 @@ modularization roadmap.
   Practice/Scrim
 - Live preview pane that re-renders the `server.cfg` as you type
 - Real-time validation (range checks, enum membership, basic
-  cross-cvar sanity rules)
+  cross-cvar sanity rules) with two severity levels: **errors** (red —
+  the config is broken) and **warnings** (orange — works, but probably
+  unintended); the panel title counts both. On the CLI only errors make
+  `validate` / `generate` exit `2`; `--warnings-as-errors` makes
+  warnings fail too
 - Import existing `server.cfg` files and edit them
 - Export with optional metadata header (date, profile, tool version)
 - Tooltips on every cvar field (hover or keyboard focus): full
@@ -62,8 +66,9 @@ That's it. The GUI opens with the default values pre-filled.
    updates and the preview on the right re-renders
 2. Switch to the **Server Identity** tab and set `sv_hostname` and
    `rconpassword`
-3. Watch the validation panel below the preview — it flashes warnings
-   the moment you set an out-of-range value
+3. Watch the validation panel below the preview — it lists problems
+   the moment you set an out-of-range value: errors in red, warnings
+   in orange, with the counts in the panel title
 4. Click **Export...** to save to disk
 
 To round-trip an existing config: **File → Import server.cfg...**,

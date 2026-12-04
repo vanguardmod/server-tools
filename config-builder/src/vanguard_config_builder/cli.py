@@ -23,9 +23,18 @@ src/-layout repackage; until then the CLI is reachable as
 ``python cli.py ...``.
 
 Exit codes:
-  0  success
-  2  validation issues found (``validate``, or ``generate --strict``)
+  0  success — possibly with warnings printed
+  2  validation errors found (``validate``, or ``generate`` with its
+     default ``--strict``); with ``--warnings-as-errors`` warnings
+     count too
   3  IO / configuration error (file not found, profile not found, …)
+
+Severities (see ``core.issues``): errors mean the config is broken
+(bad type/range/option, ordering rules); warnings mean it works but is
+probably unintended (unknown cvar, unmet ``requires``, deprecated cvar,
+conflict rules). Only errors fail a run by default so CI pipelines
+don't break on hints; ``--warnings-as-errors`` restores the pre-0.4
+"every issue fails" behaviour.
 """
 
 from __future__ import annotations
@@ -45,6 +54,14 @@ from .core.cvar_database import (
     CvarDatabaseError,
     default_database_path,
     load_cvar_database,
+)
+from .core.issues import (
+    errors_only,
+    is_failure,
+    severity_of,
+    sort_by_severity,
+    summarize,
+    warnings_only,
 )
 from .core.profiles import (
     ProfileError,
@@ -81,14 +98,20 @@ def cmd_generate(
 
     if args.strict:
         issues = validate(resolved.values, legacy_cvars, rules)
-        if issues:
-            print(f"error: profile {args.profile!r} has validation issues:",
-                  file=sys.stderr)
-            for issue in issues:
-                print(f"  - {issue}", file=sys.stderr)
+        if is_failure(issues, args.warnings_as_errors):
+            print(f"error: profile {args.profile!r} has validation issues "
+                  f"({summarize(issues)}):", file=sys.stderr)
+            _print_issues(issues, sys.stderr)
             print("hint: re-run with --no-strict to write anyway",
                   file=sys.stderr)
             return EXIT_VALIDATION
+        if issues:
+            # Warnings only (and not --warnings-as-errors): write the
+            # file, but don't hide the hints — they go to stderr so a
+            # ``-o /dev/stdout``-style pipeline stays clean.
+            print(f"warning: profile {args.profile!r}: {summarize(issues)}:",
+                  file=sys.stderr)
+            _print_issues(issues, sys.stderr)
 
     cfg_text = generate_cfg(
         resolved.values,
@@ -109,6 +132,16 @@ def cmd_generate(
     return EXIT_SUCCESS
 
 
+def _print_issues(issues: list[str], stream: Any) -> None:
+    """Print *issues* as ``  - [severity] message`` lines, errors first.
+
+    The bracketed severity keeps the line greppable (``grep '\\[error\\]'``)
+    and readable without colour, which a CI log may not have.
+    """
+    for issue in sort_by_severity(issues):
+        print(f"  - [{severity_of(issue)}] {issue}", file=stream)
+
+
 def cmd_validate(
     args: argparse.Namespace,
     legacy_cvars: dict[str, dict[str, Any]],
@@ -123,13 +156,26 @@ def cmd_validate(
 
     values = parse_cfg(text, legacy_cvars)
     issues = validate(values, legacy_cvars, rules)
+    failed = is_failure(issues, args.warnings_as_errors)
 
     if args.format == "json":
         json.dump(
             {
                 "file": str(args.file),
-                "valid": not issues,
-                "issues": issues,
+                # ``valid`` mirrors the exit code: false exactly when
+                # the run fails (errors, or any issue with
+                # --warnings-as-errors). Scripts that only look at this
+                # flag get the same answer as ``$?``.
+                "valid": not failed,
+                "warnings_as_errors": args.warnings_as_errors,
+                "error_count": len(errors_only(issues)),
+                "warning_count": len(warnings_only(issues)),
+                # Since 0.4: objects with severity instead of bare
+                # strings, config order preserved.
+                "issues": [
+                    {"severity": severity_of(i), "message": str(i)}
+                    for i in issues
+                ],
                 "cvar_count": len(values),
             },
             sys.stdout,
@@ -137,14 +183,19 @@ def cmd_validate(
         )
         sys.stdout.write("\n")
     else:
-        if issues:
-            print(f"{args.file}: {len(issues)} issue(s):")
-            for issue in issues:
-                print(f"  - {issue}")
+        if failed:
+            print(f"{args.file}: FAILED ({summarize(issues)}):")
+            _print_issues(issues, sys.stdout)
+        elif issues:
+            # Warnings only: still "OK" (exit 0), but list them so the
+            # admin sees the hints.
+            print(f"{args.file}: OK with warnings ({len(values)} cvars, "
+                  f"{summarize(issues)}):")
+            _print_issues(issues, sys.stdout)
         else:
             print(f"{args.file}: OK ({len(values)} cvars)")
 
-    return EXIT_VALIDATION if issues else EXIT_SUCCESS
+    return EXIT_VALIDATION if failed else EXIT_SUCCESS
 
 
 def cmd_list_profiles(ps: ProfileSet) -> int:
@@ -295,8 +346,20 @@ def build_parser() -> argparse.ArgumentParser:
         "--strict",
         action=argparse.BooleanOptionalAction,
         default=True,
-        help="Fail with exit 2 if validation finds issues "
-             "(default: enabled; pass --no-strict to write anyway)",
+        help="Validate before writing and fail with exit 2 on errors "
+             "(default: enabled; pass --no-strict to write anyway). "
+             "Warnings are printed but don't block the write unless "
+             "--warnings-as-errors is given",
+    )
+    # Named --warnings-as-errors (compiler convention) rather than
+    # a second meaning of --strict: generate already uses --strict for
+    # "validate before writing", and the flag must read the same on
+    # both subcommands.
+    g.add_argument(
+        "--warnings-as-errors",
+        action="store_true",
+        help="With --strict: treat warnings like errors (exit 2, "
+             "nothing written)",
     )
 
     # ---- validate -------------------------------------------------------
@@ -306,13 +369,17 @@ def build_parser() -> argparse.ArgumentParser:
         description=(
             "Parse FILE, check every cvar against the schema (type, "
             "range, enum membership) and the cross-cvar sanity rules, "
-            "and report issues. Exits non-zero when issues are found."
+            "and report issues as errors or warnings. Exits 2 when "
+            "errors are found; warnings are printed but exit 0 unless "
+            "--warnings-as-errors is given."
         ),
     )
     v.add_argument("file", type=Path, metavar="FILE",
                    help="Path to a server.cfg file")
     v.add_argument("--format", choices=["text", "json"], default="text",
                    help="Output format (default: text)")
+    v.add_argument("--warnings-as-errors", action="store_true",
+                   help="Exit 2 on warnings too, not only on errors")
 
     # ---- list-profiles --------------------------------------------------
     sub.add_parser(

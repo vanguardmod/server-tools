@@ -15,6 +15,8 @@ scripts) keep working without code changes:
 * ``PROFILES`` — flat dict of profile-name -> values dict, with each
   profile resolved through its ``extends`` chain.
 * ``__version__`` — tool version string.
+* ``Issue`` — the validator's result type: a message string with a
+  ``severity`` (``"error"`` / ``"warning"``).
 * ``generate_cfg``, ``parse_cfg``, ``validate`` — the same wrapper
   functions the GUI calls; they delegate to ``core/`` and inject the
   module-level cvar table.
@@ -35,6 +37,7 @@ from typing import Any
 from .core.cfg_generator import generate_cfg as _generate_cfg
 from .core.cfg_parser import parse_cfg as _parse_cfg
 from .core.cvar_database import default_database_path, load_cvar_database
+from .core.issues import Issue
 from .core.profiles import ProfileSet, default_profiles_path, load_profile_set
 from .core.validator import _bundled_rules
 from .core.validator import validate as _validate
@@ -186,8 +189,12 @@ def parse_cfg(text: str) -> dict[str, Any]:
     return _parse_cfg(text, CVARS)
 
 
-def validate(values: dict[str, Any]) -> list[str]:
-    """Return a list of human-readable validation issues."""
+def validate(values: dict[str, Any]) -> list[Issue]:
+    """Return a list of validation issues (strings with ``.severity``).
+
+    ``Issue`` is a ``str`` subclass, so pre-severity callers that treat
+    the result as ``list[str]`` keep working unchanged.
+    """
     return _validate(values, CVARS, RULES)
 
 
@@ -203,6 +210,7 @@ def main() -> int:
 __all__ = [
     "CATEGORIES",
     "CVARS",
+    "Issue",
     "PROFILES",
     "RULES",
     "__version__",

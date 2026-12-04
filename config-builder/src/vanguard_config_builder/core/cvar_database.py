@@ -30,6 +30,9 @@ from typing import Annotated, Any, Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
+# Severity vocabulary shared with the validator (rule ``severity:``).
+from .issues import SEVERITY_ERROR, SEVERITY_WARNING, Severity
+
 
 # ---------------------------------------------------------------------------
 # Errors
@@ -258,6 +261,24 @@ ORDERING_OPS = ("<", "<=", ">", ">=")
 # Placeholders an ``increasing`` rule's message template may use.
 INCREASING_MESSAGE_FIELDS = ("lower", "lower_value", "higher", "higher_value")
 
+# Severity a rule gets when its YAML entry has no ``severity:`` key.
+#
+# * ``conflict`` -> warning: conflict rules describe *unusual*
+#   combinations (e.g. 40+ server fps with antilag off). The server
+#   runs fine; the admin may have a reason. Rules describing a truly
+#   broken combination can opt in with ``severity: error``.
+# * ``increasing`` -> error: increasing rules exist for thresholds the
+#   mod evaluates as consecutive bands; an out-of-order pair makes a
+#   band unreachable, i.e. the game behaves wrongly. Opt out with
+#   ``severity: warning`` for purely cosmetic orderings.
+#
+# Read by the pydantic defaults below and by ``core.rules`` for
+# hand-built rule dicts without the key, so both paths agree.
+DEFAULT_RULE_SEVERITY: dict[str, Severity] = {
+    "conflict": SEVERITY_WARNING,
+    "increasing": SEVERITY_ERROR,
+}
+
 # Fallback wording for an ``increasing`` rule without ``message``.
 DEFAULT_INCREASING_MESSAGE = (
     "{higher} ({higher_value}) must be greater than {lower} ({lower_value})"
@@ -300,6 +321,9 @@ class ConflictRule(_RuleBase):
     """
 
     kind: Literal["conflict"]
+    # ``error`` fails validate/generate, ``warning`` (default) is only
+    # reported; see ``DEFAULT_RULE_SEVERITY`` for the reasoning.
+    severity: Severity = DEFAULT_RULE_SEVERITY["conflict"]
     when: list[Condition] = Field(min_length=1)
     # Warning text; a ``str.format`` template whose placeholders are
     # the names of the cvars in ``when`` (rendered with their values).
@@ -316,6 +340,9 @@ class IncreasingRule(_RuleBase):
     """
 
     kind: Literal["increasing"]
+    # Default ``error``: an out-of-order threshold breaks game
+    # behaviour (see ``DEFAULT_RULE_SEVERITY``).
+    severity: Severity = DEFAULT_RULE_SEVERITY["increasing"]
     cvars: list[str] = Field(min_length=2)
     # Template with ``INCREASING_MESSAGE_FIELDS`` placeholders; one
     # warning is emitted per out-of-order adjacent pair.
