@@ -22,3 +22,4 @@ overrides:
   team_maxFieldops: 1
   team_maxCovertops: 1
   vanguard_netcode_profile: cup
+  vg_fun: 0                     # cup-orthodox: every vg_fun_* cvar ignored

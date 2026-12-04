@@ -9,6 +9,23 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+### Added
+
+- **`float` cvar type** (database schema, cfg parser, validator, GUI
+  Spinbox). Needed for VanguardMod tunables such as `38.75` or `0.75`.
+- **"Fun Mode (vg_fun)" category** with all 21 VanguardMod `vg_fun`
+  cvars (v0.7.0 – v0.7.4): master switch, falldamage (damage, gib
+  threshold, Tier-2 landing thresholds and stun), double-jump and
+  fast-reload. Defaults equal the mod's engine values, so an untouched
+  config behaves exactly like cup mode.
+
+### Changed
+
+- `cup` profile sets `vg_fun 0` explicitly.
+- `public` profile enables `vg_fun 1` with the public falldamage values
+  recommended in the mod's `docs/VG_FUN_MODE.md` (-20% damage, no gib
+  on fall). Double-jump and fast-reload stay off.
+
 ### Planned
 
 - Tooltips on every cvar field with full doc + default value

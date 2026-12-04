@@ -88,6 +88,7 @@ class TestBundledProfiles:
             "vanguard_hitbox_debug": 0,
             "vanguard_netcode_profile": "cup",
             "vanguard_dev": 0,
+            "vg_fun": 0,
         }
 
     def test_public_resolves_to_v01_inline_dict(self) -> None:
@@ -114,6 +115,12 @@ class TestBundledProfiles:
             "vanguard_hitbox_debug": 0,
             "vanguard_netcode_profile": "public",
             "vanguard_dev": 0,
+            "vg_fun": 1,
+            "vg_fun_falldmg_dmg_10": 8,
+            "vg_fun_falldmg_dmg_15": 12,
+            "vg_fun_falldmg_dmg_25": 20,
+            "vg_fun_falldmg_dmg_50": 40,
+            "vg_fun_falldmg_gib_health": -300,
         }
 
     def test_scrim_resolves_to_v01_inline_dict(self) -> None:

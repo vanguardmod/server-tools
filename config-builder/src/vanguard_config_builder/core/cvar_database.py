@@ -92,6 +92,27 @@ class IntCvar(_CvarBase):
         return self
 
 
+class FloatCvar(_CvarBase):
+    """A floating-point cvar (multipliers, thresholds) with optional range."""
+
+    type: Literal["float"]
+    default: float
+    range: tuple[float, float] | None = None
+    common_values: list[float] | None = None
+
+    @model_validator(mode="after")
+    def _check_range(self) -> FloatCvar:
+        if self.range is not None:
+            lo, hi = self.range
+            if lo > hi:
+                raise ValueError(f"range[0]={lo} is greater than range[1]={hi}")
+            if not (lo <= self.default <= hi):
+                raise ValueError(
+                    f"default {self.default} outside range [{lo}..{hi}]"
+                )
+        return self
+
+
 class StringCvar(_CvarBase):
     """A free-form string cvar (server name, password, MOTD, ...)."""
 
@@ -129,7 +150,7 @@ class EnumCvar(_CvarBase):
 
 # Discriminated union — pydantic dispatches on the ``type`` field.
 Cvar = Annotated[
-    BoolCvar | IntCvar | StringCvar | EnumCvar,
+    BoolCvar | IntCvar | FloatCvar | StringCvar | EnumCvar,
     Field(discriminator="type"),
 ]
 
@@ -212,9 +233,9 @@ class CvarDatabase:
 
         The shape per cvar:
             {
-                "type":        "bool" | "int" | "string" | "enum",
+                "type":        "bool" | "int" | "float" | "string" | "enum",
                 "default":     <typed default>,
-                "range":       (lo, hi) for int / list[str] for enum / None,
+                "range":       (lo, hi) for int/float / list[str] for enum / None,
                 "category":    str,
                 "description": str,
                 "archive":     bool,
@@ -231,7 +252,7 @@ class CvarDatabase:
                 "archive": cvar.archive,
                 "secret": cvar.secret,
             }
-            if isinstance(cvar, IntCvar):
+            if isinstance(cvar, (IntCvar, FloatCvar)):
                 entry["range"] = cvar.range
             elif isinstance(cvar, EnumCvar):
                 # Legacy shape: `range` is the flat list of valid values

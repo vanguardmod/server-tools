@@ -71,7 +71,7 @@ Each entry has three fields:
 Category IDs must be unique. Every cvar must point at a declared
 category — the loader cross-checks this and rejects orphan references.
 
-## Cvars — the four types
+## Cvars — the five types
 
 Every cvar declaration shares a baseline of fields and adds type-
 specific keys. Unknown fields are rejected.
@@ -80,7 +80,7 @@ specific keys. Unknown fields are rejected.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `type` | enum | required | One of `bool`, `int`, `string`, `enum` |
+| `type` | enum | required | One of `bool`, `int`, `float`, `string`, `enum` |
 | `default` | type-dependent | required | Initial value used when no profile sets it |
 | `category` | string | required | Must match a declared category `id` |
 | `description` | string | required | Help text shown next to the field in the GUI |
@@ -122,6 +122,23 @@ sv_fps:
 
 The loader checks that `range[0] <= default <= range[1]` and that
 `range[0] <= range[1]`.
+
+### `float` (since config-builder 0.3.0)
+
+```yaml
+vg_fun_fastreload_multiplier:
+  type: float
+  default: 1.0
+  range: [0.1, 1.0]
+  category: fun
+  description: "Reload time multiplier (0.75 = 25% faster)"
+  archive: true
+```
+
+Same fields and loader checks as `int` (`range`, `common_values`), but
+values may have a fractional part. The parser coerces cfg values with
+`float()`, the validator reports non-numbers and out-of-range values,
+and the GUI renders a Spinbox with a 0.05 step when `range` is set.
 
 ### `string`
 
@@ -177,7 +194,7 @@ You'll see a message in the GUI dialog or in the CLI's stderr.
 ### Add a new cvar
 
 1. Pick the category. If it doesn't exist yet, see "Add a new category" below.
-2. Decide the type (`bool` / `int` / `string` / `enum`).
+2. Decide the type (`bool` / `int` / `float` / `string` / `enum`).
 3. Add the entry under `cvars:`. Keep it grouped near related cvars
    so the GUI ordering stays sensible.
 4. Provide a clear `description` — that's the helper text the admin

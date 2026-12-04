@@ -13,6 +13,15 @@ from vanguard_config_builder.core.validator import validate
 
 # Minimal cvar table covering each type plus the two cross-cvar rules.
 _CVARS: dict[str, dict[str, object]] = {
+    "mult": {
+        "type": "float",
+        "default": 1.0,
+        "range": (0.1, 1.0),
+        "category": "fun",
+        "description": "multiplier",
+        "archive": True,
+        "secret": False,
+    },
     "sv_fps": {
         "type": "int",
         "default": 20,
@@ -77,6 +86,19 @@ class TestValidator:
     # correctly first; the crash is in the trailing cross-check. Fix
     # together with the rule-engine rewrite — out of scope for M3
     # (pure refactor, no behavior change).
+
+    def test_float_in_range_is_clean(self) -> None:
+        assert validate({"mult": 0.75}, _CVARS) == []
+        assert validate({"mult": "0.5"}, _CVARS) == []
+
+    def test_float_out_of_range(self) -> None:
+        issues = validate({"mult": 2.5}, _CVARS)
+        assert len(issues) == 1
+        assert "out of range" in issues[0]
+
+    def test_float_not_a_number(self) -> None:
+        issues = validate({"mult": "fast"}, _CVARS)
+        assert issues == ["mult: value 'fast' is not a number"]
 
     def test_bool_invalid_value(self) -> None:
         issues = validate({"g_antilag": 7}, _CVARS)
