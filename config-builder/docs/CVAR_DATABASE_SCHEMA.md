@@ -87,8 +87,8 @@ specific keys. Unknown fields are rejected.
 | `description` | string | required | Help text shown next to the field in the GUI (truncated by the pane width) and in full in the field's tooltip |
 | `archive` | bool | `true` | Emit as `seta` (persisted across map changes) vs `set` (session-only) |
 | `secret` | bool | `false` | Render with masked input in the GUI; mark `[SECRET]` in CLI listings |
-| `since_version` | string | unset | VanguardMod release that introduced this cvar (e.g. `"v0.7.3"`); shown in the GUI tooltip |
-| `deprecated` | bool | `false` | Marks the cvar as scheduled for removal (no behavior yet) |
+| `since_version` | string | unset | VanguardMod release that introduced this cvar (e.g. `"v0.7.3"`). Shown as a small grey badge next to the name and in the tooltip in the GUI; `since=` marker and JSON field in `list-cvars` |
+| `deprecated` | bool | `false` | Marks the cvar as scheduled for removal: red struck-through name + "deprecated" badge in the GUI, `[DEPRECATED]` in `list-cvars`, and a validator warning when a config sets it to a non-default value |
 | `requires` | list | `[]` | Prerequisites: other cvars that must hold a given value for this one to take effect. See [Cross-cvar requirements](#cross-cvar-requirements-requires) |
 | `inactive_value` | type-dependent | `default` | The value at which this cvar does nothing; `requires` warnings are suppressed while the cvar sits at it |
 
@@ -378,10 +378,13 @@ categories:
 
 ### Mark a cvar deprecated
 
-Set `deprecated: true`. v0.2.0 doesn't change behavior based on this
-flag, but future versions will surface a warning in the GUI and CLI
-listings — keeping the field in the schema today means existing
-deployments are forward-compatible.
+Set `deprecated: true`. The GUI then shows the name struck through in
+red with a "deprecated" badge, `list-cvars` appends `[DEPRECATED]`,
+and the validator warns ("`X is deprecated and may be removed in a
+future VanguardMod release`") whenever a config sets the cvar to
+anything other than its default (or `inactive_value`). Untouched
+defaults don't warn, so keeping a deprecated cvar in the database for
+a transition period is harmless.
 
 ```yaml
 g_oldKnockbackHack:

@@ -48,6 +48,13 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 - `validate()` takes an optional `rules` argument (default: the bundled
   rules; `[]` disables them); the package exposes `RULES`; the CLI
   passes the rules of the database it loaded.
+- **`since_version` / `deprecated` surfaced**: the GUI shows a grey
+  version badge next to each cvar name and renders deprecated cvars
+  struck through in red with a "deprecated" badge (tooltip too);
+  `list-cvars` text output appends `since=…` / `[DEPRECATED]`, JSON
+  output gains `since_version`, `deprecated` and `requires`. The
+  validator warns when a config sets a deprecated cvar to a non-default
+  value.
 
 ### Changed
 
@@ -73,7 +80,6 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 - Switch GUI from tkinter to customtkinter for modern look
 - Live profile reload (re-pick up edits without restart)
-- Surface `since_version` / `deprecated` warnings in the GUI
 
 ## [0.2.0] — 2026-05-03
 

@@ -146,6 +146,32 @@ def check_requirements(
     return issues
 
 
+def check_deprecated(
+    values: dict[str, Any],
+    cvars: dict[str, dict[str, Any]],
+) -> list[str]:
+    """Warn about deprecated cvars that are actually in use.
+
+    "In use" = active in the ``is_active`` sense (value differs from
+    ``inactive_value`` / ``default``). The GUI always holds every cvar,
+    so warning on mere presence would flag untouched defaults; a cfg
+    that explicitly sets a deprecated cvar to a non-default value is
+    what will break once the cvar is removed.
+    """
+    issues: list[str] = []
+    for name, value in values.items():
+        meta = cvars.get(name)
+        # ``.get``: hand-built legacy tables predate the key.
+        if not meta or not meta.get("deprecated"):
+            continue
+        if is_active(value, meta):
+            issues.append(
+                f"{name} is deprecated and may be removed in a future "
+                f"VanguardMod release"
+            )
+    return issues
+
+
 def format_requirement(req: dict[str, Any]) -> str:
     """Short human form of a requirement, e.g. ``vg_fun=1``.
 

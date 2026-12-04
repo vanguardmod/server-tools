@@ -181,6 +181,14 @@ def cmd_list_cvars(args: argparse.Namespace, db: CvarDatabase) -> int:
                 "description": cvar.description,
                 "archive": cvar.archive,
                 "secret": cvar.secret,
+                # Phase 3: version / lifecycle / prerequisite metadata
+                # so scripts can e.g. list everything newer than a
+                # deployed mod release.
+                "since_version": cvar.since_version,
+                "deprecated": cvar.deprecated,
+                "requires": [
+                    {"cvar": r.cvar, "value": r.value} for r in cvar.requires
+                ],
             }
             for name, cvar in rows
         ]
@@ -192,10 +200,17 @@ def cmd_list_cvars(args: argparse.Namespace, db: CvarDatabase) -> int:
                   file=sys.stderr)
             return EXIT_SUCCESS
         for name, cvar in rows:
+            # Optional trailing markers; appended after the fixed
+            # columns so existing column-based parsers keep working.
+            markers = ""
+            if cvar.since_version:
+                markers += f"  since={cvar.since_version}"
+            if cvar.deprecated:
+                markers += " [DEPRECATED]"
             secret_marker = " [SECRET]" if cvar.secret else ""
             print(
                 f"{name:30s}  {cvar.type:8s}  {cvar.category:10s}  "
-                f"default={cvar.default!r}{secret_marker}"
+                f"default={cvar.default!r}{secret_marker}{markers}"
             )
     return EXIT_SUCCESS
 

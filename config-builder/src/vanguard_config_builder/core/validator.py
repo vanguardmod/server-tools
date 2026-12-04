@@ -20,7 +20,7 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Any
 
-from .rules import check_requirements, check_rules
+from .rules import check_deprecated, check_requirements, check_rules
 
 
 @lru_cache(maxsize=1)
@@ -113,6 +113,9 @@ def validate(
     # replaced the hard-coded v0.1.0 warmup check; g_warmup now declares
     # ``requires: [{cvar: g_doWarmup, value: 1}]`` with the old message.
     issues.extend(check_requirements(values, cvars))
+
+    # Phase 3: cvars marked ``deprecated: true`` that the config uses.
+    issues.extend(check_deprecated(values, cvars))
 
     # Top-level ``rules:`` (conflict / increasing). The v0.1.0
     # "sv_fps>=40 without g_antilag" check lives there now as rule

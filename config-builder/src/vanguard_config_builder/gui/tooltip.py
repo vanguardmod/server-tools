@@ -68,6 +68,11 @@ def format_cvar_tooltip(name: str, meta: dict[str, Any]) -> str:
     """
     lines: list[str] = [f"{name}  ({meta['type']})", meta["description"], ""]
 
+    # Deprecation goes right under the description: it is the most
+    # important fact about such a cvar, more than its default.
+    if meta.get("deprecated"):
+        lines[2:2] = ["DEPRECATED — scheduled for removal; avoid in new configs."]
+
     # Secret cvars (rcon / join passwords) default to "" anyway, but
     # never echo a default for them: the tooltip must not become a
     # place where a real password could ever be displayed.

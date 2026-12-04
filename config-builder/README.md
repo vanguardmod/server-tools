@@ -19,7 +19,10 @@ modularization roadmap.
 - Import existing `server.cfg` files and edit them
 - Export with optional metadata header (date, profile, tool version)
 - Tooltips on every cvar field (hover or keyboard focus): full
-  description, default, range / options, `since_version`
+  description, default, range / options, prerequisites, `since_version`
+- Cross-cvar checks declared in `data/cvars.yaml` (`requires` per cvar,
+  `rules:` list) with a live "needs X=V" hint in the GUI
+- VanguardMod version badges and deprecation markers per cvar
 
 ## Features (planned — TODO markers in code)
 

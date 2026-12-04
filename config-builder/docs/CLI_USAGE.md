@@ -204,8 +204,8 @@ whatever your `cvars.yaml` declares).
 | Flag | Description |
 |---|---|
 | `--category ID` | Show only cvars in this category. |
-| `--format text` (default) | Aligned columns: name, type, category, default, optional `[SECRET]` marker. |
-| `--format json` | Array of `{name, type, default, category, description, archive, secret}` objects. |
+| `--format text` (default) | Aligned columns: name, type, category, default, then optional markers: `[SECRET]`, `since=<VanguardMod version>`, `[DEPRECATED]`. |
+| `--format json` | Array of `{name, type, default, category, description, archive, secret, since_version, deprecated, requires}` objects. `since_version` is `null` for engine cvars; `requires` is a list of `{cvar, value}`. |
 
 ### Examples
 
@@ -216,6 +216,17 @@ sv_maxclients                   int       network     default=32
 g_antilag                       bool      network     default=1
 g_antiwarp                      bool      network     default=1
 vanguard_netcode_profile        enum      network     default='public'
+
+$ vanguard-config-builder list-cvars --category fun | head -2
+vg_fun                          bool      fun         default=0  since=v0.7.0
+vg_fun_falldmg_dmg_10           int       fun         default=10  since=v0.7.1
+```
+
+List every cvar a server needs VanguardMod v0.7.3 or newer for:
+
+```bash
+vanguard-config-builder list-cvars --format json \
+  | jq -r '.[] | select(.since_version == "v0.7.3") | .name'
 ```
 
 Generate a documentation table from JSON:
