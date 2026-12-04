@@ -99,8 +99,10 @@ permissions:
 # Never run two release workflows for the same tag at the same time
 # (e.g. the tag push and a backfill): both edit the same release body.
 # Queued, not cancelled — a running release must be allowed to finish.
+# Test builds (dispatch without release_tag) touch no release, so each
+# gets its own group (the run id) and never waits behind another run.
 concurrency:
-  group: config-builder-release-${{ inputs.release_tag || github.ref }}
+  group: config-builder-release-${{ inputs.release_tag || (github.event_name == 'push' && github.ref) || github.run_id }}
   cancel-in-progress: false
 
 defaults:
