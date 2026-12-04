@@ -15,7 +15,9 @@ in; the current functions stay as the simple base.
 Phase 3: every row carries a hover/focus tooltip (``gui/tooltip.py``)
 with the full description, default, range/options and since_version.
 Rows of cvars with a ``requires`` declaration also get a small
-"needs X=V" hint label that the main window recolours live.
+"needs X=V" hint label that the main window recolours live. The name
+column shows the VanguardMod ``since_version`` as a small grey badge
+and marks ``deprecated`` cvars in red with a "deprecated" badge.
 
 TODO Phase 3: highlight row red when value is out of range.
 """
@@ -33,6 +35,8 @@ from .tooltip import Tooltip, format_cvar_tooltip
 # prerequisite is met, warning orange while the field is being ignored.
 HINT_COLOR_MET = "#666"
 HINT_COLOR_UNMET = "#c05000"
+# Name colour + badge colour for ``deprecated: true`` cvars.
+DEPRECATED_COLOR = "#b00020"
 
 
 def build_category_tab(
@@ -106,8 +110,34 @@ def build_cvar_row(
         The "needs X=V" hint label when the cvar declares ``requires``
         (so the main window can recolour it), otherwise ``None``.
     """
-    name_label = ttk.Label(parent, text=cvar, font=("TkDefaultFont", 9, "bold"))
-    name_label.grid(row=row, column=0, sticky=tk.W, padx=4, pady=2)
+    # Column 0: bold name plus optional badges in one frame, so the
+    # badges stay glued to the name instead of forming a new column.
+    name_cell = ttk.Frame(parent)
+    name_cell.grid(row=row, column=0, sticky=tk.W, padx=4, pady=2)
+    deprecated = bool(meta.get("deprecated"))
+    name_label = ttk.Label(
+        name_cell,
+        text=cvar,
+        # Overstrike + red is the conventional "don't use this" look.
+        font=("TkDefaultFont", 9, "bold overstrike" if deprecated else "bold"),
+        foreground=DEPRECATED_COLOR if deprecated else "",
+    )
+    name_label.pack(side=tk.LEFT)
+    badges: list[ttk.Label] = []
+    if deprecated:
+        badges.append(ttk.Label(
+            name_cell, text="deprecated",
+            font=("TkDefaultFont", 7, "bold"), foreground=DEPRECATED_COLOR,
+        ))
+    since = meta.get("since_version")
+    if since:
+        # Tells admins which mod release the server needs for this cvar.
+        badges.append(ttk.Label(
+            name_cell, text=since,
+            font=("TkDefaultFont", 7), foreground="#888",
+        ))
+    for badge in badges:
+        badge.pack(side=tk.LEFT, padx=(4, 0))
 
     if meta["type"] == "bool":
         widget: tk.Widget = ttk.Checkbutton(
@@ -170,7 +200,7 @@ def build_cvar_row(
     # One text, three anchors: the description column is often cut off
     # by the pane width, so the tooltip is the place to read it in full.
     tip_text = format_cvar_tooltip(cvar, meta)
-    for anchor in (name_label, widget, desc_label, hint):
+    for anchor in (name_label, widget, desc_label, hint, *badges):
         if anchor is not None:
             Tooltip(anchor, tip_text)
 
