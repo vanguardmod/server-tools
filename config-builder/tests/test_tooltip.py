@@ -43,6 +43,15 @@ class TestFormatCvarTooltip:
         text = format_cvar_tooltip("sv_fps", m.CVARS["sv_fps"])
         assert "Since:" not in text
 
+    def test_requires_line_lists_every_prerequisite(self) -> None:
+        text = format_cvar_tooltip(
+            "vg_fun_doublejump_height", m.CVARS["vg_fun_doublejump_height"],
+        )
+        assert "Requires: vg_fun=1, vg_fun_doublejump=1 (ignored otherwise)" in text
+
+    def test_no_requires_line_without_prerequisites(self) -> None:
+        assert "Requires:" not in format_cvar_tooltip("sv_fps", m.CVARS["sv_fps"])
+
     def test_bool_spells_out_values(self) -> None:
         text = format_cvar_tooltip("g_antilag", m.CVARS["g_antilag"])
         assert "Values:  0 = off, 1 = on" in text

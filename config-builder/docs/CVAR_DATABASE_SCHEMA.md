@@ -88,6 +88,8 @@ specific keys. Unknown fields are rejected.
 | `secret` | bool | `false` | Render with masked input in the GUI; mark `[SECRET]` in CLI listings |
 | `since_version` | string | unset | VanguardMod release that introduced this cvar (e.g. `"v0.7.3"`); shown in the GUI tooltip |
 | `deprecated` | bool | `false` | Marks the cvar as scheduled for removal (no behavior yet) |
+| `requires` | list | `[]` | Prerequisites: other cvars that must hold a given value for this one to take effect. See [Cross-cvar requirements](#cross-cvar-requirements-requires) |
+| `inactive_value` | type-dependent | `default` | The value at which this cvar does nothing; `requires` warnings are suppressed while the cvar sits at it |
 
 ### `bool`
 
@@ -174,6 +176,72 @@ vanguard_netcode_profile:
 
 `default` must equal one of the `options[*].value` entries.
 
+## Cross-cvar requirements (`requires`)
+
+Many cvars only matter while another cvar is switched on: `g_warmup`
+is ignored unless `g_doWarmup 1`, every `vg_fun_*` tunable is ignored
+unless `vg_fun 1`. Declare that with `requires`:
+
+```yaml
+vg_fun_doublejump_height:
+  type: int
+  default: 270
+  range: [0, 1000]
+  category: fun
+  description: "Vertical velocity of the second jump"
+  requires:
+    - { cvar: vg_fun, value: 1 }
+    - { cvar: vg_fun_doublejump, value: 1 }
+```
+
+Each entry has:
+
+| Field | Required | Description |
+|---|---|---|
+| `cvar` | yes | Name of the prerequisite cvar. Must exist in the database and must not be the cvar itself. |
+| `value` | yes | Value the prerequisite must hold. Checked against that cvar's type: `0`/`1` for bool (not `true`/`false`), within `range` for int/float, one of `options` for enum. |
+| `message` | no | Custom warning text, a template with the placeholders `{cvar}`, `{value}`, `{required_cvar}`, `{required_value}` and `{actual}`. Default: `{cvar} is set but {required_cvar}={actual} — {cvar} will be ignored (requires {required_cvar}={required_value})`. |
+
+### What the tool does with it
+
+- **Validator** (`validate`, `generate --strict`, GUI validation
+  panel): warns when the cvar is *active* — its value differs from
+  `inactive_value` (or from `default` when `inactive_value` is unset)
+  — **and** the prerequisite cvar is present in the config with a
+  different value. Two deliberate gaps:
+  - A cvar left at its inactive value never warns, so a cup config
+    with `vg_fun 0` and untouched `vg_fun_*` defaults is clean.
+  - If the prerequisite cvar is *missing* from the config, nothing is
+    reported: server configs are often layered (`exec base.cfg` sets
+    the switch), so the tool doesn't guess.
+- **GUI**: rows with `requires` show an italic `needs vg_fun=1` hint
+  before the description. It turns orange while the prerequisite is
+  not met (the field currently has no effect) and is grey otherwise.
+  The tooltip lists the prerequisites as well.
+
+### `inactive_value`
+
+Most cvars "do nothing" at their default, which is why
+`inactive_value` falls back to `default`. Set it when that is not
+true. `g_warmup` defaults to 30 seconds — an active warmup length — so
+it declares `inactive_value: 0`; only `g_warmup 0` is harmless while
+warmup is off:
+
+```yaml
+g_warmup:
+  type: int
+  default: 30
+  range: [0, 300]
+  requires:
+    - cvar: g_doWarmup
+      value: 1
+      message: "{cvar} is set but {required_cvar}={actual} — warmup will be ignored"
+  inactive_value: 0
+```
+
+The loader type-checks `inactive_value` like `default` and rejects
+circular chains (`a` requires `b` requires `a`).
+
 ## Common error messages
 
 The loader stops the tool at startup if `cvars.yaml` is malformed.
@@ -188,6 +256,11 @@ You'll see a message in the GUI dialog or in the CLI's stderr.
 | `bool default must be 0 or 1` | A `bool` cvar has a default like `true` (literal) or `2`. | Use the integer `0` or `1`. |
 | `default 'X' is not in options` | An `enum` cvar's `default` isn't one of its `options[*].value`. | Pick a value from the options list. |
 | `default N outside range [LO..HI]` | An `int` cvar's default falls outside its declared range. | Either widen the range or change the default. |
+| `cvar 'X' requires unknown cvar 'Y'` | A `requires` entry names a cvar that isn't declared. | Fix the typo or add the cvar. |
+| `cvar 'X' requires itself` | A `requires` entry points back at its own cvar. | Remove the entry. |
+| `cvar 'X' requires Y=V: ...` | The required value doesn't fit cvar `Y` (wrong type, out of range, not an option). | Use a legal value of `Y`. |
+| `bad requires message template` | A `message` uses an unknown `{placeholder}` or broken braces. | Use only the placeholders listed above; write `{{`/`}}` for literal braces. |
+| `circular requires chain: a -> b -> a` | Two or more cvars require each other. | Break the loop. |
 
 ## Cookbook
 

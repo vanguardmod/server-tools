@@ -12,6 +12,8 @@ from __future__ import annotations
 from vanguard_config_builder.core.validator import validate
 
 # Minimal cvar table covering each type plus the two cross-cvar rules.
+# Since Phase 3 the warmup rule is data, not code: g_warmup carries the
+# same ``requires`` / ``inactive_value`` declaration as in cvars.yaml.
 _CVARS: dict[str, dict[str, object]] = {
     "mult": {
         "type": "float",
@@ -39,6 +41,13 @@ _CVARS: dict[str, dict[str, object]] = {
         "description": "warmup s",
         "archive": True,
         "secret": False,
+        "requires": [{
+            "cvar": "g_doWarmup",
+            "value": 1,
+            "message": "{cvar} is set but {required_cvar}={actual} "
+                       "— warmup will be ignored",
+        }],
+        "inactive_value": 0,
     },
     "g_doWarmup": {
         "type": "bool",

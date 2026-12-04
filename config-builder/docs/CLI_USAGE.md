@@ -113,7 +113,10 @@ Parses FILE and reports cvar-schema and cross-cvar issues:
 - Type mismatches (`sv_fps "abc"`)
 - Out-of-range integers
 - Invalid enum values
-- Cross-cvar warnings (e.g. `g_warmup` set with `g_doWarmup=0`)
+- Cross-cvar warnings (e.g. `g_warmup` set with `g_doWarmup=0`, or a
+  changed `vg_fun_*` cvar with `vg_fun 0`). These come from the
+  `requires` declarations in `cvars.yaml` — see
+  [Cvar Database Schema](CVAR_DATABASE_SCHEMA.md#cross-cvar-requirements-requires).
 
 | Flag | Default | Description |
 |---|---|---|

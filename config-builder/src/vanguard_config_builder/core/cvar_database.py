@@ -45,6 +45,48 @@ class CvarDatabaseError(Exception):
 # ---------------------------------------------------------------------------
 # Schema models (pydantic v2)
 # ---------------------------------------------------------------------------
+# Placeholders a ``requires[*].message`` template may use. Kept in one
+# place so the loader (which test-renders every template) and the
+# validator (which renders it for real) can't drift apart.
+REQUIREMENT_MESSAGE_FIELDS = (
+    "cvar", "value", "required_cvar", "required_value", "actual",
+)
+
+# Fallback wording when a requirement declares no ``message``.
+DEFAULT_REQUIREMENT_MESSAGE = (
+    "{cvar} is set but {required_cvar}={actual} — {cvar} will be ignored "
+    "(requires {required_cvar}={required_value})"
+)
+
+
+class Requirement(BaseModel):
+    """One entry of a cvar's ``requires`` list (Phase 3).
+
+    Declares that the owning cvar only has an effect while another cvar
+    holds a specific value — e.g. ``g_warmup`` needs ``g_doWarmup=1``,
+    every ``vg_fun_*`` cvar needs ``vg_fun=1``. The validator warns when
+    the owning cvar is *active* (see ``_CvarBase.inactive_value``) but
+    the requirement is not met; the GUI shows the requirement as a hint.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    # Name of the cvar that must hold ``value``. Checked against the
+    # database at load time (must exist, must not be the owner itself).
+    cvar: str
+    # Required value. Type-checked at load time against the referenced
+    # cvar's type (bool 0/1, int/float within range, enum option).
+    # ``bool`` is listed so pydantic keeps YAML ``true`` as a bool (its
+    # smart union would otherwise coerce it to 1) and ``value_problem``
+    # can reject it with a clear "must be 0 or 1" message.
+    value: bool | int | float | str
+    # Optional custom warning text; a ``str.format`` template that may
+    # use the placeholders in ``REQUIREMENT_MESSAGE_FIELDS``. Exists so
+    # established wordings (the v0.1.0 warmup warning) survive the move
+    # from hard-coded Python into YAML unchanged.
+    message: str | None = None
+
+
 class _CvarBase(BaseModel):
     """Fields shared by every cvar regardless of type."""
 
@@ -54,8 +96,19 @@ class _CvarBase(BaseModel):
     description: str
     archive: bool = True
     secret: bool = False
+    # VanguardMod release that introduced the cvar; display-only.
     since_version: str | None = None
     deprecated: bool = False
+    # Phase 3: cross-cvar prerequisites, see ``Requirement``. Empty list
+    # = the cvar is always in effect.
+    requires: list[Requirement] = Field(default_factory=list)
+    # Phase 3: the value at which this cvar "does nothing", so leaving
+    # it there while a requirement is unmet is harmless and not worth a
+    # warning. ``None`` means "use ``default``" — right for vg_fun_*
+    # whose defaults are the engine values. g_warmup overrides it with
+    # 0 because its default (30) is itself an active warmup length.
+    # (``bool`` in the union for the same reason as ``Requirement.value``.)
+    inactive_value: bool | int | float | str | None = None
 
 
 class BoolCvar(_CvarBase):
@@ -155,6 +208,52 @@ Cvar = Annotated[
 ]
 
 
+def value_problem(cvar: _CvarBase, value: Any) -> str | None:
+    """Describe why *value* is not a legal value for *cvar*, or None.
+
+    Used by the loader to type-check values that the YAML author writes
+    *about* a cvar elsewhere (``requires[*].value``, ``inactive_value``)
+    with the same rules the cvar's own ``default`` must satisfy.
+    """
+    if isinstance(cvar, BoolCvar):
+        # Reject YAML ``true``/``false`` and floats explicitly: the
+        # engine convention is the integers 0 and 1, like ``default``.
+        if isinstance(value, (bool, float)) or value not in (0, 1):
+            return f"bool value must be 0 or 1, got {value!r}"
+    elif isinstance(cvar, (IntCvar, FloatCvar)):
+        # ``bool`` is an int subclass in Python; YAML ``true`` must not
+        # sneak through as 1.
+        numeric = (int,) if isinstance(cvar, IntCvar) else (int, float)
+        if isinstance(value, bool) or not isinstance(value, numeric):
+            return f"{cvar.type} value expected, got {value!r}"
+        if cvar.range is not None and not (cvar.range[0] <= value <= cvar.range[1]):
+            return f"value {value} outside range [{cvar.range[0]}..{cvar.range[1]}]"
+    elif isinstance(cvar, EnumCvar):
+        valid = [o.value for o in cvar.options]
+        if value not in valid:
+            return f"value {value!r} is not in options {valid}"
+    elif isinstance(cvar, StringCvar) and not isinstance(value, str):
+        return f"string value expected, got {value!r}"
+    return None
+
+
+def _check_message_template(owner: str, template: str) -> None:
+    """Test-render a ``requires[*].message`` so typos fail at load time.
+
+    Without this an unknown ``{placeholder}`` would only blow up (with a
+    KeyError) the first time the warning fires — possibly in a CI run
+    long after the YAML was edited.
+    """
+    dummy = {field: "x" for field in REQUIREMENT_MESSAGE_FIELDS}
+    try:
+        template.format(**dummy)
+    except (KeyError, IndexError, ValueError) as exc:
+        raise ValueError(
+            f"cvar '{owner}': bad requires message template {template!r} "
+            f"(allowed placeholders: {', '.join(REQUIREMENT_MESSAGE_FIELDS)})"
+        ) from exc
+
+
 class Category(BaseModel):
     """A cvar category for grouping in the GUI."""
 
@@ -188,7 +287,64 @@ class CvarsFileV1(BaseModel):
         # Category ids must be unique.
         if len(cat_ids) != len(self.categories):
             raise ValueError("duplicate category id in `categories` list")
+        self._check_requirements()
         return self
+
+    def _check_requirements(self) -> None:
+        """Cross-check every ``requires`` / ``inactive_value`` entry.
+
+        Done here (file level) rather than on the cvar model because
+        the checks need the *other* cvars: the referenced name must
+        exist and the required value must fit that cvar's type.
+        """
+        for name, cvar in self.cvars.items():
+            if cvar.inactive_value is not None:
+                problem = value_problem(cvar, cvar.inactive_value)
+                if problem:
+                    raise ValueError(
+                        f"cvar '{name}': inactive_value {problem}"
+                    )
+            for req in cvar.requires:
+                if req.cvar == name:
+                    raise ValueError(f"cvar '{name}' requires itself")
+                target = self.cvars.get(req.cvar)
+                if target is None:
+                    raise ValueError(
+                        f"cvar '{name}' requires unknown cvar '{req.cvar}'"
+                    )
+                problem = value_problem(target, req.value)
+                if problem:
+                    raise ValueError(
+                        f"cvar '{name}' requires {req.cvar}={req.value!r}: "
+                        f"{problem}"
+                    )
+                if req.message is not None:
+                    _check_message_template(name, req.message)
+        self._check_requirement_cycles()
+
+    def _check_requirement_cycles(self) -> None:
+        """Reject circular ``requires`` chains (a -> b -> a).
+
+        A cycle can never be satisfied in a meaningful way and would
+        make the GUI hint chain confusing, so fail fast at load time.
+        Classic three-colour DFS over the requires graph.
+        """
+        graph = {n: [r.cvar for r in c.requires] for n, c in self.cvars.items()}
+        state: dict[str, int] = {}  # 1 = on the DFS stack, 2 = finished
+
+        def visit(node: str, path: list[str]) -> None:
+            state[node] = 1
+            for nxt in graph.get(node, []):
+                if state.get(nxt) == 1:
+                    cycle = " -> ".join([*path, node, nxt])
+                    raise ValueError(f"circular requires chain: {cycle}")
+                if state.get(nxt) is None:
+                    visit(nxt, [*path, node])
+            state[node] = 2
+
+        for node in graph:
+            if state.get(node) is None:
+                visit(node, [])
 
 
 # ---------------------------------------------------------------------------
@@ -243,10 +399,13 @@ class CvarDatabase:
                 "since_version": str | None,
                 "deprecated":  bool,
                 "options":     [{"value", "label"}, ...] for enum / None,
+                "requires":    [{"cvar", "value", "message"}, ...],
+                "inactive_value": value | None,
             }
 
-        ``since_version``, ``deprecated`` and ``options`` were added in
-        Phase 3 for the GUI tooltips; older consumers ignore them.
+        ``since_version``, ``deprecated``, ``options``, ``requires`` and
+        ``inactive_value`` were added in Phase 3 (tooltips, requirement
+        checks); older consumers ignore them.
         """
         out: dict[str, dict[str, Any]] = {}
         for name, cvar in self._model.cvars.items():
@@ -262,6 +421,10 @@ class CvarDatabase:
                 "since_version": cvar.since_version,
                 "deprecated": cvar.deprecated,
                 "options": None,
+                # Phase 3 cross-cvar prerequisites, consumed by
+                # ``core.rules`` (validator) and the GUI hint.
+                "requires": [req.model_dump() for req in cvar.requires],
+                "inactive_value": cvar.inactive_value,
             }
             if isinstance(cvar, (IntCvar, FloatCvar)):
                 entry["range"] = cvar.range

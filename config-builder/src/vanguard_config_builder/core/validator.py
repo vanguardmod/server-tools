@@ -18,6 +18,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from .rules import check_requirements
+
 
 def validate(
     values: dict[str, Any],
@@ -81,11 +83,11 @@ def validate(
                     f"{cvar}: value '{value}' not in {options}"
                 )
 
-    # ---- Cross-cvar sanity checks (rough, expand in Phase 3) --------------
-    if values.get("g_doWarmup") in (0, "0") and int(values.get("g_warmup", 0)) > 0:
-        issues.append(
-            "g_warmup is set but g_doWarmup=0 — warmup will be ignored"
-        )
+    # ---- Cross-cvar checks -------------------------------------------------
+    # Per-cvar ``requires`` declarations from cvars.yaml (Phase 3). This
+    # replaced the hard-coded v0.1.0 warmup check; g_warmup now declares
+    # ``requires: [{cvar: g_doWarmup, value: 1}]`` with the old message.
+    issues.extend(check_requirements(values, cvars))
 
     if int(values.get("sv_fps", 20)) >= 40 and values.get("g_antilag") in (0, "0"):
         issues.append(

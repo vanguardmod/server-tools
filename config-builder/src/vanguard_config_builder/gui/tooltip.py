@@ -24,6 +24,8 @@ from __future__ import annotations
 import tkinter as tk
 from typing import Any
 
+from ..core.rules import format_requirement
+
 # Delay before a tooltip appears, in milliseconds. Long enough that
 # sweeping the mouse across the form doesn't flash a dozen popups,
 # short enough to feel responsive when the pointer rests on a field.
@@ -61,8 +63,8 @@ def format_cvar_tooltip(name: str, meta: dict[str, Any]) -> str:
 
     Returns:
         Plain text with one fact per line: header, full description,
-        default, range / options, and the VanguardMod version that
-        introduced the cvar (when known).
+        default, range / options, prerequisites (``requires``) and
+        the VanguardMod version that introduced the cvar (when known).
     """
     lines: list[str] = [f"{name}  ({meta['type']})", meta["description"], ""]
 
@@ -94,6 +96,13 @@ def format_cvar_tooltip(name: str, meta: dict[str, Any]) -> str:
             lines.extend(f"  {opt['value']} = {opt['label']}" for opt in options)
         else:
             lines.append(f"Options: {', '.join(meta.get('range') or [])}")
+
+    # Prerequisites from cvars.yaml ``requires``: without them the
+    # value is silently ignored by the mod, so say so explicitly.
+    reqs = meta.get("requires") or []
+    if reqs:
+        needs = ", ".join(format_requirement(r) for r in reqs)
+        lines.append(f"Requires: {needs} (ignored otherwise)")
 
     since = meta.get("since_version")
     if since:

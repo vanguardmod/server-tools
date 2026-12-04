@@ -133,6 +133,15 @@ cvars:
     description: "Warmup duration in seconds (only if g_doWarmup=1)"
     archive: true
     secret: false
+    # Phase 3: replaces the hard-coded v0.1.0 validator check. The
+    # message keeps the v0.1.0 wording so existing CI log greps match.
+    requires:
+      - cvar: g_doWarmup
+        value: 1
+        message: "{cvar} is set but {required_cvar}={actual} — warmup will be ignored"
+    # The default (30) is itself an active warmup length, so "inactive"
+    # must be spelled out: only g_warmup 0 is harmless with warmup off.
+    inactive_value: 0
 
   g_speed:
     type: int
@@ -249,6 +258,10 @@ cvars:
   # Every vg_fun_* cvar is IGNORED while vg_fun=0 (cup-orthodox): the mod then
   # uses the engine values listed as defaults here. See vanguard
   # docs/VG_FUN_MODE.md. since_version = VanguardMod release.
+# Each vg_fun_* cvar declares `requires: vg_fun=1` so the validator warns
+# about a changed sub-cvar that the mod would silently ignore. Their
+# inactive value is the default (= engine value), so untouched sub-cvars
+# never warn, even in cup mode.
   # ---------------------------------------------------------------------------
   vg_fun:
     type: bool
@@ -268,6 +281,9 @@ cvars:
     archive: true
     secret: false
     since_version: "v0.7.1"
+    # Only read by the mod while the master switch is on.
+    requires:
+      - { cvar: vg_fun, value: 1 }
 
   vg_fun_falldmg_dmg_15:
     type: int
@@ -278,6 +294,9 @@ cvars:
     archive: true
     secret: false
     since_version: "v0.7.1"
+    # Only read by the mod while the master switch is on.
+    requires:
+      - { cvar: vg_fun, value: 1 }
 
   vg_fun_falldmg_dmg_25:
     type: int
@@ -288,6 +307,9 @@ cvars:
     archive: true
     secret: false
     since_version: "v0.7.1"
+    # Only read by the mod while the master switch is on.
+    requires:
+      - { cvar: vg_fun, value: 1 }
 
   vg_fun_falldmg_dmg_50:
     type: int
@@ -298,6 +320,9 @@ cvars:
     archive: true
     secret: false
     since_version: "v0.7.1"
+    # Only read by the mod while the master switch is on.
+    requires:
+      - { cvar: vg_fun, value: 1 }
 
   vg_fun_falldmg_gib_health:
     type: int
@@ -308,6 +333,9 @@ cvars:
     archive: true
     secret: false
     since_version: "v0.7.1"
+    # Only read by the mod while the master switch is on.
+    requires:
+      - { cvar: vg_fun, value: 1 }
 
   vg_fun_falldmg_delta_short:
     type: float
@@ -318,6 +346,9 @@ cvars:
     archive: true
     secret: false
     since_version: "v0.7.3"
+    # Only read by the mod while the master switch is on.
+    requires:
+      - { cvar: vg_fun, value: 1 }
 
   vg_fun_falldmg_delta_10:
     type: float
@@ -328,6 +359,9 @@ cvars:
     archive: true
     secret: false
     since_version: "v0.7.3"
+    # Only read by the mod while the master switch is on.
+    requires:
+      - { cvar: vg_fun, value: 1 }
 
   vg_fun_falldmg_delta_15:
     type: float
@@ -338,6 +372,9 @@ cvars:
     archive: true
     secret: false
     since_version: "v0.7.3"
+    # Only read by the mod while the master switch is on.
+    requires:
+      - { cvar: vg_fun, value: 1 }
 
   vg_fun_falldmg_delta_25:
     type: float
@@ -348,6 +385,9 @@ cvars:
     archive: true
     secret: false
     since_version: "v0.7.3"
+    # Only read by the mod while the master switch is on.
+    requires:
+      - { cvar: vg_fun, value: 1 }
 
   vg_fun_falldmg_delta_50:
     type: float
@@ -358,6 +398,9 @@ cvars:
     archive: true
     secret: false
     since_version: "v0.7.3"
+    # Only read by the mod while the master switch is on.
+    requires:
+      - { cvar: vg_fun, value: 1 }
 
   vg_fun_falldmg_delta_die:
     type: float
@@ -368,6 +411,9 @@ cvars:
     archive: true
     secret: false
     since_version: "v0.7.3"
+    # Only read by the mod while the master switch is on.
+    requires:
+      - { cvar: vg_fun, value: 1 }
 
   vg_fun_falldmg_kb_10:
     type: int
@@ -378,6 +424,9 @@ cvars:
     archive: true
     secret: false
     since_version: "v0.7.3"
+    # Only read by the mod while the master switch is on.
+    requires:
+      - { cvar: vg_fun, value: 1 }
 
   vg_fun_falldmg_kb_15:
     type: int
@@ -388,6 +437,9 @@ cvars:
     archive: true
     secret: false
     since_version: "v0.7.3"
+    # Only read by the mod while the master switch is on.
+    requires:
+      - { cvar: vg_fun, value: 1 }
 
   vg_fun_falldmg_kb_25:
     type: int
@@ -398,6 +450,9 @@ cvars:
     archive: true
     secret: false
     since_version: "v0.7.3"
+    # Only read by the mod while the master switch is on.
+    requires:
+      - { cvar: vg_fun, value: 1 }
 
   vg_fun_falldmg_kb_50:
     type: int
@@ -408,6 +463,9 @@ cvars:
     archive: true
     secret: false
     since_version: "v0.7.3"
+    # Only read by the mod while the master switch is on.
+    requires:
+      - { cvar: vg_fun, value: 1 }
 
   vg_fun_doublejump:
     type: bool
@@ -417,6 +475,9 @@ cvars:
     archive: true
     secret: false
     since_version: "v0.7.2"
+    # Only read by the mod while the master switch is on.
+    requires:
+      - { cvar: vg_fun, value: 1 }
 
   vg_fun_doublejump_height:
     type: int
@@ -427,6 +488,10 @@ cvars:
     archive: true
     secret: false
     since_version: "v0.7.2"
+    # Only read while fun mode AND double-jump itself are on.
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_doublejump, value: 1 }
 
   vg_fun_doublejump_classes:
     type: int
@@ -437,6 +502,10 @@ cvars:
     archive: true
     secret: false
     since_version: "v0.7.2"
+    # Only read while fun mode AND double-jump itself are on.
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_doublejump, value: 1 }
 
   vg_fun_doublejump_stamina:
     type: int
@@ -447,6 +516,10 @@ cvars:
     archive: true
     secret: false
     since_version: "v0.7.2"
+    # Only read while fun mode AND double-jump itself are on.
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_doublejump, value: 1 }
 
   vg_fun_fastreload_multiplier:
     type: float
@@ -457,3 +530,6 @@ cvars:
     archive: true
     secret: false
     since_version: "v0.7.4"
+    # Only read by the mod while the master switch is on.
+    requires:
+      - { cvar: vg_fun, value: 1 }
