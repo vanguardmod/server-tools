@@ -1,0 +1,246 @@
+# ============================================================================
+# config-builder — Build one standalone binary (reusable workflow)
+# ============================================================================
+# Called by config-builder-release.yml once per platform (the caller owns
+# the platform matrix). This file is NOT triggered on its own — it only
+# has a `workflow_call` trigger.
+#
+# Why a reusable workflow instead of one big matrix job?
+#   The release workflow needs TWO build groups: "required" platforms
+#   (Linux x64, Windows x64 — the release is created as soon as they are
+#   done) and "optional" platforms (everything else — attached to the
+#   release afterwards, whenever they finish). A `needs:` can only wait
+#   for a whole job, never for single matrix legs, so the two groups have
+#   to be separate jobs. Putting the build steps here keeps both groups
+#   on exactly the same build recipe instead of copy-pasting ~100 lines.
+#
+# Two build kinds:
+#   native — runs directly on a GitHub-hosted runner with a Python from
+#            actions/setup-python. Used for every platform GitHub has a
+#            runner for (Linux x64/arm64, Windows x64/x86/arm64, macOS
+#            arm64/x64). Windows x86 is a 32-bit Python on a 64-bit runner.
+#   docker — runs inside an official `python:<ver>-slim-bookworm` image
+#            for an architecture GitHub has no runner for (Linux i386 and
+#            armv7). i386 runs natively on the x64 host; armv7 runs under
+#            QEMU user-mode emulation (slow, hence the bigger timeout).
+#
+# Every leg ends with a smoke test of the FINISHED binary (`--version`
+# plus a real `generate` run that has to read the bundled cvars.yaml and
+# profiles) so a binary that builds but cannot start never gets uploaded.
+# ============================================================================
+
+name: config-builder build (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      # --- what to build -------------------------------------------------
+      id:
+        description: 'Platform id, e.g. linux-x64 — becomes part of the asset name'
+        required: true
+        type: string
+      runner:
+        description: 'GitHub runner label to build on'
+        required: true
+        type: string
+      kind:
+        description: 'native (setup-python on the runner) or docker (python image)'
+        required: true
+        type: string
+      python_arch:
+        description: 'actions/setup-python `architecture` (native only; empty = runner default)'
+        required: false
+        type: string
+        default: ''
+      docker_platform:
+        description: 'docker --platform, e.g. linux/386 or linux/arm/v7 (docker only)'
+        required: false
+        type: string
+        default: ''
+      binary_ext:
+        description: "'.exe' on Windows, empty elsewhere"
+        required: false
+        type: string
+        default: ''
+      timeout:
+        description: 'Job timeout in minutes (armv7 under QEMU needs much longer)'
+        required: false
+        type: number
+        default: 30
+      # --- which source / which name -------------------------------------
+      ref:
+        description: 'Git ref to build (a tag when backfilling an existing release)'
+        required: true
+        type: string
+      version:
+        description: 'Version string for the asset name, e.g. v0.4.0'
+        required: true
+        type: string
+
+# Same Python for every platform so all binaries of one release behave
+# identically. 3.12 is the newest version for which every dependency
+# (pydantic-core, PyYAML, PyInstaller) ships wheels or builds cleanly on
+# ALL our targets, including 32-bit Windows and Windows on ARM.
+env:
+  PYTHON_VERSION: '3.12'
+
+defaults:
+  run:
+    working-directory: config-builder
+    shell: bash                      # PowerShell on Windows chokes on
+                                     # backslash-line-continuation in multi-line
+                                     # `run:` blocks; force bash everywhere.
+
+jobs:
+  build:
+    name: Build ${{ inputs.id }}
+    runs-on: ${{ inputs.runner }}
+    # timeout-minutes only counts once the job has STARTED on a runner;
+    # it protects against a hung build (e.g. a stuck QEMU process), not
+    # against a long runner queue. The queue problem is solved by the
+    # required/optional split in config-builder-release.yml.
+    timeout-minutes: ${{ inputs.timeout }}
+    env:
+      # Final asset name, e.g. vanguard-config-builder-linux-x64-v0.4.0
+      # (plus .exe on Windows). One place, used by build + upload.
+      ASSET: vanguard-config-builder-${{ inputs.id }}-${{ inputs.version }}${{ inputs.binary_ext }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Backfill builds check out the release TAG, so a binary added
+          # later to an existing release is built from exactly the same
+          # source as the binaries already attached to it.
+          ref: ${{ inputs.ref }}
+
+      # ------------------------------------------------------------------
+      # native path
+      # ------------------------------------------------------------------
+      - name: Set up Python (native)
+        if: inputs.kind == 'native'
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          # x86 = 32-bit Python on a 64-bit Windows runner; arm64 on the
+          # windows-11-arm runner. Empty = the runner's own architecture.
+          architecture: ${{ inputs.python_arch }}
+
+      - name: Check tkinter is available (native)
+        if: inputs.kind == 'native'
+        # The GUI is the main feature of the binary. If the build Python
+        # has no working tkinter, PyInstaller silently produces a binary
+        # whose CLI works but whose GUI crashes on start — fail early
+        # instead. tkinter.Tcl() starts a Tcl interpreter without needing
+        # a display, so it works on headless runners.
+        run: |
+          python -c "import sys, platform, struct; print(sys.version); print(platform.machine(), struct.calcsize('P') * 8, 'bit')"
+          python -c "import tkinter; tkinter.Tcl(); print('tkinter OK, Tk', tkinter.TkVersion)"
+
+      - name: Build binary (native)
+        if: inputs.kind == 'native'
+        run: |
+          python -m pip install --upgrade pip
+          # requirements.txt resolves to `-e .`, so the runtime deps
+          # (PyYAML, pydantic) declared in pyproject.toml come along.
+          pip install -r requirements.txt pyinstaller
+          # PyInstaller --add-data uses ':' on Linux + macOS, ';' on Windows.
+          if [[ "${{ runner.os }}" == "Windows" ]]; then SEP=';'; else SEP=':'; fi
+          # The bundled YAML files must travel inside the executable so
+          # vanguard_config_builder/_resources.py finds them at
+          # sys._MEIPASS. Source and in-bundle paths are package-relative
+          # — the bundle layout mirrors the source layout, so
+          # _resources.py needs no special-casing beyond the _MEIPASS check.
+          pyinstaller --noconfirm --onefile --windowed \
+            --name vanguard-config-builder \
+            --add-data "src/vanguard_config_builder/data/cvars.yaml${SEP}vanguard_config_builder/data" \
+            --add-data "src/vanguard_config_builder/data/profiles${SEP}vanguard_config_builder/data/profiles" \
+            entrypoint.py
+          # TODO Phase 3: Add --icon assets/icon.ico (Win) / icon.icns (mac)
+
+      # ------------------------------------------------------------------
+      # docker path (Linux architectures without a GitHub runner)
+      # ------------------------------------------------------------------
+      - name: Set up QEMU (docker, foreign architecture)
+        # i386 code runs natively on the x64 host; only ARM images need
+        # the QEMU binfmt handlers.
+        if: inputs.kind == 'docker' && inputs.docker_platform != 'linux/386'
+        uses: docker/setup-qemu-action@v3
+
+      - name: Build binary (docker)
+        if: inputs.kind == 'docker'
+        working-directory: ${{ github.workspace }}
+        run: |
+          # Official Python image, Debian 12 "bookworm" (glibc 2.36). Its
+          # CPython is built with the _tkinter module, but the slim
+          # variant drops the Tcl/Tk shared libraries (first test run:
+          # "libtk8.6.so: cannot open shared object file"), so libtk8.6
+          # (pulls in libtcl8.6 and the Tk script library) is installed
+          # explicitly; PyInstaller then bundles them for the GUI.
+          #
+          # build-essential + zlib1g-dev: PyInstaller ships no prebuilt
+          # wheel for armv7, so pip compiles its bootloader from source;
+          # PyYAML has no i386/armv7 wheels and is compiled too. binutils
+          # (part of build-essential) is needed by PyInstaller itself on
+          # Linux to analyse shared-library dependencies.
+          #
+          # The whole build — including the smoke test — runs inside the
+          # container because the binary needs the container's (target
+          # architecture) userland to run.
+          docker run --rm --platform "${{ inputs.docker_platform }}" \
+            -v "$PWD:/src" -w /src/config-builder \
+            -e ASSET="$ASSET" \
+            "python:${PYTHON_VERSION}-slim-bookworm" \
+            bash -euo pipefail -c '
+              apt-get update -qq
+              apt-get install -y -qq --no-install-recommends build-essential zlib1g-dev libtk8.6 >/dev/null
+              python -c "import sys, platform, struct; print(sys.version); print(platform.machine(), struct.calcsize(\"P\") * 8, \"bit\")"
+              python -c "import tkinter; tkinter.Tcl(); print(\"tkinter OK, Tk\", tkinter.TkVersion)"
+              python -m pip install --root-user-action=ignore -q --upgrade pip
+              pip install --root-user-action=ignore -q -r requirements.txt pyinstaller
+              pyinstaller --noconfirm --onefile --windowed \
+                --name vanguard-config-builder \
+                --add-data "src/vanguard_config_builder/data/cvars.yaml:vanguard_config_builder/data" \
+                --add-data "src/vanguard_config_builder/data/profiles:vanguard_config_builder/data/profiles" \
+                entrypoint.py
+              # Smoke test inside the target userland (see the native
+              # smoke-test step below for what is checked and why).
+              ./dist/vanguard-config-builder --version
+              ./dist/vanguard-config-builder generate --profile cup -o /tmp/smoke.cfg
+              test -s /tmp/smoke.cfg
+              echo "smoke test OK"
+              # Files created in the container belong to root; hand them
+              # back to the runner user so later steps can read/clean them.
+              chown -R "$(stat -c %u:%g /src)" /src/config-builder
+            '
+
+      # ------------------------------------------------------------------
+      # common tail: smoke test (native), stage, upload
+      # ------------------------------------------------------------------
+      - name: Smoke-test the binary (native)
+        if: inputs.kind == 'native'
+        run: |
+          BIN="./dist/vanguard-config-builder${{ inputs.binary_ext }}"
+          # --version proves the frozen interpreter starts at all.
+          # On Windows the --windowed exe has no console, so its output
+          # may be empty there — the generate check below is what counts.
+          "$BIN" --version || { echo "::error::binary does not start"; exit 1; }
+          # A real headless run: has to load the bundled cvars.yaml and
+          # profiles from sys._MEIPASS, i.e. proves the --add-data paths.
+          "$BIN" generate --profile cup -o smoke.cfg
+          test -s smoke.cfg || { echo "::error::generate wrote no config"; exit 1; }
+          head -n 5 smoke.cfg
+          echo "smoke test OK"
+
+      - name: Stage artifact under its release name
+        run: |
+          mkdir -p staging
+          cp "dist/vanguard-config-builder${{ inputs.binary_ext }}" "staging/${ASSET}"
+          ls -l staging
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          # One artifact per platform, named after the platform asset so
+          # the release jobs can tell which platforms actually built.
+          name: vanguard-config-builder-${{ inputs.id }}
+          path: config-builder/staging/
+          if-no-files-found: error

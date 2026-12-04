@@ -9,26 +9,30 @@ and is versioned and released independently using a tag-prefix convention.
 
 | Tool | Latest release | Description |
 |---|---|---|
-| [config-builder](config-builder/) | [v0.3.0](https://github.com/vanguardmod/server-tools/releases/tag/config-builder-v0.3.0) | Desktop GUI + CLI to generate and validate VanguardMod `server.cfg` files (profiles cup / public / scrim, YAML cvar database, cross-cvar checks; covers VanguardMod incl. vg_fun and WolfGuard cvars) |
+| [config-builder](config-builder/) | [v0.4.0](https://github.com/vanguardmod/server-tools/releases/tag/config-builder-v0.4.0) | Desktop GUI + CLI to generate and validate VanguardMod `server.cfg` files (profiles cup / public / scrim, YAML cvar database, cross-cvar checks; covers VanguardMod incl. vg_fun, plus WolfGuard cvars on `main`) |
 
 Future tools will be added here as they appear.
 
 ### config-builder at a glance
 
-- **Download:** standalone binaries for Linux x64, Windows x64 and
-  macOS (Apple Silicon) on the
+- **Download:** standalone binaries on the
   [Releases page](https://github.com/vanguardmod/server-tools/releases)
-  (`config-builder-v*` tags), e.g.
-  `vanguard-config-builder-linux-x64-v0.3.0`. No Python install needed.
+  (`config-builder-v*` tags), named
+  `vanguard-config-builder-<platform>-<version>[.exe]`, for
+  Linux x64 / ARM64 / x86 (32-bit) / ARMv7, Windows x64 / x86 (32-bit) /
+  ARM64 and macOS Apple Silicon / Intel. No Python install needed.
+  Linux x64 and Windows x64 are in every release, the others are
+  attached when their build succeeds (see the
+  [download table](config-builder/README.md#download)). Anything else:
+  run from source with Python 3.10+.
 - **GUI:** start the binary without arguments.
 - **CLI:** `generate --profile cup -o server.cfg`, `validate server.cfg`,
   `list-profiles`, `list-cvars`, `diff a.cfg b.cfg` — see
   [CLI Usage](config-builder/docs/CLI_USAGE.md).
-- **Severity levels** (on `main`, next release after v0.3.0):
+- **Severity levels** (since v0.4.0):
   validation issues are **errors** (broken config → exit `2`) or
   **warnings** (probably unintended → printed, exit `0`);
   `--warnings-as-errors` fails on warnings too. Exit `3` = IO error.
-  v0.3.0 still exits `2` on every issue.
 
 ## Repository Layout
 
@@ -37,7 +41,10 @@ server-tools/
 ├── README.md                       (this file)
 ├── LICENSE                         GPL-3.0-or-later
 ├── .github/
-│   └── workflows/                  one CI + one release workflow per tool
+│   ├── workflows/                  CI + release workflows per tool
+│   │                               (config-builder: -ci, -release and the
+│   │                               reusable per-platform -build workflow)
+│   └── scripts/                    helper scripts the workflows call
 └── <tool-name>/                    each tool is fully self-contained
     ├── README.md
     ├── VERSION
@@ -63,7 +70,24 @@ admin-bot-v1.0.0
 
 Pushing a tag with one of these prefixes triggers **only** that tool's
 release workflow, which builds artifacts and creates a GitHub Release
-with the tag-prefixed name.
+(draft) with the tag-prefixed name.
+
+A binary that is missing from a release (e.g. a cancelled macOS build)
+can be added later without re-tagging: run the release workflow
+manually with `release_tag` = the existing tag and `platforms` = the
+missing platform ids (see the header of
+[`config-builder-release.yml`](.github/workflows/config-builder-release.yml)):
+
+```bash
+gh workflow run config-builder-release.yml \
+  -f release_tag=config-builder-v0.4.0 -f platforms=macos-arm64,macos-x64
+```
+
+It builds from the tagged source and only uploads files that are not
+attached yet; existing binaries are never replaced. If the tag has no
+release at all yet (its tag run failed), run it with `platforms=all`
+(or a list that includes `linux-x64,windows-x64`) and it creates the
+draft release too.
 
 CI runs are also scoped per tool via path filters — a change inside
 `config-builder/` only triggers `config-builder-ci.yml`, never the
@@ -76,7 +100,9 @@ others. This keeps the build pipeline fast even as the repo grows.
 3. Copy `.github/workflows/config-builder-ci.yml` →
    `.github/workflows/log-analyzer-ci.yml` and replace every occurrence
    of `config-builder` with `log-analyzer`
-4. Same for the release workflow
+4. Same for the release workflow, its reusable build workflow
+   (`config-builder-build.yml`) and the release sync script in
+   `.github/scripts/`
 5. Update the table at the top of this README
 
 ## License
