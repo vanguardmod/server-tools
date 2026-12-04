@@ -1,11 +1,18 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 VanguardMod Project Contributors
-"""Cross-cvar rules driven by ``data/cvars.yaml`` (Phase 3).
+"""Cross-cvar rule engine driven by ``data/cvars.yaml`` (Phase 3).
 
-This module evaluates the per-cvar ``requires`` declarations: "cvar A
-only has an effect while cvar B holds value V". It works on the
-legacy-shaped cvar dicts (``CvarDatabase.as_legacy_dict()``) because
-that is what the validator, GUI and CLI already pass around.
+Two sources of rules are evaluated here:
+
+* per-cvar ``requires`` declarations — "cvar A only has an effect while
+  cvar B holds value V" (``check_requirements``);
+* the top-level ``rules:`` list — ``conflict`` rules (warn when a set of
+  conditions holds at once) and ``increasing`` rules (numeric cvars
+  that must be strictly ordered) (``check_rules``).
+
+It works on the legacy-shaped plain dicts (``CvarDatabase.as_legacy_dict()``
+/ ``as_legacy_rules()``) because that is what the validator, GUI and
+CLI already pass around.
 
 Everything here is pure (no I/O, no tkinter) so the validator, the CLI
 and the GUI hint can share one implementation and the headless test
@@ -14,9 +21,21 @@ suite can cover it.
 
 from __future__ import annotations
 
+import operator
+from collections.abc import Callable
 from typing import Any
 
-from .cvar_database import DEFAULT_REQUIREMENT_MESSAGE
+from .cvar_database import DEFAULT_INCREASING_MESSAGE, DEFAULT_REQUIREMENT_MESSAGE
+
+# Operator symbol (as written in cvars.yaml) -> Python comparison.
+_OPS: dict[str, Callable[[Any, Any], bool]] = {
+    "==": operator.eq,
+    "!=": operator.ne,
+    "<": operator.lt,
+    "<=": operator.le,
+    ">": operator.gt,
+    ">=": operator.ge,
+}
 
 
 def normalize(value: Any, cvar_type: str) -> Any:
@@ -134,3 +153,115 @@ def format_requirement(req: dict[str, Any]) -> str:
     the wording is identical everywhere.
     """
     return f"{req['cvar']}={req['value']}"
+
+
+def _type_of(name: str, cvars: dict[str, dict[str, Any]]) -> str:
+    """Type of cvar *name*, ``"string"`` for names missing from *cvars*.
+
+    The loader guarantees rule references exist; the fallback only
+    matters for hand-built tables in tests and scripts.
+    """
+    meta = cvars.get(name)
+    return meta["type"] if meta else "string"
+
+
+def condition_holds(
+    cond: dict[str, Any],
+    values: dict[str, Any],
+    cvars: dict[str, dict[str, Any]],
+) -> bool:
+    """Evaluate one ``{cvar, op, value}`` condition against *values*.
+
+    Missing or uncoercible values make the condition *not* hold. That
+    keeps rules silent on config fragments and avoids a second warning
+    for a value the type check already rejected — it also fixes the
+    v0.1.0 crash where ``sv_fps "abc"`` hit an unguarded ``int()``.
+    """
+    name = cond["cvar"]
+    if name not in values:
+        return False
+    cvar_type = _type_of(name, cvars)
+    actual = normalize(values[name], cvar_type)
+    expected = normalize(cond["value"], cvar_type)
+    if actual is None or expected is None:
+        return False
+    return _OPS[cond["op"]](actual, expected)
+
+
+def _check_conflict(
+    rule: dict[str, Any],
+    values: dict[str, Any],
+    cvars: dict[str, dict[str, Any]],
+) -> list[str]:
+    """One warning when every condition of a ``conflict`` rule holds."""
+    if not all(condition_holds(c, values, cvars) for c in rule["when"]):
+        return []
+    # Placeholders are the condition cvar names; all of them are
+    # present in *values* here because every condition held.
+    fields = {c["cvar"]: values[c["cvar"]] for c in rule["when"]}
+    return [rule["message"].format(**fields)]
+
+
+def _check_increasing(
+    rule: dict[str, Any],
+    values: dict[str, Any],
+    cvars: dict[str, dict[str, Any]],
+) -> list[str]:
+    """One warning per adjacent out-of-order pair of an ``increasing`` rule.
+
+    Only cvars present in *values* with a coercible number take part;
+    the remaining ones are compared with their nearest present
+    neighbour, so a cfg that sets only some thresholds is still checked
+    as far as it goes.
+    """
+    present: list[tuple[str, Any, float]] = []
+    for name in rule["cvars"]:
+        if name not in values:
+            continue
+        number = normalize(values[name], _type_of(name, cvars))
+        if number is None:
+            continue
+        present.append((name, values[name], number))
+
+    template = rule.get("message") or DEFAULT_INCREASING_MESSAGE
+    issues: list[str] = []
+    # Adjacent pairs; ``strict=False`` because the second sequence is
+    # deliberately one shorter (py3.10+ keyword, target is py310).
+    for (lo_name, lo_raw, lo_num), (hi_name, hi_raw, hi_num) in zip(
+        present, present[1:], strict=False,
+    ):
+        if not lo_num < hi_num:
+            issues.append(template.format(
+                lower=lo_name, lower_value=lo_raw,
+                higher=hi_name, higher_value=hi_raw,
+            ))
+    return issues
+
+
+# Rule kind (``kind:`` in cvars.yaml) -> evaluator. Adding a kind means
+# a schema model in cvar_database.py plus one entry here.
+_RULE_CHECKERS: dict[str, Callable[..., list[str]]] = {
+    "conflict": _check_conflict,
+    "increasing": _check_increasing,
+}
+
+
+def check_rules(
+    values: dict[str, Any],
+    cvars: dict[str, dict[str, Any]],
+    rules: list[dict[str, Any]],
+) -> list[str]:
+    """Evaluate the top-level ``rules`` list in YAML order.
+
+    Args:
+        values: Cvar name -> value (GUI state, parsed cfg, profile).
+        cvars: Legacy cvar table, used for value types.
+        rules: Plain-dict rules (``CvarDatabase.as_legacy_rules()``).
+
+    Returns:
+        Warning strings, rules in declaration order.
+    """
+    issues: list[str] = []
+    for rule in rules:
+        issues.extend(_RULE_CHECKERS[rule["kind"]](rule, values, cvars))
+    return issues

@@ -99,7 +99,7 @@ class TestRequiresSchema:
         ("requires: [{ cvar: master, value: true }]", "bool value must be 0 or 1"),
         ("requires: [{ cvar: mode, value: c }]", "not in options"),
         ("requires: [{ cvar: master, value: 1, message: '{oops}' }]",
-         "bad requires message template"),
+         "bad message template"),
         ("requires: [{ cvar: master, value: 1, extra: x }]", "schema validation"),
         ("inactive_value: 99", "inactive_value value 99 outside range"),
         ("inactive_value: '5'", "inactive_value int value expected"),

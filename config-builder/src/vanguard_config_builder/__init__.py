@@ -10,6 +10,8 @@ scripts) keep working without code changes:
 * ``CVARS`` — flat dict of cvar metadata, loaded from
   ``data/cvars.yaml`` at import time.
 * ``CATEGORIES`` — list of ``(id, label)`` tuples in display order.
+* ``RULES`` — cross-cvar rules from ``cvars.yaml`` as plain dicts
+  (Phase 3).
 * ``PROFILES`` — flat dict of profile-name -> values dict, with each
   profile resolved through its ``extends`` chain.
 * ``__version__`` — tool version string.
@@ -55,6 +57,10 @@ _DATABASE = load_cvar_database(default_database_path())
 # inspect. Generated from the typed schema; the YAML is the source
 # of truth.
 CVARS: dict[str, dict[str, Any]] = _DATABASE.as_legacy_dict()
+
+# Cross-cvar rules (Phase 3) as plain dicts, passed to the validator
+# explicitly so the wrapper always uses the same database as CVARS.
+RULES: list[dict[str, Any]] = _DATABASE.as_legacy_rules()
 
 # v0.1.0-shaped list of ``(id, label)`` tuples in display order.
 CATEGORIES: list[tuple[str, str]] = [
@@ -112,7 +118,7 @@ def parse_cfg(text: str) -> dict[str, Any]:
 
 def validate(values: dict[str, Any]) -> list[str]:
     """Return a list of human-readable validation issues."""
-    return _validate(values, CVARS)
+    return _validate(values, CVARS, RULES)
 
 
 # ---------------------------------------------------------------------------
@@ -128,6 +134,7 @@ __all__ = [
     "CATEGORIES",
     "CVARS",
     "PROFILES",
+    "RULES",
     "__version__",
     "generate_cfg",
     "main",

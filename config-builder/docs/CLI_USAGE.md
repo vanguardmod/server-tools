@@ -117,6 +117,9 @@ Parses FILE and reports cvar-schema and cross-cvar issues:
   changed `vg_fun_*` cvar with `vg_fun 0`). These come from the
   `requires` declarations in `cvars.yaml` — see
   [Cvar Database Schema](CVAR_DATABASE_SCHEMA.md#cross-cvar-requirements-requires).
+- Cross-cvar rules from the `rules:` list in `cvars.yaml` (e.g.
+  `sv_fps>=40` without antilag, vg_fun falldamage thresholds out of
+  order) — see [Cross-cvar rules](CVAR_DATABASE_SCHEMA.md#cross-cvar-rules-rules).
 
 | Flag | Default | Description |
 |---|---|---|
