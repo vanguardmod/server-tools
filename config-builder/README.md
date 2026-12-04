@@ -3,11 +3,11 @@
 Desktop GUI tool for generating and validating VanguardMod `server.cfg`
 files. Save server admins the pain of hand-editing cvars in a text editor.
 
-**Status:** latest release **v0.3.0** (`config-builder-v0.3.0`). GUI
-plus a scriptable CLI (`generate`, `validate`, `list-profiles`,
-`list-cvars`, `diff`); cvar database and profiles live in YAML.
-Unreleased on `main`: error/warning severity levels (see
-[CHANGELOG](CHANGELOG.md)).
+**Status:** latest release **v0.4.0** (`config-builder-v0.4.0`, with
+error/warning severity levels). GUI plus a scriptable CLI (`generate`,
+`validate`, `list-profiles`, `list-cvars`, `diff`); cvar database and
+profiles live in YAML. Unreleased on `main`: WolfGuard cvars (VanguardMod
+v0.8.0) — see [CHANGELOG](CHANGELOG.md).
 
 ## Download
 
@@ -79,13 +79,13 @@ combination.
 | `2` | Errors found — or any issue with `--warnings-as-errors` |
 | `3` | IO / configuration error (file or profile not found, …) |
 
-Severity levels land in the release after v0.3.0; v0.3.0 itself exits
-`2` on every issue. Details: [CLI Usage](docs/CLI_USAGE.md#severity-levels).
+Severity levels exist since v0.4.0. Details: [CLI Usage](docs/CLI_USAGE.md#severity-levels).
 
 ## Features (current)
 
 - Tabbed editor with sections: Server Identity, Network, Match Rules,
-  Hitbox/Combat, Anti-Cheat
+  Hitbox/Combat, Anti-Cheat, Fun Mode (vg_fun), WolfGuard (server-side
+  anti-cheat telemetry and plausibility checks, VanguardMod v0.8.0+)
 - Three built-in profile templates: Cup/Tournament, Public Server,
   Practice/Scrim
 - Live preview pane that re-renders the `server.cfg` as you type
