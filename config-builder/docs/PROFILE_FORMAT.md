@@ -151,7 +151,9 @@ the offending file.
 2. Decide whether to inherit. Almost always you want
    `extends: _base` so you don't repeat the cross-profile defaults.
 3. Write only the deltas in `overrides:`.
-4. Save and re-launch the tool.
+4. Save, then re-launch the tool or use **File → Reload cvars &
+   profiles** (Ctrl+R) in the running GUI — the new profile appears in
+   the Quick Profile bar and the Profile menu without a restart.
 
 Example — a "small private LAN" profile:
 

@@ -18,6 +18,8 @@ scripts) keep working without code changes:
 * ``generate_cfg``, ``parse_cfg``, ``validate`` — the same wrapper
   functions the GUI calls; they delegate to ``core/`` and inject the
   module-level cvar table.
+* ``reload_data()`` — re-read the YAML files in place (Phase 3, used
+  by the GUI's reload action).
 * ``main()`` — launch the GUI. Used by ``python -m
   vanguard_config_builder`` and by the legacy entry point.
 
@@ -27,12 +29,14 @@ CLI in ``vanguard_config_builder.cli``.
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 from .core.cfg_generator import generate_cfg as _generate_cfg
 from .core.cfg_parser import parse_cfg as _parse_cfg
 from .core.cvar_database import default_database_path, load_cvar_database
-from .core.profiles import default_profiles_path, load_profile_set
+from .core.profiles import ProfileSet, default_profiles_path, load_profile_set
+from .core.validator import _bundled_rules
 from .core.validator import validate as _validate
 
 # ---------------------------------------------------------------------------
@@ -49,51 +53,117 @@ __version__ = "0.2.0"
 
 
 # ---------------------------------------------------------------------------
-# Cvar database — loaded once at import
+# Data loading — once at import, again on reload_data()
 # ---------------------------------------------------------------------------
-_DATABASE = load_cvar_database(default_database_path())
-
-# v0.1.0-shaped flat dict that the GUI layout code and smoke tests
-# inspect. Generated from the typed schema; the YAML is the source
-# of truth.
-CVARS: dict[str, dict[str, Any]] = _DATABASE.as_legacy_dict()
-
-# Cross-cvar rules (Phase 3) as plain dicts, passed to the validator
-# explicitly so the wrapper always uses the same database as CVARS.
-RULES: list[dict[str, Any]] = _DATABASE.as_legacy_rules()
-
-# v0.1.0-shaped list of ``(id, label)`` tuples in display order.
-CATEGORIES: list[tuple[str, str]] = [
-    (cat.id, cat.label) for cat in _DATABASE.categories
-]
-
-
-# ---------------------------------------------------------------------------
-# Profile set — loaded once and rendered into the v0.1.0 PROFILES shape
-# ---------------------------------------------------------------------------
-_PROFILE_SET = load_profile_set(default_profiles_path())
-
-
-def _build_legacy_profiles_dict() -> dict[str, dict[str, Any]]:
-    """Render the loaded ProfileSet into the v0.1.0 inline shape.
+def _build_legacy_profiles_dict(
+    profile_set: ProfileSet,
+    cvars: dict[str, dict[str, Any]],
+) -> dict[str, dict[str, Any]]:
+    """Render a loaded ProfileSet into the v0.1.0 inline shape.
 
     Each user-visible profile resolves through its inheritance chain;
     the human-readable ``profile_name`` becomes the dict key
     (matching the v0.1.0 keys ``"Cup / Tournament"``, ``"Public
     Server"``, ``"Practice / Scrim"``) and the merged values dict
-    becomes the value. Cvar names are validated against ``CVARS``
-    during the resolve so a typo in a profile YAML fails at module
-    import, not silently in the GUI.
+    becomes the value. Cvar names are validated against *cvars*
+    during the resolve so a typo in a profile YAML fails at load
+    time, not silently in the GUI.
     """
-    known = set(CVARS.keys())
+    known = set(cvars.keys())
     out: dict[str, dict[str, Any]] = {}
-    for stem in _PROFILE_SET.list_names():
-        resolved = _PROFILE_SET.resolve(stem, valid_cvars=known)
+    for stem in profile_set.list_names():
+        resolved = profile_set.resolve(stem, valid_cvars=known)
         out[resolved.profile_name] = resolved.values
     return out
 
 
-PROFILES: dict[str, dict[str, Any]] = _build_legacy_profiles_dict()
+def _load_all(
+    db_path: Path,
+    profiles_path: Path,
+) -> tuple[
+    dict[str, dict[str, Any]],
+    list[dict[str, Any]],
+    list[tuple[str, str]],
+    dict[str, dict[str, Any]],
+]:
+    """Load database + profiles and build the four public tables.
+
+    Pure with respect to module state: nothing global is touched, so
+    ``reload_data`` can call it and only swap the results in once
+    everything loaded cleanly.
+
+    Returns:
+        ``(cvars, rules, categories, profiles)`` in the legacy shapes.
+
+    Raises:
+        CvarDatabaseError / ProfileError: on any invalid YAML.
+    """
+    database = load_cvar_database(db_path)
+    cvars = database.as_legacy_dict()
+    rules = database.as_legacy_rules()
+    categories = [(cat.id, cat.label) for cat in database.categories]
+    profiles = _build_legacy_profiles_dict(load_profile_set(profiles_path), cvars)
+    return cvars, rules, categories, profiles
+
+
+# The four public tables. They are created ONCE and only ever mutated
+# in place (see ``reload_data``), because the GUI and other callers hold
+# references obtained via ``from vanguard_config_builder import CVARS``;
+# rebinding the names would leave those references pointing at stale
+# data.
+#
+# CVARS      — v0.1.0-shaped flat dict the GUI layout code and smoke
+#              tests inspect. Generated from the typed schema; the YAML
+#              is the source of truth.
+# RULES      — cross-cvar rules (Phase 3) as plain dicts, passed to the
+#              validator explicitly so the wrapper always uses the same
+#              database as CVARS.
+# CATEGORIES — ``(id, label)`` tuples in display order.
+# PROFILES   — profile_name -> resolved values dict.
+CVARS: dict[str, dict[str, Any]]
+RULES: list[dict[str, Any]]
+CATEGORIES: list[tuple[str, str]]
+PROFILES: dict[str, dict[str, Any]]
+CVARS, RULES, CATEGORIES, PROFILES = _load_all(
+    default_database_path(), default_profiles_path(),
+)
+
+
+def reload_data(
+    db_path: Path | None = None,
+    profiles_path: Path | None = None,
+) -> None:
+    """Re-read cvars.yaml and the profile YAMLs from disk (Phase 3).
+
+    Used by the GUI's "Reload cvars & profiles" action so admins can
+    edit the YAML files and pick up the change without a restart.
+
+    All-or-nothing: everything is loaded and validated first; only if
+    that succeeds are ``CVARS`` / ``RULES`` / ``CATEGORIES`` /
+    ``PROFILES`` updated — in place, so existing references see the
+    new content. On error the old data stays fully intact.
+
+    Args:
+        db_path: cvars.yaml to read; default is the bundled file.
+        profiles_path: profile directory; default is the bundled one.
+            (Both overridable mainly for tests.)
+
+    Raises:
+        CvarDatabaseError / ProfileError: when a YAML is invalid.
+    """
+    cvars, rules, categories, profiles = _load_all(
+        db_path or default_database_path(),
+        profiles_path or default_profiles_path(),
+    )
+    CVARS.clear()
+    CVARS.update(cvars)
+    RULES[:] = rules
+    CATEGORIES[:] = categories
+    PROFILES.clear()
+    PROFILES.update(profiles)
+    # The validator caches the bundled rules for its two-argument call
+    # form; drop the cache so that path sees the new file too.
+    _bundled_rules.cache_clear()
 
 
 # ---------------------------------------------------------------------------
@@ -139,5 +209,6 @@ __all__ = [
     "generate_cfg",
     "main",
     "parse_cfg",
+    "reload_data",
     "validate",
 ]

@@ -23,6 +23,8 @@ modularization roadmap.
 - Cross-cvar checks declared in `data/cvars.yaml` (`requires` per cvar,
   `rules:` list) with a live "needs X=V" hint in the GUI
 - VanguardMod version badges and deprecation markers per cvar
+- Live reload of `cvars.yaml` and the profile YAMLs (File → Reload
+  cvars & profiles, Ctrl+R) without restarting the GUI
 
 ## Features (planned — TODO markers in code)
 
