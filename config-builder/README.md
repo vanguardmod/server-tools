@@ -18,6 +18,8 @@ modularization roadmap.
   cross-cvar sanity rules)
 - Import existing `server.cfg` files and edit them
 - Export with optional metadata header (date, profile, tool version)
+- Tooltips on every cvar field (hover or keyboard focus): full
+  description, default, range / options, `since_version`
 
 ## Features (planned — TODO markers in code)
 
@@ -25,7 +27,6 @@ modularization roadmap.
   can extend it
 - Externalize profile templates into `data/profiles/*.yaml` with
   inheritance support
-- Tooltips on every cvar
 - Modern look (customtkinter or PySide6)
 - Headless `--profile cup --output server.cfg` mode for CI/Ansible
 - Multi-server tab mode

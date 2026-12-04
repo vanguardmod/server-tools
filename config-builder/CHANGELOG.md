@@ -18,6 +18,14 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
   threshold, Tier-2 landing thresholds and stun), double-jump and
   fast-reload. Defaults equal the mod's engine values, so an untouched
   config behaves exactly like cup mode.
+- **Tooltips on every cvar field** (GUI). Hovering — or tabbing into —
+  a cvar's name, input or description shows the full description, the
+  default value, the range (int/float), the labelled options (enum) or
+  `0 = off, 1 = on` (bool), and the VanguardMod `since_version` when
+  known. Secret cvars never display a default. Plain tkinter helper in
+  `gui/tooltip.py`, no new dependency.
+- `CvarDatabase.as_legacy_dict()` entries now also carry
+  `since_version`, `deprecated` and `options` (enum value/label pairs).
 
 ### Changed
 
@@ -28,7 +36,6 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ### Planned
 
-- Tooltips on every cvar field with full doc + default value
 - Switch GUI from tkinter to customtkinter for modern look
 - Cross-cvar validation rule engine driven from `cvars.yaml`
 - Live profile reload (re-pick up edits without restart)

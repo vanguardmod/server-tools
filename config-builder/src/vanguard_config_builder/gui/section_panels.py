@@ -12,7 +12,9 @@ introduce per-type panel classes (BoolPanel, IntPanel, ...) so custom
 widgets (map-rotation editor, RCON test button, ...) can be plugged
 in; the current functions stay as the simple base.
 
-TODO Phase 3: hover tooltip with full doc + default value.
+Phase 3: every row carries a hover/focus tooltip (``gui/tooltip.py``)
+with the full description, default, range/options and since_version.
+
 TODO Phase 3: highlight row red when value is out of range.
 """
 
@@ -21,6 +23,8 @@ from __future__ import annotations
 import tkinter as tk
 from tkinter import ttk
 from typing import Any
+
+from .tooltip import Tooltip, format_cvar_tooltip
 
 
 def build_category_tab(
@@ -77,9 +81,14 @@ def build_cvar_row(
     meta: dict[str, Any],
     var: tk.Variable,
 ) -> None:
-    """Render a single cvar input row in *parent* at grid *row*."""
-    ttk.Label(parent, text=cvar, font=("TkDefaultFont", 9, "bold")) \
-        .grid(row=row, column=0, sticky=tk.W, padx=4, pady=2)
+    """Render a single cvar input row in *parent* at grid *row*.
+
+    The row is three grid cells: bold name label, typed input widget,
+    grey one-line description. All three get the same tooltip so the
+    full doc appears wherever the pointer (or keyboard focus) lands.
+    """
+    name_label = ttk.Label(parent, text=cvar, font=("TkDefaultFont", 9, "bold"))
+    name_label.grid(row=row, column=0, sticky=tk.W, padx=4, pady=2)
 
     if meta["type"] == "bool":
         widget: tk.Widget = ttk.Checkbutton(
@@ -114,9 +123,16 @@ def build_cvar_row(
 
     widget.grid(row=row, column=1, sticky=tk.W, padx=4, pady=2)
 
-    ttk.Label(
+    desc_label = ttk.Label(
         parent,
         text=meta["description"],
         font=("TkDefaultFont", 8),
         foreground="#666",
-    ).grid(row=row, column=2, sticky=tk.W, padx=4, pady=2)
+    )
+    desc_label.grid(row=row, column=2, sticky=tk.W, padx=4, pady=2)
+
+    # One text, three anchors: the description column is often cut off
+    # by the pane width, so the tooltip is the place to read it in full.
+    tip_text = format_cvar_tooltip(cvar, meta)
+    for anchor in (name_label, widget, desc_label):
+        Tooltip(anchor, tip_text)

@@ -240,7 +240,13 @@ class CvarDatabase:
                 "description": str,
                 "archive":     bool,
                 "secret":      bool,
+                "since_version": str | None,
+                "deprecated":  bool,
+                "options":     [{"value", "label"}, ...] for enum / None,
             }
+
+        ``since_version``, ``deprecated`` and ``options`` were added in
+        Phase 3 for the GUI tooltips; older consumers ignore them.
         """
         out: dict[str, dict[str, Any]] = {}
         for name, cvar in self._model.cvars.items():
@@ -251,6 +257,11 @@ class CvarDatabase:
                 "description": cvar.description,
                 "archive": cvar.archive,
                 "secret": cvar.secret,
+                # Phase 3: tooltip / listing metadata. Plain values (no
+                # pydantic objects) so the dict stays JSON-friendly.
+                "since_version": cvar.since_version,
+                "deprecated": cvar.deprecated,
+                "options": None,
             }
             if isinstance(cvar, (IntCvar, FloatCvar)):
                 entry["range"] = cvar.range
@@ -259,6 +270,12 @@ class CvarDatabase:
                 # (no labels). Labels are richer info that v0.1.0 didn't
                 # have; the GUI in M9+ will read ``cvar.options`` directly.
                 entry["range"] = [opt.value for opt in cvar.options]
+                # The labelled options feed the GUI tooltip, which shows
+                # "value = label" per line.
+                entry["options"] = [
+                    {"value": opt.value, "label": opt.label}
+                    for opt in cvar.options
+                ]
             else:
                 entry["range"] = None
             out[name] = entry
