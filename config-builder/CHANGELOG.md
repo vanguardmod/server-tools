@@ -9,7 +9,20 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+## [0.5.0] — 2026-12-04
+
 ### Added
+
+- **`vanguard_cup_cvarrules`** (VanguardMod v0.8.1) in the "Network
+  Settings" category next to `vanguard_netcode_profile`: bool, default
+  `1`; `0` runs the cup netcode profile without the shipped client cvar
+  rules (takes effect next map). Only has effect with
+  `vanguard_netcode_profile cup`. Written with `set`. The cup and scrim
+  profiles (both on the cup netcode profile) set it to `1` explicitly;
+  public leaves it out.
+- Cross-cvar rule `cup-without-cvarrules` (warning):
+  `vanguard_netcode_profile cup` together with
+  `vanguard_cup_cvarrules 0`.
 
 - **"WolfGuard" category** with the two WolfGuard phase-1 cvars of
   VanguardMod v0.8.0: `wg_telemetry` (enum `0` off / `1` events /

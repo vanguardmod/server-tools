@@ -3,11 +3,11 @@
 Desktop GUI tool for generating and validating VanguardMod `server.cfg`
 files. Save server admins the pain of hand-editing cvars in a text editor.
 
-**Status:** latest release **v0.4.0** (`config-builder-v0.4.0`, with
-error/warning severity levels). GUI plus a scriptable CLI (`generate`,
-`validate`, `list-profiles`, `list-cvars`, `diff`); cvar database and
-profiles live in YAML. Unreleased on `main`: WolfGuard cvars (VanguardMod
-v0.8.0) — see [CHANGELOG](CHANGELOG.md).
+**Status:** latest release **v0.5.0** (`config-builder-v0.5.0`, with the
+WolfGuard cvars of VanguardMod v0.8.0 and `vanguard_cup_cvarrules` of
+v0.8.1). GUI plus a scriptable CLI (`generate`, `validate`,
+`list-profiles`, `list-cvars`, `diff`); cvar database and profiles live
+in YAML — see [CHANGELOG](CHANGELOG.md).
 
 ## Download
 
@@ -17,7 +17,7 @@ GitHub Release of this repository — pick the newest
 [Releases page](https://github.com/vanguardmod/server-tools/releases).
 Asset names follow `vanguard-config-builder-<platform>-<version>[.exe]`:
 
-| Platform | Asset (`<version>` e.g. `v0.4.0`) | Notes |
+| Platform | Asset (`<version>` e.g. `v0.5.0`) | Notes |
 |---|---|---|
 | Linux x64 | `vanguard-config-builder-linux-x64-<version>` | always included; glibc 2.35+ (Ubuntu 22.04+, Debian 12+) |
 | Linux ARM64 (aarch64) | `vanguard-config-builder-linux-arm64-<version>` | Raspberry Pi 3/4/5 with 64-bit OS, ARM servers; glibc 2.35+ |
@@ -46,9 +46,9 @@ Run the binary without arguments for the GUI, or with a subcommand for
 the CLI. On Linux and macOS make it executable first:
 
 ```bash
-chmod +x vanguard-config-builder-linux-x64-v0.4.0
-./vanguard-config-builder-linux-x64-v0.4.0 generate --profile cup -o server.cfg
-./vanguard-config-builder-linux-x64-v0.4.0 validate server.cfg
+chmod +x vanguard-config-builder-linux-x64-v0.5.0
+./vanguard-config-builder-linux-x64-v0.5.0 generate --profile cup -o server.cfg
+./vanguard-config-builder-linux-x64-v0.5.0 validate server.cfg
 ```
 
 The macOS binaries are not notarized by Apple. After downloading,
@@ -56,7 +56,7 @@ clear the quarantine flag once (or allow the binary under System
 Settings → Privacy & Security):
 
 ```bash
-xattr -d com.apple.quarantine vanguard-config-builder-macos-arm64-v0.4.0
+xattr -d com.apple.quarantine vanguard-config-builder-macos-arm64-v0.5.0
 ```
 
 The Windows binaries are built as GUI programs: CLI subcommands work,
@@ -206,18 +206,18 @@ Release procedure:
 
 ```bash
 # 1. Bump VERSION
-echo "v0.4.0" > config-builder/VERSION
+echo "v0.5.0" > config-builder/VERSION
 
 # 2. Update CHANGELOG.md (Keep a Changelog format)
 
 # 3. Commit and push to main; wait for CI green
 git add config-builder/VERSION config-builder/CHANGELOG.md
-git commit -m "chore(config-builder): release 0.4.0"
+git commit -m "chore(config-builder): release 0.5.0"
 git push origin main
 
 # 4. Tag and push
-git tag -a config-builder-v0.4.0 -m "config-builder v0.4.0"
-git push origin config-builder-v0.4.0
+git tag -a config-builder-v0.5.0 -m "config-builder v0.5.0"
+git push origin config-builder-v0.5.0
 ```
 
 ## License

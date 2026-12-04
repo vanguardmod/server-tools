@@ -107,6 +107,29 @@ cvars:
     archive: true
     secret: false
 
+  # Switch for the client cvar rules the cup netcode profile ships
+  # (configs/vanguard_cvarrules_cup.cfg: cg_fov, cl_timenudge, rate, ...;
+  # see vanguard docs/CVAR_RULES.md). The mod re-applies them on every map
+  # load while vanguard_netcode_profile=cup and this is 1. 0 keeps the cup
+  # netcode but drops the shipped rules, e.g. for admins who put their own
+  # sv_cvar lines into a .config init block. The mod reads it at map load,
+  # so a change applies from the next map. It lives next to
+  # vanguard_netcode_profile (network) because it only has meaning together
+  # with that preset.
+  # The mod registers it CVAR_ARCHIVE, but we still emit `set`
+  # (archive: false) on purpose: server.cfg is executed on every start
+  # anyway, so `seta` would only add a second, persisted copy in the
+  # server's own config that silently survives when the line is removed
+  # from server.cfg later.
+  vanguard_cup_cvarrules:
+    type: bool
+    default: 1
+    category: network
+    description: "Apply the shipped client cvar rules (configs/vanguard_cvarrules_cup.cfg) on every map load; 0 = cup netcode without them. Only has effect with vanguard_netcode_profile cup. Takes effect next map"
+    archive: false
+    secret: false
+    since_version: "v0.8.1"
+
   # ---------------------------------------------------------------------------
   # Match Rules
   # ---------------------------------------------------------------------------
@@ -628,3 +651,21 @@ rules:
       - vg_fun_falldmg_delta_50
       - vg_fun_falldmg_delta_die
     message: "falldamage thresholds out of order: {higher} ({higher_value}) must be greater than {lower} ({lower_value}); keep short < 10 < 15 < 25 < 50 < die"
+
+  # vanguard_cup_cvarrules=0 on a cup server is legitimate (custom rules
+  # in a .config), so this is only a warning: it makes sure the admin
+  # notices that the client cvar rules a cup server normally enforces
+  # (fov, timenudge, rate, ...) are off. Only fires when both cvars are
+  # present in the config (rules skip missing cvars), i.e. never for a
+  # cfg that leaves vanguard_cup_cvarrules at the mod default of 1.
+  - id: cup-without-cvarrules
+    kind: conflict
+    severity: warning
+    description: >-
+      The cup netcode profile normally enforces the shipped client cvar
+      rules; with vanguard_cup_cvarrules 0 clients are not restricted
+      unless the server loads its own sv_cvar rules.
+    when:
+      - { cvar: vanguard_netcode_profile, op: "==", value: cup }
+      - { cvar: vanguard_cup_cvarrules, op: "==", value: 0 }
+    message: "vanguard_netcode_profile cup with vanguard_cup_cvarrules 0: the shipped client cvar rules are off; make sure your own sv_cvar rules are loaded"

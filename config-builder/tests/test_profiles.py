@@ -87,6 +87,9 @@ class TestBundledProfiles:
             "vanguard_hitbox_strict": 1,
             "vanguard_hitbox_debug": 0,
             "vanguard_netcode_profile": "cup",
+            # Added in config-builder 0.5.0 (mod v0.8.1): explicit, so the
+            # cup cfg states that the client cvar rules are on.
+            "vanguard_cup_cvarrules": 1,
             "vanguard_dev": 0,
             "vg_fun": 0,
         }
@@ -151,6 +154,9 @@ class TestBundledProfiles:
             "vanguard_hitbox_strict": 1,
             "vanguard_hitbox_debug": 1,
             "vanguard_netcode_profile": "cup",
+            # Scrim also runs the cup netcode profile, so it pins the
+            # client cvar rules on as well (config-builder 0.5.0).
+            "vanguard_cup_cvarrules": 1,
             "vanguard_dev": 1,
         }
 

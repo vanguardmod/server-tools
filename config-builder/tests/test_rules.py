@@ -216,6 +216,7 @@ class TestBundledRules:
         db = load_cvar_database(default_database_path())
         assert [r.id for r in db.rules] == [
             "high-fps-without-antilag", "vg-fun-falldmg-delta-order",
+            "cup-without-cvarrules",
         ]
 
     def test_fps_rule_message_unchanged_from_v010(self) -> None:

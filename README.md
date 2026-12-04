@@ -9,7 +9,7 @@ and is versioned and released independently using a tag-prefix convention.
 
 | Tool | Latest release | Description |
 |---|---|---|
-| [config-builder](config-builder/) | [v0.4.0](https://github.com/vanguardmod/server-tools/releases/tag/config-builder-v0.4.0) | Desktop GUI + CLI to generate and validate VanguardMod `server.cfg` files (profiles cup / public / scrim, YAML cvar database, cross-cvar checks; covers VanguardMod incl. vg_fun, plus WolfGuard cvars on `main`) |
+| [config-builder](config-builder/) | [v0.5.0](https://github.com/vanguardmod/server-tools/releases/tag/config-builder-v0.5.0) | Desktop GUI + CLI to generate and validate VanguardMod `server.cfg` files (profiles cup / public / scrim, YAML cvar database, cross-cvar checks; covers VanguardMod up to v0.8.1 incl. vg_fun, WolfGuard cvars and `vanguard_cup_cvarrules`) |
 | [updater](updater/) | not released yet (run from `main`) | `vanguard-update`: checks for and installs VanguardMod server updates from GitHub releases, with SHA-256 verification, backup and rollback |
 
 Future tools will be added here as they appear.
