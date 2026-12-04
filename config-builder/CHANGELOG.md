@@ -9,8 +9,6 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
-## [0.3.0] — 2026-12-04
-
 ### Added
 
 - **Severity levels for validation issues.** Every issue is now an
@@ -45,6 +43,8 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
   the exit code (false only when the run fails).
 - Unknown cvars are a warning now (engine / other-mod cvars are
   legitimate in real configs and are preserved verbatim on export).
+
+## [0.3.0] — 2026-12-04
 
 ### Added
 

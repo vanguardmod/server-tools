@@ -7,11 +7,28 @@ and is versioned and released independently using a tag-prefix convention.
 
 ## Tools
 
-| Tool | Status | Description |
+| Tool | Latest release | Description |
 |---|---|---|
-| [config-builder](config-builder/) | early prototype (v0.1.x) | Desktop GUI to generate and validate VanguardMod `server.cfg` files |
+| [config-builder](config-builder/) | [v0.3.0](https://github.com/vanguardmod/server-tools/releases/tag/config-builder-v0.3.0) | Desktop GUI + CLI to generate and validate VanguardMod `server.cfg` files (profiles cup / public / scrim, YAML cvar database, cross-cvar checks) |
 
 Future tools will be added here as they appear.
+
+### config-builder at a glance
+
+- **Download:** standalone binaries for Linux x64, Windows x64 and
+  macOS (Apple Silicon) on the
+  [Releases page](https://github.com/vanguardmod/server-tools/releases)
+  (`config-builder-v*` tags), e.g.
+  `vanguard-config-builder-linux-x64-v0.3.0`. No Python install needed.
+- **GUI:** start the binary without arguments.
+- **CLI:** `generate --profile cup -o server.cfg`, `validate server.cfg`,
+  `list-profiles`, `list-cvars`, `diff a.cfg b.cfg` — see
+  [CLI Usage](config-builder/docs/CLI_USAGE.md).
+- **Severity levels** (on `main`, next release after v0.3.0):
+  validation issues are **errors** (broken config → exit `2`) or
+  **warnings** (probably unintended → printed, exit `0`);
+  `--warnings-as-errors` fails on warnings too. Exit `3` = IO error.
+  v0.3.0 still exits `2` on every issue.
 
 ## Repository Layout
 
