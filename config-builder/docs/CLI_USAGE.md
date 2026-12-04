@@ -251,7 +251,8 @@ vanguard-config-builder list-cvars [--category ID] [--format text|json]
 ```
 
 Prints every cvar known to the tool. Use `--category` to narrow by
-category (`identity`, `network`, `match`, `hitbox`, `anticheat` —
+category (`identity`, `network`, `match`, `hitbox`, `anticheat`,
+`fun`, `wolfguard` —
 whatever your `cvars.yaml` declares).
 
 | Flag | Description |

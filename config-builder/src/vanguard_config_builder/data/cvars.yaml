@@ -19,6 +19,7 @@ categories:
   - { id: hitbox,    label: "Hitbox / Combat",  order: 4 }
   - { id: anticheat, label: "Anti-Cheat & Dev", order: 5 }
   - { id: fun,       label: "Fun Mode (vg_fun)", order: 6 }
+  - { id: wolfguard, label: "WolfGuard",        order: 7 }
 
 cvars:
 
@@ -533,6 +534,44 @@ cvars:
     # Only read by the mod while the master switch is on.
     requires:
       - { cvar: vg_fun, value: 1 }
+
+  # ---------------------------------------------------------------------------
+  # WolfGuard (server-side anti-cheat, phase 1 — VanguardMod v0.8.0)
+  # ---------------------------------------------------------------------------
+  # Phase 1 only *observes*: it records and logs, it never kicks or bans.
+  # Both cvars are deliberately NOT archived by the mod (no CVAR_ARCHIVE),
+  # so they belong in server.cfg — `archive: false` makes the generator
+  # write `set` instead of `seta` to match. No master switch exists
+  # (there is no vg_wolfguard), hence no `requires`.
+  # The mod's read-only status key `wg_integrity` (SERVERINFO|ROM, set by
+  # the game to "ok" / "weak:<cvars>") is intentionally NOT listed: it is
+  # not a config option and setting it in a cfg has no effect.
+
+  # Enum rather than int so the validator rejects e.g. 3 and the tooltip
+  # shows what each level records. Values are strings ("0"/"1"/"2")
+  # because enum options are strings in this schema; the cfg carries the
+  # same text either way.
+  wg_telemetry:
+    type: enum
+    default: "0"
+    options:
+      - { value: "0", label: "Off" }
+      - { value: "1", label: "Events: sessions, shots, hits, 1 aim summary per player per second" }
+      - { value: "2", label: "Events + every usercmd (large files, ~10 KB/s per player)" }
+    category: wolfguard
+    description: "WolfGuard telemetry collector (JSON Lines) for offline anti-cheat analysis; written to <fs_game>/wolfguard/telemetry/, applies within 1 s, also mid-map"
+    archive: false
+    secret: false
+    since_version: "v0.8.0"
+
+  wg_checks:
+    type: bool
+    default: 1
+    category: wolfguard
+    description: "WolfGuard usercmd plausibility checks, log only (never kicks)"
+    archive: false
+    secret: false
+    since_version: "v0.8.0"
 
 # =============================================================================
 # Cross-cvar rules (Phase 3)

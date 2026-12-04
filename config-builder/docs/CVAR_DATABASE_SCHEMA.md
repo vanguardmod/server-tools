@@ -394,13 +394,14 @@ g_logSync:
 
 ### Add a new category
 
-1. Pick a short lowercase `id` (e.g. `wolfguard`).
+1. Pick a short lowercase `id` (e.g. `stats`).
 2. Decide where in the tab order it should appear (`order` value).
    Other categories with higher `order` values get nudged to the right.
 3. Add it to the `categories:` list.
 4. Add (or repoint) the cvars that belong in it.
 
-Example — adding a WolfGuard tab:
+Example — adding a Stats tab (the bundled file already has `fun` at 6
+and `wolfguard` at 7):
 
 ```yaml
 categories:
@@ -409,7 +410,9 @@ categories:
   - { id: match,     label: "Match Rules",      order: 3 }
   - { id: hitbox,    label: "Hitbox / Combat",  order: 4 }
   - { id: anticheat, label: "Anti-Cheat & Dev", order: 5 }
-  - { id: wolfguard, label: "WolfGuard",        order: 6 }    # NEW
+  - { id: fun,       label: "Fun Mode (vg_fun)", order: 6 }
+  - { id: wolfguard, label: "WolfGuard",        order: 7 }
+  - { id: stats,     label: "Stats",            order: 8 }    # NEW
 ```
 
 ### Mark a cvar deprecated

@@ -51,7 +51,8 @@ Severity levels land in the release after v0.3.0; v0.3.0 itself exits
 ## Features (current)
 
 - Tabbed editor with sections: Server Identity, Network, Match Rules,
-  Hitbox/Combat, Anti-Cheat
+  Hitbox/Combat, Anti-Cheat, Fun Mode (vg_fun), WolfGuard (server-side
+  anti-cheat telemetry and plausibility checks, VanguardMod v0.8.0+)
 - Three built-in profile templates: Cup/Tournament, Public Server,
   Practice/Scrim
 - Live preview pane that re-renders the `server.cfg` as you type
