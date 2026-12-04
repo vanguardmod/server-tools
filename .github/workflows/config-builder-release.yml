@@ -174,7 +174,7 @@ jobs:
               if (index($0, "[" ver "]")) { capture = 1; next }
             }
             capture { print }
-          ' config-builder/CHANGELOG.md)
+          ' CHANGELOG.md)
           if [ -z "$NOTES" ]; then
             NOTES="See CHANGELOG.md for details."
           fi
