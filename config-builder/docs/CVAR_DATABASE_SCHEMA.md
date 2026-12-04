@@ -83,10 +83,10 @@ specific keys. Unknown fields are rejected.
 | `type` | enum | required | One of `bool`, `int`, `float`, `string`, `enum` |
 | `default` | type-dependent | required | Initial value used when no profile sets it |
 | `category` | string | required | Must match a declared category `id` |
-| `description` | string | required | Help text shown next to the field in the GUI |
+| `description` | string | required | Help text shown next to the field in the GUI (truncated by the pane width) and in full in the field's tooltip |
 | `archive` | bool | `true` | Emit as `seta` (persisted across map changes) vs `set` (session-only) |
 | `secret` | bool | `false` | Render with masked input in the GUI; mark `[SECRET]` in CLI listings |
-| `since_version` | string | unset | When this cvar was introduced (informational; no behavior yet) |
+| `since_version` | string | unset | VanguardMod release that introduced this cvar (e.g. `"v0.7.3"`); shown in the GUI tooltip |
 | `deprecated` | bool | `false` | Marks the cvar as scheduled for removal (no behavior yet) |
 
 ### `bool`
@@ -198,7 +198,9 @@ You'll see a message in the GUI dialog or in the CLI's stderr.
 3. Add the entry under `cvars:`. Keep it grouped near related cvars
    so the GUI ordering stays sensible.
 4. Provide a clear `description` — that's the helper text the admin
-   sees in the GUI.
+   sees in the GUI. The full text (plus default, range/options and
+   `since_version`) also appears in the field's hover tooltip, so it
+   may be longer than the visible description column.
 5. Save and re-launch the tool.
 
 Example — adding `g_logSync`:

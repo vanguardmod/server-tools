@@ -13,7 +13,8 @@ package's wrapper functions which delegate to ``core/``.
 M9 split-out from the v0.1.0 single-file ``main.py``.
 
 TODO Phase 3: switch tkinter → customtkinter for a modern look.
-TODO Phase 3: settings dialog, recent-files menu, hover tooltips.
+TODO Phase 3: settings dialog, recent-files menu.
+(Hover tooltips landed in Phase 3 — see ``tooltip.py``.)
 TODO Phase 4: drag-and-drop import; multi-server tab mode.
 """
 
