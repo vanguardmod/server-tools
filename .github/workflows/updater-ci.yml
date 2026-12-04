@@ -1,0 +1,79 @@
+# ============================================================================
+# updater (vanguard-update) — Continuous Integration
+# ============================================================================
+# Lint + tests for the updater tool. Same layout as config-builder-ci.yml.
+#
+# Path filter: only runs when updater/** or this workflow changes, so the
+# other tools in the monorepo are unaffected.
+#
+# Matrix: Linux + Windows (the two platforms admins run game servers on)
+# on the oldest (3.10) and newest (3.13) supported Python. The tool is
+# stdlib-only and the tests never touch the network (all HTTP is faked),
+# so this is fast and has no flaky external dependency.
+# ============================================================================
+
+name: updater CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'updater/**'
+      - '.github/workflows/updater-ci.yml'
+  pull_request:
+    paths:
+      - 'updater/**'
+      - '.github/workflows/updater-ci.yml'
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: updater
+    shell: bash          # same reason as config-builder-ci.yml: one shell everywhere
+
+jobs:
+  lint:
+    name: Lint (ruff)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install ruff
+        run: pip install ruff
+      - name: Run ruff check
+        run: ruff check .
+
+  test:
+    name: Test on ${{ matrix.os }} / Python ${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ['3.10', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dev dependencies (pytest + ruff; the tool itself has none)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Run tests
+        run: python -m pytest tests/ -v
+
+      - name: Smoke test the installed command and the plain script
+        # Both ways admins run it: the pip/pipx console script and the
+        # single downloaded file.
+        run: |
+          vanguard-update --version
+          python vanguard_update.py --help
