@@ -10,6 +10,7 @@ and is versioned and released independently using a tag-prefix convention.
 | Tool | Latest release | Description |
 |---|---|---|
 | [config-builder](config-builder/) | [v0.4.0](https://github.com/vanguardmod/server-tools/releases/tag/config-builder-v0.4.0) | Desktop GUI + CLI to generate and validate VanguardMod `server.cfg` files (profiles cup / public / scrim, YAML cvar database, cross-cvar checks; covers VanguardMod incl. vg_fun, plus WolfGuard cvars on `main`) |
+| [updater](updater/) | not released yet (run from `main`) | `vanguard-update`: checks for and installs VanguardMod server updates from GitHub releases, with SHA-256 verification, backup and rollback |
 
 Future tools will be added here as they appear.
 
@@ -34,6 +35,21 @@ Future tools will be added here as they appear.
   **warnings** (probably unintended → printed, exit `0`);
   `--warnings-as-errors` fails on warnings too. Exit `3` = IO error.
 
+### updater (vanguard-update) at a glance
+
+- **Install:** `pipx install "git+https://github.com/vanguardmod/server-tools#subdirectory=updater"`,
+  or download the single file
+  [`updater/vanguard_update.py`](updater/vanguard_update.py) and run it
+  with Python 3.10+ (no dependencies). Linux and Windows.
+- **Use:** in the ETLegacy server directory, stop the server, run
+  `vanguard-update`, restart the server. `--check` only compares
+  versions (exit `0` = up to date, `10` = update available, other =
+  error), `--rollback` undoes the last update, `--dry-run` shows the
+  changes. Details, cron and Task Scheduler examples:
+  [updater/README.md](updater/README.md).
+- Only the mod's own files are replaced (backup first); `server.cfg`
+  and other admin files are never touched.
+
 ## Repository Layout
 
 ```
@@ -43,7 +59,8 @@ server-tools/
 ├── .github/
 │   ├── workflows/                  CI + release workflows per tool
 │   │                               (config-builder: -ci, -release and the
-│   │                               reusable per-platform -build workflow)
+│   │                               reusable per-platform -build workflow;
+│   │                               updater: -ci only, no release yet)
 │   └── scripts/                    helper scripts the workflows call
 └── <tool-name>/                    each tool is fully self-contained
     ├── README.md
