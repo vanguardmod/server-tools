@@ -85,7 +85,10 @@ gh workflow run config-builder-release.yml \
 ```
 
 It builds from the tagged source and only uploads files that are not
-attached yet; existing binaries are never replaced.
+attached yet; existing binaries are never replaced. If the tag has no
+release at all yet (its tag run failed), run it with `platforms=all`
+(or a list that includes `linux-x64,windows-x64`) and it creates the
+draft release too.
 
 CI runs are also scoped per tool via path filters — a change inside
 `config-builder/` only triggers `config-builder-ci.yml`, never the

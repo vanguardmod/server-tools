@@ -57,6 +57,9 @@
 #   The source is checked out AT THAT TAG, the selected platforms are
 #   built and every binary not yet attached is uploaded; binaries that
 #   are already attached are never replaced. No re-tagging needed.
+#   If the tag has no release at all yet (its tag run failed or was
+#   cancelled), the same run creates the draft — this requires
+#   platforms=all or a list containing linux-x64 and windows-x64.
 #   CLI: gh workflow run config-builder-release.yml \
 #          -f release_tag=config-builder-v0.X.Y -f platforms=macos-arm64
 #
@@ -78,7 +81,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Backfill: EXISTING release tag (e.g. config-builder-v0.4.0) to build and attach missing binaries to. Empty = test build, no release.'
+        description: 'Backfill: EXISTING tag (e.g. config-builder-v0.4.0) to build and attach missing binaries to (creates the draft release if missing). Empty = test build, no release.'
         required: false
         type: string
       platforms:
@@ -168,10 +171,24 @@ jobs:
             TAG="$IN_TAG"
             [[ "$TAG" =~ ^config-builder-v[0-9A-Za-z.+-]+$ ]] \
               || { echo "::error::release_tag must look like config-builder-v0.4.0"; exit 1; }
-            # Backfill only ever adds to a release that exists — it must
-            # not invent a new release from an arbitrary ref.
-            gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null \
-              || { echo "::error::no release for tag $TAG - push the tag first"; exit 1; }
+            # The tag itself must exist: backfill builds the TAGGED
+            # source, never an arbitrary ref.
+            git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null \
+              || { echo "::error::tag $TAG does not exist - push the tag first"; exit 1; }
+            # A tag can exist without a release (e.g. v0.4.0, whose tag
+            # run was stuck behind a queued macOS runner with the old
+            # workflow). Then backfill may create the draft — but only
+            # under the same rule as a tag push: the selection must
+            # contain both required platforms, so a release is never
+            # created from optional binaries alone.
+            if ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              SEL_CHECK=",${IN_PLATFORMS// /},"
+              if [[ "$SEL_CHECK" != ",all," && ( "$SEL_CHECK" != *",linux-x64,"* || "$SEL_CHECK" != *",windows-x64,"* ) ]]; then
+                echo "::error::no release for $TAG yet - include linux-x64 and windows-x64 (or use platforms=all) so it can be created"
+                exit 1
+              fi
+              echo "::notice::no release for $TAG yet - it will be created as a draft"
+            fi
           else
             # Manual run without a tag: artifacts only, no release.
             MODE=test
