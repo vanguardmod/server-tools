@@ -1,0 +1,61 @@
+# Packaging for vanguard-update.
+#
+# The tool is one stdlib-only module (vanguard_update.py) so admins can
+# also just download that file and run `python3 vanguard_update.py`.
+# This file exists so `pipx install` / `pip install` provide the
+# `vanguard-update` command and so ruff/pytest share one configuration.
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vanguard-update"
+version = "0.1.0"
+description = "Check for and install VanguardMod server updates from GitHub releases"
+readme = "README.md"
+license = { text = "GPL-3.0-or-later" }
+authors = [{ name = "VanguardMod Project Contributors" }]
+keywords = ["wolfenstein", "et", "etlegacy", "vanguardmod", "server", "update"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: System :: Systems Administration",
+]
+requires-python = ">=3.10"
+# No runtime dependencies on purpose: game servers often only have a
+# system Python, and every dependency is one more thing to keep patched.
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0", "ruff>=0.5"]
+
+[project.urls]
+Homepage = "https://github.com/vanguardmod/server-tools/tree/main/updater"
+Repository = "https://github.com/vanguardmod/server-tools"
+Issues = "https://github.com/vanguardmod/server-tools/issues"
+
+[project.scripts]
+vanguard-update = "vanguard_update:main_entry"
+
+[tool.setuptools]
+py-modules = ["vanguard_update"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]

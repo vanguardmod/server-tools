@@ -1,0 +1,3 @@
+# Dev install: the tool itself has no runtime dependencies; this pulls
+# pytest + ruff via the [dev] extra. Used by CI and local dev shells.
+-e .[dev]
