@@ -9,6 +9,8 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-12-04
+
 ### Fixed
 
 - Release workflow: a cancelled or missing macOS build no longer blocks the
