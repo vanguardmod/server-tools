@@ -34,8 +34,9 @@ from .. import (
     parse_cfg,
     validate,
 )
+from ..core.rules import requirement_met
 from .cfg_preview import PreviewWidgets, build_preview_panel, render_preview
-from .section_panels import build_category_tab
+from .section_panels import HINT_COLOR_MET, HINT_COLOR_UNMET, build_category_tab
 
 
 class ConfigBuilderApp:
@@ -63,6 +64,10 @@ class ConfigBuilderApp:
 
         self.current_profile_name = tk.StringVar(value="custom")
         self._preview: PreviewWidgets | None = None
+        # "needs X=V" hint labels of cvars with ``requires``, keyed by
+        # cvar name; filled by build_category_tab, recoloured on every
+        # refresh so the admin sees which fields are currently ignored.
+        self._hint_labels: dict[str, ttk.Label] = {}
 
         self._build_menu()
         self._build_layout()
@@ -126,7 +131,9 @@ class ConfigBuilderApp:
         notebook = ttk.Notebook(left)
         notebook.pack(fill=tk.BOTH, expand=True)
         for cat_id, cat_label in CATEGORIES:
-            tab = build_category_tab(notebook, cat_id, CVARS, self.vars)
+            tab = build_category_tab(
+                notebook, cat_id, CVARS, self.vars, self._hint_labels,
+            )
             notebook.add(tab, text=cat_label)
 
         # ---- Right: live preview + status -------------------------------
@@ -224,6 +231,24 @@ class ConfigBuilderApp:
         )
         issues = validate(values)
         render_preview(self._preview, text, issues)
+        self._update_requirement_hints(values)
+
+    def _update_requirement_hints(self, values: dict[str, Any]) -> None:
+        """Colour each "needs X=V" hint by whether X currently equals V.
+
+        Unlike the validator (which only warns when the dependent field
+        was changed), the hint reflects the prerequisite alone: it tells
+        the admin "editing this field has no effect right now" before
+        they waste time on it.
+        """
+        for name, label in self._hint_labels.items():
+            unmet = any(
+                requirement_met(req, values, CVARS) is False
+                for req in CVARS[name]["requires"]
+            )
+            label.configure(
+                foreground=HINT_COLOR_UNMET if unmet else HINT_COLOR_MET,
+            )
 
 
 def run_gui() -> int:

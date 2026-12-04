@@ -14,6 +14,8 @@ in; the current functions stay as the simple base.
 
 Phase 3: every row carries a hover/focus tooltip (``gui/tooltip.py``)
 with the full description, default, range/options and since_version.
+Rows of cvars with a ``requires`` declaration also get a small
+"needs X=V" hint label that the main window recolours live.
 
 TODO Phase 3: highlight row red when value is out of range.
 """
@@ -24,7 +26,13 @@ import tkinter as tk
 from tkinter import ttk
 from typing import Any
 
+from ..core.rules import format_requirement
 from .tooltip import Tooltip, format_cvar_tooltip
+
+# Colours of the requirement hint label: neutral grey while the
+# prerequisite is met, warning orange while the field is being ignored.
+HINT_COLOR_MET = "#666"
+HINT_COLOR_UNMET = "#c05000"
 
 
 def build_category_tab(
@@ -32,6 +40,7 @@ def build_category_tab(
     cat_id: str,
     cvars: dict[str, dict[str, Any]],
     variables: dict[str, tk.Variable],
+    hint_labels: dict[str, ttk.Label] | None = None,
 ) -> ttk.Frame:
     """Build a scrollable form for every cvar in *cat_id*.
 
@@ -45,6 +54,10 @@ def build_category_tab(
         variables: Pre-built ``tk.Variable`` instances keyed by cvar
             name. The main window owns these so the same variable
             backs both the GUI input and the live preview's read.
+        hint_labels: Optional out-parameter. When given, the
+            requirement hint label of every cvar that declares
+            ``requires`` is stored here by cvar name, so the caller
+            can recolour it as values change.
 
     Returns:
         The outer frame the notebook adds as a tab.
@@ -68,7 +81,9 @@ def build_category_tab(
     for cvar_name, meta in cvars.items():
         if meta["category"] != cat_id:
             continue
-        build_cvar_row(inner, row, cvar_name, meta, variables[cvar_name])
+        hint = build_cvar_row(inner, row, cvar_name, meta, variables[cvar_name])
+        if hint is not None and hint_labels is not None:
+            hint_labels[cvar_name] = hint
         row += 1
 
     return outer
@@ -80,12 +95,16 @@ def build_cvar_row(
     cvar: str,
     meta: dict[str, Any],
     var: tk.Variable,
-) -> None:
+) -> ttk.Label | None:
     """Render a single cvar input row in *parent* at grid *row*.
 
     The row is three grid cells: bold name label, typed input widget,
     grey one-line description. All three get the same tooltip so the
     full doc appears wherever the pointer (or keyboard focus) lands.
+
+    Returns:
+        The "needs X=V" hint label when the cvar declares ``requires``
+        (so the main window can recolour it), otherwise ``None``.
     """
     name_label = ttk.Label(parent, text=cvar, font=("TkDefaultFont", 9, "bold"))
     name_label.grid(row=row, column=0, sticky=tk.W, padx=4, pady=2)
@@ -123,16 +142,36 @@ def build_cvar_row(
 
     widget.grid(row=row, column=1, sticky=tk.W, padx=4, pady=2)
 
+    # Column 2 holds an optional requirement hint followed by the
+    # description. The hint goes FIRST because the description is often
+    # cut off by the pane width and the hint is the more urgent fact.
+    info = ttk.Frame(parent)
+    info.grid(row=row, column=2, sticky=tk.W, padx=4, pady=2)
+
+    hint: ttk.Label | None = None
+    reqs = meta.get("requires") or []
+    if reqs:
+        hint = ttk.Label(
+            info,
+            text="needs " + ", ".join(format_requirement(r) for r in reqs),
+            font=("TkDefaultFont", 8, "italic"),
+            foreground=HINT_COLOR_MET,
+        )
+        hint.pack(side=tk.LEFT, padx=(0, 6))
+
     desc_label = ttk.Label(
-        parent,
+        info,
         text=meta["description"],
         font=("TkDefaultFont", 8),
         foreground="#666",
     )
-    desc_label.grid(row=row, column=2, sticky=tk.W, padx=4, pady=2)
+    desc_label.pack(side=tk.LEFT)
 
     # One text, three anchors: the description column is often cut off
     # by the pane width, so the tooltip is the place to read it in full.
     tip_text = format_cvar_tooltip(cvar, meta)
-    for anchor in (name_label, widget, desc_label):
-        Tooltip(anchor, tip_text)
+    for anchor in (name_label, widget, desc_label, hint):
+        if anchor is not None:
+            Tooltip(anchor, tip_text)
+
+    return hint

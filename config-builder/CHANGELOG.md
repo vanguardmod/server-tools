@@ -27,8 +27,24 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 - `CvarDatabase.as_legacy_dict()` entries now also carry
   `since_version`, `deprecated` and `options` (enum value/label pairs).
 
+- **Per-cvar `requires` field** in `cvars.yaml` (+ optional
+  `inactive_value`): declares that a cvar only takes effect while
+  another cvar holds a value. The loader checks references, value
+  types, message templates and cycles; the validator warns about an
+  active cvar whose prerequisite is unmet (`core/rules.py`); the GUI
+  shows a live-coloured "needs X=V" hint and lists prerequisites in
+  the tooltip. Documented in `docs/CVAR_DATABASE_SCHEMA.md`.
+- All 20 `vg_fun_*` sub-cvars require `vg_fun=1`; the double-jump
+  tunables additionally require `vg_fun_doublejump=1`. A changed
+  sub-cvar under `vg_fun 0` is now reported; untouched defaults are not.
+
 ### Changed
 
+- The hard-coded "g_warmup without g_doWarmup" check moved out of
+  `core/validator.py` into `cvars.yaml` (`g_warmup.requires`), with the
+  v0.1.0 message text kept verbatim. Side effect: a non-numeric
+  `g_warmup` no longer crashes the validator (it is reported once by
+  the type check instead).
 - `cup` profile sets `vg_fun 0` explicitly.
 - `public` profile enables `vg_fun 1` with the public falldamage values
   recommended in the mod's `docs/VG_FUN_MODE.md` (-20% damage, no gib
@@ -39,7 +55,6 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 - Switch GUI from tkinter to customtkinter for modern look
 - Cross-cvar validation rule engine driven from `cvars.yaml`
 - Live profile reload (re-pick up edits without restart)
-- Per-cvar `requires` field (e.g. `g_warmup` only valid with `g_doWarmup=1`)
 - Surface `since_version` / `deprecated` warnings in the GUI
 
 ## [0.2.0] — 2026-05-03

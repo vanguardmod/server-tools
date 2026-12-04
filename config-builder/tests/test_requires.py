@@ -1,0 +1,250 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 VanguardMod Project Contributors
+"""Tests for the per-cvar ``requires`` field (Phase 3).
+
+Three layers:
+
+1. Loader contract — which ``requires`` / ``inactive_value`` entries
+   ``load_cvar_database`` accepts and which it rejects.
+2. ``core.rules`` evaluation helpers on hand-built tables.
+3. The bundled database: g_warmup and every vg_fun_* sub-cvar declare
+   their prerequisites, and the validator reports them correctly.
+"""
+from __future__ import annotations
+
+import textwrap
+from pathlib import Path
+
+import pytest
+
+import vanguard_config_builder as m
+from vanguard_config_builder.core.cvar_database import (
+    CvarDatabaseError,
+    default_database_path,
+    load_cvar_database,
+)
+from vanguard_config_builder.core.rules import (
+    check_requirements,
+    format_requirement,
+    is_active,
+    normalize,
+    requirement_met,
+)
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+# Two-cvar database: ``sub`` (int) hangs off the ``master`` switch (bool)
+# and an enum ``mode``. ``{REQ}`` / ``{EXTRA}`` are filled per test.
+_TEMPLATE = """\
+schema_version: 1
+categories:
+  - {{ id: c, label: "C", order: 1 }}
+cvars:
+  master:
+    type: bool
+    default: 0
+    category: c
+    description: "switch"
+  mode:
+    type: enum
+    default: a
+    options:
+      - {{ value: a, label: "A" }}
+      - {{ value: b, label: "B" }}
+    category: c
+    description: "mode"
+  sub:
+    type: int
+    default: 5
+    range: [0, 10]
+    category: c
+    description: "sub"
+{req}
+"""
+
+
+def _load(tmp_path: Path, req_block: str):
+    """Write the template with *req_block* under ``sub`` and load it."""
+    text = _TEMPLATE.format(req=textwrap.indent(textwrap.dedent(req_block), "    "))
+    path = tmp_path / "cvars.yaml"
+    path.write_text(text, encoding="utf-8")
+    return load_cvar_database(path)
+
+
+# ---------------------------------------------------------------------------
+# 1. Loader contract
+# ---------------------------------------------------------------------------
+class TestRequiresSchema:
+    def test_valid_requirement_loads(self, tmp_path: Path) -> None:
+        db = _load(tmp_path, """
+            requires:
+              - { cvar: master, value: 1 }
+              - { cvar: mode, value: b, message: "{cvar} needs {required_cvar}" }
+            inactive_value: 0
+        """)
+        reqs = db["sub"].requires
+        assert [(r.cvar, r.value) for r in reqs] == [("master", 1), ("mode", "b")]
+        assert db["sub"].inactive_value == 0
+
+    def test_requires_defaults_to_empty(self, tmp_path: Path) -> None:
+        db = _load(tmp_path, "")
+        assert db["sub"].requires == []
+        assert db["sub"].inactive_value is None
+
+    @pytest.mark.parametrize(("block", "match"), [
+        ("requires: [{ cvar: nope, value: 1 }]", "unknown cvar 'nope'"),
+        ("requires: [{ cvar: sub, value: 1 }]", "requires itself"),
+        ("requires: [{ cvar: master, value: 2 }]", "bool value must be 0 or 1"),
+        ("requires: [{ cvar: master, value: true }]", "bool value must be 0 or 1"),
+        ("requires: [{ cvar: mode, value: c }]", "not in options"),
+        ("requires: [{ cvar: master, value: 1, message: '{oops}' }]",
+         "bad requires message template"),
+        ("requires: [{ cvar: master, value: 1, extra: x }]", "schema validation"),
+        ("inactive_value: 99", "inactive_value value 99 outside range"),
+        ("inactive_value: '5'", "inactive_value int value expected"),
+    ])
+    def test_rejections(self, tmp_path: Path, block: str, match: str) -> None:
+        with pytest.raises(CvarDatabaseError, match=match):
+            _load(tmp_path, block)
+
+    def test_requirement_value_range_checked(self, tmp_path: Path) -> None:
+        # ``master`` -> ``sub`` with sub out of its [0..10] range.
+        text = _TEMPLATE.format(req="").replace(
+            '    description: "switch"\n',
+            '    description: "switch"\n    requires: [{ cvar: sub, value: 42 }]\n',
+        )
+        path = tmp_path / "cvars.yaml"
+        path.write_text(text, encoding="utf-8")
+        with pytest.raises(CvarDatabaseError, match="outside range"):
+            load_cvar_database(path)
+
+    def test_cycle_rejected(self, tmp_path: Path) -> None:
+        text = _TEMPLATE.format(
+            req="    requires: [{ cvar: master, value: 1 }]",
+        ).replace(
+            '    description: "switch"\n',
+            '    description: "switch"\n    requires: [{ cvar: sub, value: 1 }]\n',
+        )
+        path = tmp_path / "cvars.yaml"
+        path.write_text(text, encoding="utf-8")
+        with pytest.raises(CvarDatabaseError, match="circular requires chain"):
+            load_cvar_database(path)
+
+
+# ---------------------------------------------------------------------------
+# 2. Evaluation helpers
+# ---------------------------------------------------------------------------
+_TABLE = {
+    "master": {"type": "bool", "default": 0},
+    "sub": {
+        "type": "float", "default": 38.75, "inactive_value": None,
+        "requires": [{"cvar": "master", "value": 1, "message": None}],
+    },
+}
+
+
+class TestRulesHelpers:
+    @pytest.mark.parametrize(("value", "ctype", "expected"), [
+        ("1", "bool", 1), (1.0, "int", 1), ("1.5", "int", None),
+        ("abc", "int", None), ("38.75", "float", 38.75), (None, "float", None),
+        (3, "string", "3"),
+    ])
+    def test_normalize(self, value, ctype, expected) -> None:
+        assert normalize(value, ctype) == expected
+
+    def test_is_active_compares_against_default(self) -> None:
+        # A GUI StringVar hands floats over as text; "38.75" == 38.75.
+        assert not is_active("38.75", _TABLE["sub"])
+        assert is_active("40", _TABLE["sub"])
+        # Garbage is reported by the type check, not here.
+        assert not is_active("abc", _TABLE["sub"])
+
+    def test_is_active_honours_inactive_value(self) -> None:
+        meta = {"type": "int", "default": 30, "inactive_value": 0}
+        assert is_active(30, meta)
+        assert not is_active(0, meta)
+
+    def test_requirement_met_tristate(self) -> None:
+        req = _TABLE["sub"]["requires"][0]
+        assert requirement_met(req, {"master": "1"}, _TABLE) is True
+        assert requirement_met(req, {"master": 0}, _TABLE) is False
+        # Absent switch = unknown (layered configs), not "unmet".
+        assert requirement_met(req, {}, _TABLE) is None
+
+    def test_default_message(self) -> None:
+        issues = check_requirements({"sub": 40.0, "master": 0}, _TABLE)
+        assert issues == [
+            "sub is set but master=0 — sub will be ignored (requires master=1)",
+        ]
+
+    def test_no_warning_when_switch_absent(self) -> None:
+        assert check_requirements({"sub": 40.0}, _TABLE) == []
+
+    def test_legacy_tables_without_requires_key(self) -> None:
+        # Pre-Phase-3 tables have no "requires" key at all.
+        assert check_requirements({"x": 1}, {"x": {"type": "int", "default": 0}}) == []
+
+    def test_format_requirement(self) -> None:
+        assert format_requirement({"cvar": "vg_fun", "value": 1}) == "vg_fun=1"
+
+
+# ---------------------------------------------------------------------------
+# 3. Bundled database
+# ---------------------------------------------------------------------------
+class TestBundledRequires:
+    def test_every_vg_fun_subcvar_requires_master_switch(self) -> None:
+        db = load_cvar_database(default_database_path())
+        subs = [n for n in db.cvars if n.startswith("vg_fun_")]
+        assert len(subs) == 20
+        for name in subs:
+            assert ("vg_fun", 1) in [(r.cvar, r.value) for r in db[name].requires], name
+
+    def test_doublejump_tunables_also_require_doublejump(self) -> None:
+        db = load_cvar_database(default_database_path())
+        for name in ("vg_fun_doublejump_height", "vg_fun_doublejump_classes",
+                     "vg_fun_doublejump_stamina"):
+            pairs = [(r.cvar, r.value) for r in db[name].requires]
+            assert pairs == [("vg_fun", 1), ("vg_fun_doublejump", 1)], name
+
+    def test_warmup_requires_dowarmup(self) -> None:
+        db = load_cvar_database(default_database_path())
+        assert [(r.cvar, r.value) for r in db["g_warmup"].requires] == [("g_doWarmup", 1)]
+        assert db["g_warmup"].inactive_value == 0
+
+    def test_warmup_message_is_unchanged_from_v010(self) -> None:
+        # Exact v0.1.0 wording — CI pipelines may grep for it.
+        assert m.validate({"g_warmup": 60, "g_doWarmup": 0}) == [
+            "g_warmup is set but g_doWarmup=0 — warmup will be ignored",
+        ]
+        # Default 30 with warmup off still warns, exactly like v0.1.0.
+        assert m.validate({"g_warmup": 30, "g_doWarmup": "0"}) != []
+        assert m.validate({"g_warmup": 0, "g_doWarmup": 0}) == []
+
+    def test_changed_fun_cvar_with_fun_off_warns(self) -> None:
+        issues = m.validate({"vg_fun": 0, "vg_fun_doublejump": 1})
+        assert issues == [
+            "vg_fun_doublejump is set but vg_fun=0 — vg_fun_doublejump will "
+            "be ignored (requires vg_fun=1)",
+        ]
+
+    def test_untouched_fun_cvars_with_fun_off_are_clean(self) -> None:
+        # Cup mode: every vg_fun_* at its default (= engine value).
+        values = {n: meta["default"] for n, meta in m.CVARS.items()
+                  if n.startswith("vg_fun")}
+        values["vg_fun"] = 0
+        assert m.validate(values) == []
+
+    def test_gui_string_floats_at_default_are_clean(self) -> None:
+        # The GUI stores floats in StringVars: "38.75" must equal 38.75.
+        assert m.validate({"vg_fun": 0, "vg_fun_falldmg_delta_10": "38.75"}) == []
+
+    def test_doublejump_height_needs_both_switches(self) -> None:
+        issues = m.validate({"vg_fun": 1, "vg_fun_doublejump": 0,
+                             "vg_fun_doublejump_height": 400})
+        assert len(issues) == 1
+        assert "vg_fun_doublejump=0" in issues[0]
+
+    def test_fun_on_with_changes_is_clean(self) -> None:
+        assert m.validate({"vg_fun": 1, "vg_fun_doublejump": 1,
+                           "vg_fun_doublejump_height": 400}) == []
