@@ -546,6 +546,13 @@ cvars:
   # The mod's read-only status key `wg_integrity` (SERVERINFO|ROM, set by
   # the game to "ok" / "weak:<cvars>") is intentionally NOT listed: it is
   # not a config option and setting it in a cfg has no effect.
+  # `wg_telemetry_salt` is ALSO deliberately absent: it is a per-server
+  # secret the server generates on first start and stores itself (key
+  # for the GUID hashes in telemetry). A builder-generated cfg or profile
+  # would hand the same salt to many servers and defeat its purpose. An
+  # imported cfg that sets it gets an "unknown cvar" warning; the GUI
+  # drops unknown cvars on import and profiles reject them, so it can
+  # never end up in a generated cfg or preset.
 
   # Enum rather than int so the validator rejects e.g. 3 and the tooltip
   # shows what each level records. Values are strings ("0"/"1"/"2")
