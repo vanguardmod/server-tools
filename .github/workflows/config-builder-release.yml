@@ -141,13 +141,16 @@ jobs:
           # config-builder-build.yml; `required` decides the group.
           # Keep the ids in sync with PLATFORMS in
           # .github/scripts/config-builder-sync-release.sh.
+          # Timeouts: native/i386 builds take 1-5 min; armv7 under QEMU
+          # took ~6 min in the first test run - 60 leaves ample headroom
+          # without letting a hung emulator burn an hour more.
           PLATFORMS_JSON: |
             [
               {"id": "linux-x64",     "runner": "ubuntu-22.04",     "kind": "native", "required": true,  "timeout": 30},
               {"id": "windows-x64",   "runner": "windows-latest",   "kind": "native", "required": true,  "timeout": 30, "binary_ext": ".exe"},
               {"id": "linux-arm64",   "runner": "ubuntu-22.04-arm", "kind": "native", "required": false, "timeout": 30},
               {"id": "linux-x86",     "runner": "ubuntu-24.04",     "kind": "docker", "required": false, "timeout": 45, "docker_platform": "linux/386"},
-              {"id": "linux-armv7",   "runner": "ubuntu-24.04",     "kind": "docker", "required": false, "timeout": 120, "docker_platform": "linux/arm/v7"},
+              {"id": "linux-armv7",   "runner": "ubuntu-24.04",     "kind": "docker", "required": false, "timeout": 60, "docker_platform": "linux/arm/v7"},
               {"id": "windows-x86",   "runner": "windows-latest",   "kind": "native", "required": false, "timeout": 30, "binary_ext": ".exe", "python_arch": "x86"},
               {"id": "windows-arm64", "runner": "windows-11-arm",   "kind": "native", "required": false, "timeout": 30, "binary_ext": ".exe", "python_arch": "arm64"},
               {"id": "macos-arm64",   "runner": "macos-latest",     "kind": "native", "required": false, "timeout": 30},
