@@ -28,4 +28,8 @@ overrides:
   team_maxCovertops: -1
   vanguard_hitbox_debug: 1
   vanguard_netcode_profile: cup
+  # Explicit although 1 is the mod default (v0.8.1): the cup netcode
+  # profile's client cvar rules are part of what this preset promises,
+  # so the generated cfg states it instead of relying on the default.
+  vanguard_cup_cvarrules: 1
   vanguard_dev: 1

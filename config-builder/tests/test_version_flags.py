@@ -70,7 +70,9 @@ class TestListCvarsMetadata:
     def test_text_without_since_has_no_marker(
         self, capsys: pytest.CaptureFixture[str],
     ) -> None:
-        cli.main(["list-cvars", "--category", "network"])
+        # identity holds only v0.1.0 cvars (no since_version). network
+        # no longer qualifies: vanguard_cup_cvarrules has since=v0.8.1.
+        cli.main(["list-cvars", "--category", "identity"])
         assert "since=" not in capsys.readouterr().out
 
     def test_text_marks_deprecated(

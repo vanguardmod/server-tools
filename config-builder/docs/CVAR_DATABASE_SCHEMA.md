@@ -339,6 +339,7 @@ skipped and their neighbours compared directly.
 |---|---|---|
 | `high-fps-without-antilag` | warning | `sv_fps >= 40` together with `g_antilag 0` (moved from the v0.1.0 Python code, message unchanged) |
 | `vg-fun-falldmg-delta-order` | error | vg_fun landing thresholds `short < 10 < 15 < 25 < 50 < die` — out of order makes a damage band unreachable |
+| `cup-without-cvarrules` | warning | `vanguard_netcode_profile cup` together with `vanguard_cup_cvarrules 0` — legitimate with custom `sv_cvar` rules, but the shipped client cvar rules are then off (VanguardMod v0.8.1) |
 
 ## Common error messages
 

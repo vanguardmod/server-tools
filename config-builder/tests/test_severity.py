@@ -218,6 +218,7 @@ class TestRuleSeverity:
         by_id = {r["id"]: r["severity"] for r in m.RULES}
         assert by_id["high-fps-without-antilag"] == "warning"
         assert by_id["vg-fun-falldmg-delta-order"] == "error"
+        assert by_id["cup-without-cvarrules"] == "warning"
 
 
 # ---------------------------------------------------------------------------

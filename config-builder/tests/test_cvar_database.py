@@ -69,9 +69,10 @@ class TestBundledDatabase:
     def test_bundled_database_loads(self) -> None:
         db = load_cvar_database(default_database_path())
         assert isinstance(db, CvarDatabase)
-        # The 24 v0.1.0 cvars, the 21 vg_fun cvars and the 2 WolfGuard
-        # phase-1 cvars (wg_telemetry, wg_checks).
-        assert len(db) == 47
+        # The 24 v0.1.0 cvars, vanguard_cup_cvarrules (VanguardMod
+        # v0.8.1), the 21 vg_fun cvars and the 2 WolfGuard phase-1 cvars
+        # (wg_telemetry, wg_checks).
+        assert len(db) == 48
 
     def test_bundled_database_has_seven_categories(self) -> None:
         db = load_cvar_database(default_database_path())
