@@ -1,24 +1,72 @@
 # ============================================================================
 # config-builder — Release
 # ============================================================================
-# Builds standalone executables (Linux + Windows + macOS) and creates a
-# GitHub Release whenever a tag matching `config-builder-v*` is pushed.
+# Builds standalone single-file executables for every supported platform
+# and attaches them to a GitHub Release (draft) whenever a tag matching
+# `config-builder-v*` is pushed.
 #
 # The tag-prefix convention is the heart of the monorepo strategy:
 # tags for OTHER tools (e.g. `log-analyzer-v1.0.0`) trigger their own
 # release workflow, never this one.
 #
+# Platforms (asset name: vanguard-config-builder-<id>-<version>[.exe]):
+#
+#   id             runner              how                       required?
+#   linux-x64      ubuntu-22.04        native                    REQUIRED
+#   windows-x64    windows-latest      native                    REQUIRED
+#   linux-arm64    ubuntu-22.04-arm    native                    optional
+#   linux-x86      ubuntu-24.04        docker linux/386          optional
+#   linux-armv7    ubuntu-24.04        docker linux/arm/v7+QEMU  optional
+#   windows-x86    windows-latest      native, 32-bit Python     optional
+#   windows-arm64  windows-11-arm      native                    optional
+#   macos-arm64    macos-latest        native (Apple Silicon)    optional
+#   macos-x64      macos-15-intel      native (Intel)            optional
+#
+#   Linux x64/arm64 build on Ubuntu 22.04 on purpose: a PyInstaller
+#   binary needs a glibc at least as new as the build machine's, and
+#   22.04 (glibc 2.35) keeps Ubuntu 22.04 / Debian 12 servers supported.
+#   The docker builds use Debian 12 (glibc 2.36).
+#
+# Why "required" vs "optional"?
+#   GitHub-hosted macOS (and to a lesser degree ARM) runners are sometimes
+#   queued for hours and then cancelled; that blocked v0.2.0 and v0.3.0
+#   completely. So the release is created as soon as the two platforms
+#   server operators actually need (Linux x64, Windows x64) are built.
+#   Every optional platform is attached to that release afterwards, as
+#   soon as (and only if) its build succeeds. The release body lists
+#   only the files that are really attached.
+#   Note: `timeout-minutes` (set in config-builder-build.yml) limits a
+#   RUNNING job; a job still waiting in the runner queue is not affected
+#   by it — but thanks to the split it no longer blocks the release.
+#
 # Release flow:
-#   1. Bump config-builder/VERSION
+#   1. Bump config-builder/VERSION (and pyproject.toml version)
 #   2. Update config-builder/CHANGELOG.md
 #   3. Commit + push to main, wait for CI green
 #   4. git tag -a config-builder-v0.X.Y -m "config-builder v0.X.Y"
 #   5. git push origin config-builder-v0.X.Y
-#   6. ~10 minutes later: Draft Release on GitHub with three binaries
+#   6. ~10 minutes later: Draft Release with the Linux x64 + Windows x64
+#      binaries; the optional platforms appear on it as they finish
+#      (armv7 under emulation takes longest).
+#   7. Review the draft, publish it.
+#
+# Backfilling a missing binary (e.g. macOS was cancelled):
+#   Actions -> "config-builder Release" -> Run workflow, with
+#     release_tag = config-builder-v0.X.Y   (existing release, draft or published)
+#     platforms   = macos-arm64,macos-x64    (or "all")
+#   The source is checked out AT THAT TAG, the selected platforms are
+#   built and every binary not yet attached is uploaded; binaries that
+#   are already attached are never replaced. No re-tagging needed.
+#   CLI: gh workflow run config-builder-release.yml \
+#          -f release_tag=config-builder-v0.X.Y -f platforms=macos-arm64
+#
+# Test build without any release (artifacts only):
+#   Run workflow with release_tag empty, optionally version_override
+#   (e.g. v0.4.1-rc1) and platforms.
 #
 # To duplicate this workflow for a new tool:
-#   1. Copy this file to .github/workflows/<new-tool>-release.yml
-#   2. Replace every occurrence of `config-builder` with `<new-tool>`
+#   1. Copy this file + config-builder-build.yml + the sync script in
+#      .github/scripts/ and replace `config-builder` with `<new-tool>`
 # ============================================================================
 
 name: config-builder Release
@@ -27,224 +75,289 @@ on:
   push:
     tags:
       - 'config-builder-v*'
-  workflow_dispatch:                  # allow manual builds for testing
+  workflow_dispatch:
     inputs:
+      release_tag:
+        description: 'Backfill: EXISTING release tag (e.g. config-builder-v0.4.0) to build and attach missing binaries to. Empty = test build, no release.'
+        required: false
+        type: string
+      platforms:
+        description: 'Comma-separated platform ids (linux-x64, linux-arm64, linux-x86, linux-armv7, windows-x64, windows-x86, windows-arm64, macos-arm64, macos-x64) or "all"'
+        required: false
+        type: string
+        default: 'all'
       version_override:
-        description: 'Version override (e.g. v0.1.0-rc1) for manual builds'
+        description: 'Test builds only: version for the file names (e.g. v0.4.1-rc1). Ignored when release_tag is set.'
         required: false
         type: string
 
+# Least privilege by default; only the two jobs that write the release
+# get `contents: write`.
 permissions:
-  contents: write                     # needed to create the GitHub Release
+  contents: read
+
+# Never run two release workflows for the same tag at the same time
+# (e.g. the tag push and a backfill): both edit the same release body.
+# Queued, not cancelled — a running release must be allowed to finish.
+concurrency:
+  group: config-builder-release-${{ inputs.release_tag || github.ref }}
+  cancel-in-progress: false
 
 defaults:
   run:
-    working-directory: config-builder
-    shell: bash                      # PowerShell on windows-latest chokes on
-                                     # backslash-line-continuation in multi-line
-                                     # `run:` blocks; force bash everywhere.
+    shell: bash
 
 jobs:
   # --------------------------------------------------------------------------
-  # Build standalone binaries via PyInstaller
+  # Decide what to build, from which source, under which version — once.
   # --------------------------------------------------------------------------
-  build:
-    name: Build on ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}           # release | backfill | test
+      tag: ${{ steps.plan.outputs.tag }}             # release tag (empty in test mode)
+      ref: ${{ steps.plan.outputs.ref }}             # git ref the builds check out
+      version: ${{ steps.plan.outputs.version }}     # e.g. v0.4.0
+      required: ${{ steps.plan.outputs.required }}   # JSON matrix, required platforms
+      optional: ${{ steps.plan.outputs.optional }}   # JSON matrix, optional platforms
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve mode, version and platform matrices
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # Inputs go through env, never straight into the script text,
+          # so a crafted input cannot inject shell code.
+          IN_TAG: ${{ inputs.release_tag }}
+          IN_PLATFORMS: ${{ inputs.platforms }}
+          IN_VERSION: ${{ inputs.version_override }}
+          # The single source of truth for the platform list (see the
+          # table in the header). Fields are the inputs of
+          # config-builder-build.yml; `required` decides the group.
+          # Keep the ids in sync with PLATFORMS in
+          # .github/scripts/config-builder-sync-release.sh.
+          PLATFORMS_JSON: |
+            [
+              {"id": "linux-x64",     "runner": "ubuntu-22.04",     "kind": "native", "required": true,  "timeout": 30},
+              {"id": "windows-x64",   "runner": "windows-latest",   "kind": "native", "required": true,  "timeout": 30, "binary_ext": ".exe"},
+              {"id": "linux-arm64",   "runner": "ubuntu-22.04-arm", "kind": "native", "required": false, "timeout": 30},
+              {"id": "linux-x86",     "runner": "ubuntu-24.04",     "kind": "docker", "required": false, "timeout": 45, "docker_platform": "linux/386"},
+              {"id": "linux-armv7",   "runner": "ubuntu-24.04",     "kind": "docker", "required": false, "timeout": 120, "docker_platform": "linux/arm/v7"},
+              {"id": "windows-x86",   "runner": "windows-latest",   "kind": "native", "required": false, "timeout": 30, "binary_ext": ".exe", "python_arch": "x86"},
+              {"id": "windows-arm64", "runner": "windows-11-arm",   "kind": "native", "required": false, "timeout": 30, "binary_ext": ".exe", "python_arch": "arm64"},
+              {"id": "macos-arm64",   "runner": "macos-latest",     "kind": "native", "required": false, "timeout": 30},
+              {"id": "macos-x64",     "runner": "macos-15-intel",   "kind": "native", "required": false, "timeout": 30}
+            ]
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            # Tag push: the normal release.
+            MODE=release
+            TAG="$GITHUB_REF_NAME"
+          elif [[ -n "$IN_TAG" ]]; then
+            # Manual run with a tag: complete an existing release.
+            MODE=backfill
+            TAG="$IN_TAG"
+            [[ "$TAG" =~ ^config-builder-v[0-9A-Za-z.+-]+$ ]] \
+              || { echo "::error::release_tag must look like config-builder-v0.4.0"; exit 1; }
+            # Backfill only ever adds to a release that exists — it must
+            # not invent a new release from an arbitrary ref.
+            gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null \
+              || { echo "::error::no release for tag $TAG - push the tag first"; exit 1; }
+          else
+            # Manual run without a tag: artifacts only, no release.
+            MODE=test
+            TAG=""
+          fi
+
+          if [[ -n "$TAG" ]]; then
+            VERSION="${TAG#config-builder-}"
+            REF="refs/tags/$TAG"
+          else
+            VERSION="${IN_VERSION:-v$(tr -d '[:space:]' < config-builder/VERSION)-dev}"
+            REF="$GITHUB_SHA"
+          fi
+          # The version ends up in file names: allow only safe characters.
+          [[ "$VERSION" =~ ^[0-9A-Za-z.+-]+$ ]] \
+            || { echo "::error::invalid version '$VERSION'"; exit 1; }
+
+          # Platform selection: "all" (default; tag pushes have no inputs)
+          # or a comma list. Unknown ids are an error, not silently ignored.
+          SEL="${IN_PLATFORMS:-all}"
+          SEL="${SEL// /}"
+          if [[ "$SEL" == "all" ]]; then
+            FILTERED="$(jq -c '.' <<<"$PLATFORMS_JSON")"
+          else
+            KNOWN="$(jq -r '.[].id' <<<"$PLATFORMS_JSON")"
+            IFS=',' read -ra WANT <<<"$SEL"
+            for id in "${WANT[@]}"; do
+              grep -qxF "$id" <<<"$KNOWN" || { echo "::error::unknown platform '$id'"; exit 1; }
+            done
+            FILTERED="$(jq -c --arg sel "$SEL" '($sel | split(",")) as $w | map(select(.id as $i | $w | index($i)))' <<<"$PLATFORMS_JSON")"
+          fi
+          REQUIRED="$(jq -c 'map(select(.required))' <<<"$FILTERED")"
+          OPTIONAL="$(jq -c 'map(select(.required | not))' <<<"$FILTERED")"
+
+          {
+            echo "mode=$MODE"
+            echo "tag=$TAG"
+            echo "ref=$REF"
+            echo "version=$VERSION"
+            echo "required=$REQUIRED"
+            echo "optional=$OPTIONAL"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "### Plan"
+            echo "- mode: \`$MODE\`, tag: \`${TAG:-none}\`, version: \`$VERSION\`, ref: \`$REF\`"
+            echo "- required: $(jq -r 'map(.id) | join(", ")' <<<"$REQUIRED")"
+            echo "- optional: $(jq -r 'map(.id) | join(", ")' <<<"$OPTIONAL")"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # --------------------------------------------------------------------------
+  # Required platforms — the release waits for these.
+  # --------------------------------------------------------------------------
+  build-required:
+    name: Required
+    needs: plan
+    # An empty matrix is an error in GitHub Actions, so skip the job when
+    # a backfill selected only optional platforms.
+    if: needs.plan.outputs.required != '[]'
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-latest
-            artifact_name: vanguard-config-builder-linux-x64
-            binary_ext: ''
-          - os: windows-latest
-            artifact_name: vanguard-config-builder-windows-x64
-            binary_ext: '.exe'
-          - os: macos-latest
-            artifact_name: vanguard-config-builder-macos-arm64
-            binary_ext: ''
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Install build dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt pyinstaller
-          # requirements.txt resolves to `-e .` so the runtime deps
-          # (PyYAML, pydantic) declared in pyproject.toml come along.
-
-      - name: Resolve version
-        id: version
-        shell: bash
-        run: |
-          # Tag triggers: extract version after the `config-builder-` prefix.
-          # Manual triggers: use the override input or fall back to VERSION.
-          if [[ "${{ github.ref }}" == refs/tags/config-builder-v* ]]; then
-            VERSION="${GITHUB_REF##refs/tags/config-builder-}"
-          elif [[ -n "${{ github.event.inputs.version_override }}" ]]; then
-            VERSION="${{ github.event.inputs.version_override }}"
-          else
-            VERSION=$(cat VERSION | tr -d '[:space:]')
-          fi
-          echo "version=${VERSION}" >> $GITHUB_OUTPUT
-          echo "Resolved version: ${VERSION}"
-
-      - name: Resolve --add-data path separator
-        id: pyi
-        run: |
-          # PyInstaller --add-data uses ':' on Linux+macOS and ';' on
-          # Windows. Compute it once and reuse below.
-          if [[ "${{ runner.os }}" == "Windows" ]]; then
-            echo "sep=;" >> $GITHUB_OUTPUT
-          else
-            echo "sep=:" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Build standalone binary
-        run: |
-          # The bundled YAML files must travel inside the executable so
-          # the resolver in vanguard_config_builder/_resources.py finds
-          # them at sys._MEIPASS. Both source-file paths (left of SEP)
-          # and in-bundle destinations (right of SEP) are package-
-          # relative — keeping the bundle layout identical to the
-          # source layout means _resources.py needs no special-casing
-          # beyond the sys._MEIPASS check.
-          SEP="${{ steps.pyi.outputs.sep }}"
-          pyinstaller --noconfirm --onefile --windowed \
-            --name vanguard-config-builder \
-            --add-data "src/vanguard_config_builder/data/cvars.yaml${SEP}vanguard_config_builder/data" \
-            --add-data "src/vanguard_config_builder/data/profiles${SEP}vanguard_config_builder/data/profiles" \
-            entrypoint.py
-          # TODO Phase 3: Add --icon assets/icon.ico (Win) / icon.icns (mac)
-
-      - name: Rename and stage artifact
-        shell: bash
-        run: |
-          mkdir -p staging
-          cp dist/vanguard-config-builder${{ matrix.binary_ext }} \
-             staging/${{ matrix.artifact_name }}-${{ steps.version.outputs.version }}${{ matrix.binary_ext }}
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.artifact_name }}
-          path: config-builder/staging/
+        include: ${{ fromJSON(needs.plan.outputs.required) }}
+    uses: ./.github/workflows/config-builder-build.yml
+    with:
+      id: ${{ matrix.id }}
+      runner: ${{ matrix.runner }}
+      kind: ${{ matrix.kind }}
+      python_arch: ${{ matrix.python_arch || '' }}
+      docker_platform: ${{ matrix.docker_platform || '' }}
+      binary_ext: ${{ matrix.binary_ext || '' }}
+      timeout: ${{ matrix.timeout }}
+      ref: ${{ needs.plan.outputs.ref }}
+      version: ${{ needs.plan.outputs.version }}
 
   # --------------------------------------------------------------------------
-  # Create the GitHub Release with all three binaries attached
+  # Optional platforms — attached whenever they finish; never block.
+  # --------------------------------------------------------------------------
+  build-optional:
+    name: Optional
+    needs: plan
+    if: needs.plan.outputs.optional != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.optional) }}
+    uses: ./.github/workflows/config-builder-build.yml
+    with:
+      id: ${{ matrix.id }}
+      runner: ${{ matrix.runner }}
+      kind: ${{ matrix.kind }}
+      python_arch: ${{ matrix.python_arch || '' }}
+      docker_platform: ${{ matrix.docker_platform || '' }}
+      binary_ext: ${{ matrix.binary_ext || '' }}
+      timeout: ${{ matrix.timeout }}
+      ref: ${{ needs.plan.outputs.ref }}
+      version: ${{ needs.plan.outputs.version }}
+
+  # --------------------------------------------------------------------------
+  # Create the draft release as soon as the required binaries exist.
   # --------------------------------------------------------------------------
   release:
-    name: Create GitHub Release
+    name: Create / complete GitHub Release
     runs-on: ubuntu-latest
-    needs: build
-    # Run even when a matrix leg did not succeed: GitHub-hosted macOS
-    # runners are often queued for a long time and then cancelled (this
-    # blocked v0.2.0 and v0.3.0 completely). Linux and Windows binaries
-    # must not be held hostage by macOS - the release ships whatever was
-    # built, and the "Check required binaries" step below still refuses
-    # to publish without the Linux and Windows builds.
-    if: always() && startsWith(github.ref, 'refs/tags/config-builder-v')
+    timeout-minutes: 15
+    needs: [plan, build-required]
+    permissions:
+      contents: write
+    # release mode: only when BOTH required builds succeeded — a release
+    #   without Linux x64 + Windows x64 is pointless, so it is not created.
+    # backfill mode: also when no required platform was selected
+    #   (build-required skipped); the release exists already.
+    if: >-
+      always() && needs.plan.result == 'success' &&
+      needs.plan.outputs.mode != 'test' &&
+      (needs.build-required.result == 'success' ||
+       (needs.plan.outputs.mode == 'backfill' && needs.build-required.result == 'skipped'))
     steps:
       - uses: actions/checkout@v4
+        with:
+          # CHANGELOG for the release notes comes from the tagged source.
+          ref: ${{ needs.plan.outputs.ref }}
+          # The sync script must come from THIS workflow's commit (a
+          # backfill of an old tag may predate the script), so it is
+          # fetched separately below.
+      - uses: actions/checkout@v4
+        with:
+          path: .ci
+          sparse-checkout: .github/scripts
 
-      - name: Resolve version
-        id: version
-        run: |
-          VERSION="${GITHUB_REF##refs/tags/config-builder-}"
-          echo "version=${VERSION}" >> $GITHUB_OUTPUT
-          echo "tag=${GITHUB_REF##refs/tags/}" >> $GITHUB_OUTPUT
-
-      - name: Download all artifacts
+      - name: Download built binaries
         uses: actions/download-artifact@v4
         with:
-          path: artifacts
+          pattern: vanguard-config-builder-*
+          path: ${{ runner.temp }}/artifacts
 
-      # Linux + Windows are the platforms server operators actually use;
-      # without them the release is pointless, so fail loudly. macOS is
-      # optional (see the `if:` above) and only noted when missing.
-      - name: Check required binaries
-        id: binaries
-        # download-artifact wrote to <workspace>/artifacts, but the job's
-        # default working directory is config-builder/ - so look from the
-        # workspace root.
-        working-directory: ${{ github.workspace }}
+      - name: Create draft release / attach binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}   # gh needs no git remote guessing
         run: |
-          ls -R artifacts || true
-          for name in vanguard-config-builder-linux-x64 vanguard-config-builder-windows-x64; do
-            if [ -z "$(find artifacts -path "*${name}*" -type f 2>/dev/null)" ]; then
-              echo "::error::missing required build: ${name}"
-              exit 1
+          .ci/.github/scripts/config-builder-sync-release.sh \
+            "${{ needs.plan.outputs.tag }}" "${{ needs.plan.outputs.version }}" \
+            "${{ runner.temp }}/artifacts"
+
+  # --------------------------------------------------------------------------
+  # Attach the optional binaries that succeeded.
+  # --------------------------------------------------------------------------
+  attach-optional:
+    name: Attach optional binaries
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [plan, release, build-optional]
+    permissions:
+      contents: write
+    # Runs even if some optional builds failed or were cancelled (whatever
+    # succeeded is still attached), but only once the release job itself
+    # succeeded — so a release is never created from optional builds only.
+    if: >-
+      always() && needs.release.result == 'success' &&
+      needs.build-optional.result != 'skipped'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.ref }}
+      - uses: actions/checkout@v4
+        with:
+          path: .ci
+          sparse-checkout: .github/scripts
+
+      - name: Download built binaries
+        uses: actions/download-artifact@v4
+        with:
+          pattern: vanguard-config-builder-*
+          path: ${{ runner.temp }}/artifacts
+
+      - name: Attach binaries / refresh download table
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}   # gh needs no git remote guessing
+        run: |
+          .ci/.github/scripts/config-builder-sync-release.sh \
+            "${{ needs.plan.outputs.tag }}" "${{ needs.plan.outputs.version }}" \
+            "${{ runner.temp }}/artifacts"
+          # Name the platforms that did not make it, so the run summary
+          # says which ones to backfill later.
+          echo "### Optional platforms" >> "$GITHUB_STEP_SUMMARY"
+          for id in $(jq -r '.[].id' <<<'${{ needs.plan.outputs.optional }}'); do
+            if find "${{ runner.temp }}/artifacts" -type f -name "vanguard-config-builder-${id}-*" | grep -q .; then
+              echo "- ${id}: attached" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::warning::${id} was not built - backfill later with release_tag=${{ needs.plan.outputs.tag }} platforms=${id}"
+              echo "- ${id}: **missing** (backfill: release_tag=${{ needs.plan.outputs.tag }}, platforms=${id})" >> "$GITHUB_STEP_SUMMARY"
             fi
           done
-          if [ -n "$(find artifacts -path '*macos-arm64*' -type f 2>/dev/null)" ]; then
-            echo "macos=yes" >> "$GITHUB_OUTPUT"
-          else
-            echo "::warning::macOS build missing - releasing Linux + Windows only"
-            echo "macos=no" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Extract changelog section
-        id: changelog
-        run: |
-          # Extract the first ## block matching the version from CHANGELOG.md.
-          # If not found, fall back to a generic message.
-          VERSION="${{ steps.version.outputs.version }}"
-          # Strip leading 'v' for the heading match
-          VBARE="${VERSION#v}"
-          NOTES=$(awk -v ver="$VBARE" '
-            /^## \[/ {
-              if (capture) exit
-              if (index($0, "[" ver "]")) { capture = 1; next }
-            }
-            capture { print }
-          ' CHANGELOG.md)
-          if [ -z "$NOTES" ]; then
-            NOTES="See CHANGELOG.md for details."
-          fi
-          # Persist as GH output (heredoc to handle multi-line)
-          {
-            echo 'notes<<EOF_NOTES'
-            echo "$NOTES"
-            echo 'EOF_NOTES'
-          } >> $GITHUB_OUTPUT
-
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ steps.version.outputs.tag }}
-          name: config-builder ${{ steps.version.outputs.version }}
-          draft: true
-          prerelease: ${{ contains(steps.version.outputs.version, '-') }}
-          body: |
-            **VanguardMod Config Builder ${{ steps.version.outputs.version }}**
-
-            Desktop GUI tool for generating and validating VanguardMod
-            `server.cfg` files.
-
-            ## Changes
-
-            ${{ steps.changelog.outputs.notes }}
-
-            ## Downloads
-
-            | Platform | File |
-            |---|---|
-            | Linux x64 | `vanguard-config-builder-linux-x64-${{ steps.version.outputs.version }}` |
-            | Windows x64 | `vanguard-config-builder-windows-x64-${{ steps.version.outputs.version }}.exe` |
-            | macOS ARM64 | ${{ steps.binaries.outputs.macos == 'yes' && format('`vanguard-config-builder-macos-arm64-{0}`', steps.version.outputs.version) || 'not included in this release - run from source (see README)' }} |
-
-            ## Usage
-
-            Download the binary for your platform and run it. No Python
-            installation required. See the [config-builder README][1] for
-            full documentation.
-
-            [1]: https://github.com/vanguardmod/server-tools/blob/main/config-builder/README.md
-          files: artifacts/**/*
