@@ -220,7 +220,8 @@ jobs:
   # Required platforms — the release waits for these.
   # --------------------------------------------------------------------------
   build-required:
-    name: Required
+    # Short leg name (default would list every matrix value).
+    name: Required ${{ matrix.id }}
     needs: plan
     # An empty matrix is an error in GitHub Actions, so skip the job when
     # a backfill selected only optional platforms.
@@ -245,7 +246,8 @@ jobs:
   # Optional platforms — attached whenever they finish; never block.
   # --------------------------------------------------------------------------
   build-optional:
-    name: Optional
+    # Short leg name (default would list every matrix value).
+    name: Optional ${{ matrix.id }}
     needs: plan
     if: needs.plan.outputs.optional != '[]'
     strategy:

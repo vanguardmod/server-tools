@@ -170,8 +170,11 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: |
           # Official Python image, Debian 12 "bookworm" (glibc 2.36). Its
-          # CPython is built with tkinter and the slim variant keeps the
-          # Tcl/Tk runtime libraries, so the GUI can be bundled.
+          # CPython is built with the _tkinter module, but the slim
+          # variant drops the Tcl/Tk shared libraries (first test run:
+          # "libtk8.6.so: cannot open shared object file"), so libtk8.6
+          # (pulls in libtcl8.6 and the Tk script library) is installed
+          # explicitly; PyInstaller then bundles them for the GUI.
           #
           # build-essential + zlib1g-dev: PyInstaller ships no prebuilt
           # wheel for armv7, so pip compiles its bootloader from source;
@@ -188,7 +191,7 @@ jobs:
             "python:${PYTHON_VERSION}-slim-bookworm" \
             bash -euo pipefail -c '
               apt-get update -qq
-              apt-get install -y -qq --no-install-recommends build-essential zlib1g-dev >/dev/null
+              apt-get install -y -qq --no-install-recommends build-essential zlib1g-dev libtk8.6 >/dev/null
               python -c "import sys, platform, struct; print(sys.version); print(platform.machine(), struct.calcsize(\"P\") * 8, \"bit\")"
               python -c "import tkinter; tkinter.Tcl(); print(\"tkinter OK, Tk\", tkinter.TkVersion)"
               python -m pip install --root-user-action=ignore -q --upgrade pip
