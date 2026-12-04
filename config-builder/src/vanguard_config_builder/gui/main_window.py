@@ -12,6 +12,10 @@ package's wrapper functions which delegate to ``core/``.
 
 M9 split-out from the v0.1.0 single-file ``main.py``.
 
+Phase 3: File → "Reload cvars & profiles" (Ctrl+R) re-reads the YAML
+files and rebuilds the editor in place, keeping the values the admin
+has already entered.
+
 TODO Phase 3: switch tkinter → customtkinter for a modern look.
 TODO Phase 3: settings dialog, recent-files menu.
 (Hover tooltips landed in Phase 3 — see ``tooltip.py``.)
@@ -29,9 +33,11 @@ from .. import (
     CATEGORIES,
     CVARS,
     PROFILES,
+    RULES,
     __version__,
     generate_cfg,
     parse_cfg,
+    reload_data,
     validate,
 )
 from ..core.rules import requirement_met
@@ -47,20 +53,9 @@ class ConfigBuilderApp:
         self.root.title(f"VanguardMod Config Builder v{__version__}")
         self.root.geometry("1100x720")
 
-        # Live values, keyed by cvar. Backed by tk.Variable instances
-        # so GUI edits propagate automatically into the preview via
-        # the trace we attach below.
+        # Live values, keyed by cvar (see ``_build_vars``).
         self.vars: dict[str, tk.Variable] = {}
-        for cvar, meta in CVARS.items():
-            v: tk.Variable
-            if meta["type"] == "int":
-                v = tk.IntVar(value=int(meta["default"]))
-            elif meta["type"] == "bool":
-                v = tk.IntVar(value=int(meta["default"]))
-            else:
-                v = tk.StringVar(value=str(meta["default"]))
-            v.trace_add("write", lambda *_: self._refresh_preview())
-            self.vars[cvar] = v
+        self._build_vars()
 
         self.current_profile_name = tk.StringVar(value="custom")
         self._preview: PreviewWidgets | None = None
@@ -68,20 +63,67 @@ class ConfigBuilderApp:
         # cvar name; filled by build_category_tab, recoloured on every
         # refresh so the admin sees which fields are currently ignored.
         self._hint_labels: dict[str, ttk.Label] = {}
+        # Top-level layout container and the category notebook; kept so
+        # ``_reload_data`` can tear the editor down and rebuild it.
+        self._paned: ttk.PanedWindow | None = None
+        self._notebook: ttk.Notebook | None = None
 
         self._build_menu()
         self._build_layout()
         self._refresh_preview()
 
+        # Keyboard shortcut for the reload action (shown in the menu).
+        self.root.bind("<Control-r>", lambda _e: self._reload_data())
+
+    def _build_vars(self, previous: dict[str, Any] | None = None) -> None:
+        """(Re)create one ``tk.Variable`` per cvar in ``CVARS``.
+
+        Variables are what the input widgets bind to; the write trace
+        pushes every edit into the live preview.
+
+        Args:
+            previous: Values to carry over (used by the reload action).
+                Cvars present in both the old and the new database keep
+                the admin's value; new cvars start at their default.
+        """
+        previous = previous or {}
+        self.vars = {}
+        for cvar, meta in CVARS.items():
+            value = previous.get(cvar, meta["default"])
+            v: tk.Variable
+            if meta["type"] in ("int", "bool"):
+                try:
+                    v = tk.IntVar(value=int(value))
+                except (TypeError, ValueError):
+                    # The cvar changed type in the reloaded YAML (e.g.
+                    # string -> int); the old value no longer fits.
+                    v = tk.IntVar(value=int(meta["default"]))
+            else:
+                v = tk.StringVar(value=str(value))
+            v.trace_add("write", lambda *_: self._refresh_preview())
+            self.vars[cvar] = v
+
     # ----------------------------------------------------------------------
     # Menu bar
     # ----------------------------------------------------------------------
     def _build_menu(self) -> None:
+        """(Re)build the menu bar; called again after a data reload."""
+        # Drop the previous menu bar (reload case) instead of leaking it.
+        old = getattr(self, "_menubar", None)
         menubar = tk.Menu(self.root)
+        self._menubar = menubar
 
         filemenu = tk.Menu(menubar, tearoff=0)
         filemenu.add_command(label="Import server.cfg...", command=self._import_cfg)
         filemenu.add_command(label="Export server.cfg...", command=self._export_cfg)
+        filemenu.add_separator()
+        # Phase 3: pick up edits to cvars.yaml / profiles/*.yaml
+        # without restarting the tool.
+        filemenu.add_command(
+            label="Reload cvars & profiles",
+            accelerator="Ctrl+R",
+            command=self._reload_data,
+        )
         filemenu.add_separator()
         filemenu.add_command(label="Quit", command=self.root.quit)
         menubar.add_cascade(label="File", menu=filemenu)
@@ -107,6 +149,8 @@ class ConfigBuilderApp:
         menubar.add_cascade(label="Help", menu=helpmenu)
 
         self.root.config(menu=menubar)
+        if old is not None:
+            old.destroy()
 
     # ----------------------------------------------------------------------
     # Main layout: left = section tabs, right = live preview
@@ -114,6 +158,7 @@ class ConfigBuilderApp:
     def _build_layout(self) -> None:
         paned = ttk.PanedWindow(self.root, orient=tk.HORIZONTAL)
         paned.pack(fill=tk.BOTH, expand=True, padx=8, pady=8)
+        self._paned = paned
 
         # ---- Left: profile picker + tabbed editor ------------------------
         left = ttk.Frame(paned)
@@ -130,6 +175,7 @@ class ConfigBuilderApp:
 
         notebook = ttk.Notebook(left)
         notebook.pack(fill=tk.BOTH, expand=True)
+        self._notebook = notebook
         for cat_id, cat_label in CATEGORIES:
             tab = build_category_tab(
                 notebook, cat_id, CVARS, self.vars, self._hint_labels,
@@ -178,6 +224,44 @@ class ConfigBuilderApp:
         self._apply_values(PROFILES[name])
         self.current_profile_name.set(name)
         self._refresh_preview()
+
+    def _reload_data(self) -> None:
+        """Re-read cvars.yaml + profiles from disk and rebuild the editor.
+
+        Order matters: snapshot the current values first, then load. If
+        the YAML is broken, ``reload_data`` raises *before* touching the
+        package tables, so we just report the error and leave the GUI
+        exactly as it was — the admin can fix the file and retry.
+        """
+        previous = self._collect_values()
+        current_tab = 0
+        if self._notebook is not None:
+            current_tab = self._notebook.index("current")
+        try:
+            reload_data()
+        except Exception as exc:  # noqa: BLE001 — user-facing error
+            messagebox.showerror("Reload failed", str(exc))
+            return
+
+        # Stop the trace-driven refresh from touching widgets that are
+        # about to be destroyed.
+        self._preview = None
+        self._hint_labels = {}
+        if self._paned is not None:
+            self._paned.destroy()
+
+        self._build_vars(previous)
+        self._build_menu()  # profile list may have changed
+        self._build_layout()
+        # Stay on the tab the admin was looking at, if it still exists.
+        if self._notebook is not None and current_tab < len(CATEGORIES):
+            self._notebook.select(current_tab)
+        self._refresh_preview()
+        messagebox.showinfo(
+            "Reload",
+            f"Reloaded {len(CVARS)} cvars, {len(RULES)} rules and "
+            f"{len(PROFILES)} profiles from disk.",
+        )
 
     def _import_cfg(self) -> None:
         path = filedialog.askopenfilename(

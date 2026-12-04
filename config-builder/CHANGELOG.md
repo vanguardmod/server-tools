@@ -55,6 +55,12 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
   output gains `since_version`, `deprecated` and `requires`. The
   validator warns when a config sets a deprecated cvar to a non-default
   value.
+- **Live reload** (GUI): *File → Reload cvars & profiles* (Ctrl+R)
+  re-reads `cvars.yaml` and `profiles/*.yaml` from disk and rebuilds
+  the editor, keeping the values already entered and the selected tab.
+  A broken YAML shows an error dialog and leaves the current data
+  untouched. Backed by the new package function `reload_data()`, which
+  updates `CVARS` / `RULES` / `CATEGORIES` / `PROFILES` in place.
 
 ### Changed
 
@@ -79,7 +85,6 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 ### Planned
 
 - Switch GUI from tkinter to customtkinter for modern look
-- Live profile reload (re-pick up edits without restart)
 
 ## [0.2.0] — 2026-05-03
 
