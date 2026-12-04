@@ -70,6 +70,7 @@ def cmd_generate(
     legacy_cvars: dict[str, dict[str, Any]],
     ps: ProfileSet,
     version: str,
+    rules: list[dict[str, Any]] | None = None,
 ) -> int:
     """Render a profile to a server.cfg file."""
     try:
@@ -79,7 +80,7 @@ def cmd_generate(
         return EXIT_IO
 
     if args.strict:
-        issues = validate(resolved.values, legacy_cvars)
+        issues = validate(resolved.values, legacy_cvars, rules)
         if issues:
             print(f"error: profile {args.profile!r} has validation issues:",
                   file=sys.stderr)
@@ -111,6 +112,7 @@ def cmd_generate(
 def cmd_validate(
     args: argparse.Namespace,
     legacy_cvars: dict[str, dict[str, Any]],
+    rules: list[dict[str, Any]] | None = None,
 ) -> int:
     """Check a cfg file against the cvar schema and cross-cvar rules."""
     try:
@@ -120,7 +122,7 @@ def cmd_validate(
         return EXIT_IO
 
     values = parse_cfg(text, legacy_cvars)
-    issues = validate(values, legacy_cvars)
+    issues = validate(values, legacy_cvars, rules)
 
     if args.format == "json":
         json.dump(
@@ -353,6 +355,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         return EXIT_IO
 
     legacy_cvars = db.as_legacy_dict()
+    # Cross-cvar rules from the same database load, so generate and
+    # validate check exactly what the loaded cvars.yaml declares.
+    rules = db.as_legacy_rules()
 
     try:
         ps = load_profile_set(default_profiles_path())
@@ -363,9 +368,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     version = __version__
 
     if args.command == "generate":
-        return cmd_generate(args, legacy_cvars, ps, version)
+        return cmd_generate(args, legacy_cvars, ps, version, rules)
     if args.command == "validate":
-        return cmd_validate(args, legacy_cvars)
+        return cmd_validate(args, legacy_cvars, rules)
     if args.command == "list-profiles":
         return cmd_list_profiles(ps)
     if args.command == "list-cvars":

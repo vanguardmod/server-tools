@@ -533,3 +533,43 @@ cvars:
     # Only read by the mod while the master switch is on.
     requires:
       - { cvar: vg_fun, value: 1 }
+
+# =============================================================================
+# Cross-cvar rules (Phase 3)
+# -----------------------------------------------------------------------------
+# Checks that involve several cvars and don't fit the per-cvar `requires`
+# field. Evaluated in this order by core/rules.py; format reference in
+# docs/CVAR_DATABASE_SCHEMA.md ("Cross-cvar rules").
+#   kind: conflict    -> warn when ALL `when` conditions hold
+#   kind: increasing  -> warn when the listed numeric cvars are not
+#                        strictly increasing
+# A cvar missing from the config never triggers a rule (layered configs).
+# =============================================================================
+rules:
+
+  # Moved here from the hard-coded v0.1.0 validator; message unchanged.
+  - id: high-fps-without-antilag
+    kind: conflict
+    description: >-
+      At 40+ server fps lag compensation is what keeps hit registration
+      fair; turning it off there is almost always an oversight.
+    when:
+      - { cvar: sv_fps, op: ">=", value: 40 }
+      - { cvar: g_antilag, op: "==", value: 0 }
+    message: "sv_fps>=40 without g_antilag=1 is unusual for high-tickrate play"
+
+  # The mod checks the landing impact against these thresholds as
+  # consecutive bands; an out-of-order pair makes a damage band
+  # unreachable (see vanguard docs/VG_FUN_MODE.md, v0.7.3).
+  - id: vg-fun-falldmg-delta-order
+    kind: increasing
+    description: >-
+      Landing thresholds must keep short < 10 < 15 < 25 < 50 < die.
+    cvars:
+      - vg_fun_falldmg_delta_short
+      - vg_fun_falldmg_delta_10
+      - vg_fun_falldmg_delta_15
+      - vg_fun_falldmg_delta_25
+      - vg_fun_falldmg_delta_50
+      - vg_fun_falldmg_delta_die
+    message: "falldamage thresholds out of order: {higher} ({higher_value}) must be greater than {lower} ({lower_value}); keep short < 10 < 15 < 25 < 50 < die"

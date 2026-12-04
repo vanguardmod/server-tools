@@ -89,12 +89,12 @@ class TestValidator:
         issues = validate({"sv_fps": 999}, _CVARS)
         assert any("out of range" in i for i in issues)
 
-    # Phase 3 TODO: validate({"sv_fps": "abc"}) currently crashes inside
-    # the cross-cvar fps>=40 rule because int("abc") is called there
-    # without a guard. The single-cvar "not an integer" issue is reported
-    # correctly first; the crash is in the trailing cross-check. Fix
-    # together with the rule-engine rewrite — out of scope for M3
-    # (pure refactor, no behavior change).
+    def test_non_numeric_int_reported_once_without_crash(self) -> None:
+        # Used to crash in the hard-coded fps>=40 cross-check (unguarded
+        # int("abc")). Since the Phase 3 rule engine the bad value is
+        # reported once by the type check and the rule stays silent.
+        issues = validate({"sv_fps": "abc", "g_antilag": 0}, _CVARS)
+        assert issues == ["sv_fps: value 'abc' is not an integer"]
 
     def test_float_in_range_is_clean(self) -> None:
         assert validate({"mult": 0.75}, _CVARS) == []

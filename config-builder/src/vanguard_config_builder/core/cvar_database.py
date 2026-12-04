@@ -237,23 +237,6 @@ def value_problem(cvar: _CvarBase, value: Any) -> str | None:
     return None
 
 
-def _check_message_template(owner: str, template: str) -> None:
-    """Test-render a ``requires[*].message`` so typos fail at load time.
-
-    Without this an unknown ``{placeholder}`` would only blow up (with a
-    KeyError) the first time the warning fires — possibly in a CI run
-    long after the YAML was edited.
-    """
-    dummy = {field: "x" for field in REQUIREMENT_MESSAGE_FIELDS}
-    try:
-        template.format(**dummy)
-    except (KeyError, IndexError, ValueError) as exc:
-        raise ValueError(
-            f"cvar '{owner}': bad requires message template {template!r} "
-            f"(allowed placeholders: {', '.join(REQUIREMENT_MESSAGE_FIELDS)})"
-        ) from exc
-
-
 class Category(BaseModel):
     """A cvar category for grouping in the GUI."""
 
@@ -264,6 +247,102 @@ class Category(BaseModel):
     order: int
 
 
+# ---------------------------------------------------------------------------
+# Cross-cvar rules (Phase 3) — the top-level ``rules:`` list
+# ---------------------------------------------------------------------------
+# Comparison operators a condition may use. Ordering operators are only
+# allowed on numeric cvars (bool/int/float); the loader enforces that.
+ComparisonOp = Literal["==", "!=", "<", "<=", ">", ">="]
+ORDERING_OPS = ("<", "<=", ">", ">=")
+
+# Placeholders an ``increasing`` rule's message template may use.
+INCREASING_MESSAGE_FIELDS = ("lower", "lower_value", "higher", "higher_value")
+
+# Fallback wording for an ``increasing`` rule without ``message``.
+DEFAULT_INCREASING_MESSAGE = (
+    "{higher} ({higher_value}) must be greater than {lower} ({lower_value})"
+)
+
+
+class Condition(BaseModel):
+    """One ``cvar <op> value`` test inside a ``conflict`` rule."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    cvar: str
+    op: ComparisonOp
+    # ``bool`` first in the union so YAML true/false stays a bool and
+    # is rejected by ``value_problem`` (see ``Requirement.value``).
+    value: bool | int | float | str
+
+
+class _RuleBase(BaseModel):
+    """Fields shared by every rule kind."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    # Stable identifier, unique within the file. Not shown to users;
+    # it makes rules addressable in docs, tests and future overrides.
+    id: str
+    # Free-text rationale for maintainers (why the rule exists). Not
+    # rendered anywhere — YAML comments would do, but a field survives
+    # tooling that round-trips the file.
+    description: str | None = None
+
+
+class ConflictRule(_RuleBase):
+    """Warn when ALL conditions hold at once.
+
+    Example: ``sv_fps >= 40`` together with ``g_antilag == 0``. A
+    condition whose cvar is missing from the config, or whose value
+    can't be coerced, counts as "not holding" — so the rule stays
+    silent rather than guessing (same policy as ``requires``).
+    """
+
+    kind: Literal["conflict"]
+    when: list[Condition] = Field(min_length=1)
+    # Warning text; a ``str.format`` template whose placeholders are
+    # the names of the cvars in ``when`` (rendered with their values).
+    message: str
+
+
+class IncreasingRule(_RuleBase):
+    """Warn when numeric cvars are not strictly increasing in list order.
+
+    Used for the vg_fun falldamage landing thresholds, which the mod
+    evaluates as consecutive bands (short < 10 < 15 < 25 < 50 < die);
+    an out-of-order pair makes a band unreachable. Cvars missing from
+    the config are skipped and their neighbours compared directly.
+    """
+
+    kind: Literal["increasing"]
+    cvars: list[str] = Field(min_length=2)
+    # Template with ``INCREASING_MESSAGE_FIELDS`` placeholders; one
+    # warning is emitted per out-of-order adjacent pair.
+    message: str | None = None
+
+
+# Discriminated union over ``kind`` — same pattern as ``Cvar``.
+Rule = Annotated[ConflictRule | IncreasingRule, Field(discriminator="kind")]
+
+
+def _check_template(where: str, template: str, fields: tuple[str, ...]) -> None:
+    """Test-render a message template so placeholder typos fail at load.
+
+    Shared by ``requires[*].message`` and the ``rules`` messages.
+    Without it an unknown ``{placeholder}`` would only blow up (with a
+    KeyError) the first time the warning fires — possibly in a CI run
+    long after the YAML was edited.
+    """
+    try:
+        template.format(**{f: "x" for f in fields})
+    except (KeyError, IndexError, ValueError) as exc:
+        raise ValueError(
+            f"{where}: bad message template {template!r} "
+            f"(allowed placeholders: {', '.join(fields)})"
+        ) from exc
+
+
 class CvarsFileV1(BaseModel):
     """Top-level schema for a v1 cvars.yaml file."""
 
@@ -272,6 +351,9 @@ class CvarsFileV1(BaseModel):
     schema_version: Literal[1]
     categories: list[Category]
     cvars: dict[str, Cvar]
+    # Phase 3, optional: cross-cvar rules. Additive, so files without
+    # the key stay valid and ``schema_version`` stays 1.
+    rules: list[Rule] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _check_consistency(self) -> CvarsFileV1:
@@ -288,7 +370,48 @@ class CvarsFileV1(BaseModel):
         if len(cat_ids) != len(self.categories):
             raise ValueError("duplicate category id in `categories` list")
         self._check_requirements()
+        self._check_rules()
         return self
+
+    def _check_rules(self) -> None:
+        """Cross-check the top-level ``rules`` list against ``cvars``."""
+        seen: set[str] = set()
+        for rule in self.rules:
+            where = f"rule '{rule.id}'"
+            if rule.id in seen:
+                raise ValueError(f"duplicate rule id '{rule.id}'")
+            seen.add(rule.id)
+            if isinstance(rule, ConflictRule):
+                for cond in rule.when:
+                    target = self.cvars.get(cond.cvar)
+                    if target is None:
+                        raise ValueError(f"{where} references unknown cvar '{cond.cvar}'")
+                    # "<" on a string / enum has no sensible meaning
+                    # for server values; refuse it rather than compare
+                    # lexicographically.
+                    if cond.op in ORDERING_OPS and target.type not in ("bool", "int", "float"):
+                        raise ValueError(
+                            f"{where}: operator '{cond.op}' needs a numeric cvar, "
+                            f"'{cond.cvar}' is {target.type}"
+                        )
+                    problem = value_problem(target, cond.value)
+                    if problem:
+                        raise ValueError(f"{where}: {cond.cvar} {cond.op} {cond.value!r}: {problem}")
+                _check_template(where, rule.message, tuple(c.cvar for c in rule.when))
+            else:  # IncreasingRule
+                if len(set(rule.cvars)) != len(rule.cvars):
+                    raise ValueError(f"{where}: cvars list contains duplicates")
+                for name in rule.cvars:
+                    target = self.cvars.get(name)
+                    if target is None:
+                        raise ValueError(f"{where} references unknown cvar '{name}'")
+                    if target.type not in ("int", "float"):
+                        raise ValueError(
+                            f"{where}: '{name}' is {target.type}, increasing "
+                            f"rules need int or float cvars"
+                        )
+                if rule.message is not None:
+                    _check_template(where, rule.message, INCREASING_MESSAGE_FIELDS)
 
     def _check_requirements(self) -> None:
         """Cross-check every ``requires`` / ``inactive_value`` entry.
@@ -319,7 +442,10 @@ class CvarsFileV1(BaseModel):
                         f"{problem}"
                     )
                 if req.message is not None:
-                    _check_message_template(name, req.message)
+                    _check_template(
+                        f"cvar '{name}' requires", req.message,
+                        REQUIREMENT_MESSAGE_FIELDS,
+                    )
         self._check_requirement_cycles()
 
     def _check_requirement_cycles(self) -> None:
@@ -369,6 +495,20 @@ class CvarDatabase:
     def cvars(self) -> dict[str, Cvar]:
         """Mapping of cvar name to validated cvar model, in YAML order."""
         return self._model.cvars
+
+    @property
+    def rules(self) -> list[Rule]:
+        """Cross-cvar rules in YAML order (Phase 3)."""
+        return self._model.rules
+
+    def as_legacy_rules(self) -> list[dict[str, Any]]:
+        """Rules as plain dicts, the shape ``core.rules`` evaluates.
+
+        Mirrors ``as_legacy_dict``: the validator works on plain data
+        so callers (tests, scripts) can hand-build rule lists without
+        importing pydantic models.
+        """
+        return [rule.model_dump() for rule in self._model.rules]
 
     def __len__(self) -> int:
         return len(self._model.cvars)

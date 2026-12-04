@@ -37,6 +37,17 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 - All 20 `vg_fun_*` sub-cvars require `vg_fun=1`; the double-jump
   tunables additionally require `vg_fun_doublejump=1`. A changed
   sub-cvar under `vg_fun 0` is now reported; untouched defaults are not.
+- **Cross-cvar rule engine** driven by a new optional top-level
+  `rules:` list in `cvars.yaml` (`core/rules.py`). Two rule kinds:
+  `conflict` (warn when all `{cvar, op, value}` conditions hold) and
+  `increasing` (numeric cvars must be strictly ordered). Loader checks
+  references, operators, value types, message templates and duplicate
+  ids. `schema_version` stays 1 (additive).
+- Rule `vg-fun-falldmg-delta-order`: the vg_fun landing thresholds must
+  keep `short < 10 < 15 < 25 < 50 < die`.
+- `validate()` takes an optional `rules` argument (default: the bundled
+  rules; `[]` disables them); the package exposes `RULES`; the CLI
+  passes the rules of the database it loaded.
 
 ### Changed
 
@@ -45,15 +56,22 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
   v0.1.0 message text kept verbatim. Side effect: a non-numeric
   `g_warmup` no longer crashes the validator (it is reported once by
   the type check instead).
+- The hard-coded "sv_fps>=40 without g_antilag" check moved into
+  `cvars.yaml` as rule `high-fps-without-antilag`, message unchanged.
+  `core/validator.py` now contains no cvar names at all.
 - `cup` profile sets `vg_fun 0` explicitly.
 - `public` profile enables `vg_fun 1` with the public falldamage values
   recommended in the mod's `docs/VG_FUN_MODE.md` (-20% damage, no gib
   on fall). Double-jump and fast-reload stay off.
 
+### Fixed
+
+- `validate({"sv_fps": "abc", ...})` no longer crashes in the fps/antilag
+  cross-check (unguarded `int()`); the bad value is reported once.
+
 ### Planned
 
 - Switch GUI from tkinter to customtkinter for modern look
-- Cross-cvar validation rule engine driven from `cvars.yaml`
 - Live profile reload (re-pick up edits without restart)
 - Surface `since_version` / `deprecated` warnings in the GUI
 

@@ -43,13 +43,14 @@ cvars:
   # ...
 ```
 
-Three required top-level keys:
+Three required top-level keys and one optional key:
 
 | Key | Purpose |
 |---|---|
 | `schema_version` | Currently `1`. Bumped if the format changes in a backward-incompatible way; the loader rejects unknown versions so an out-of-date binary fails fast. |
 | `categories` | Ordered list of category descriptors. The GUI renders one tab per category in `order`. |
 | `cvars` | Mapping of cvar name to its declaration. Order is preserved; the GUI renders rows in YAML order within each category. |
+| `rules` | *Optional.* Cross-cvar rules evaluated by the validator — see [Cross-cvar rules](#cross-cvar-rules-rules). Added in Phase 3 without a schema version bump: files without it stay valid. |
 
 The loader rejects any other top-level key. Typos like `cars:` instead
 of `cvars:` will fail at startup with a clear message.
@@ -242,6 +243,70 @@ g_warmup:
 The loader type-checks `inactive_value` like `default` and rejects
 circular chains (`a` requires `b` requires `a`).
 
+## Cross-cvar rules (`rules`)
+
+Checks that span several cvars and are not a simple "A needs B=V"
+prerequisite live in the top-level `rules:` list. They are evaluated
+in file order after the per-cvar checks and the `requires` checks; the
+warnings show up in `validate`, `generate --strict` and the GUI
+validation panel. There are two kinds.
+
+Every rule has an `id` (unique, used in docs/tests) and an optional
+`description` (maintainer rationale, not shown to users).
+
+### `kind: conflict` — warn when all conditions hold
+
+```yaml
+rules:
+  - id: high-fps-without-antilag
+    kind: conflict
+    when:
+      - { cvar: sv_fps, op: ">=", value: 40 }
+      - { cvar: g_antilag, op: "==", value: 0 }
+    message: "sv_fps>=40 without g_antilag=1 is unusual for high-tickrate play"
+```
+
+| Field | Required | Description |
+|---|---|---|
+| `when` | yes | Non-empty list of `{cvar, op, value}` conditions; the rule fires only if **all** hold. `op` is one of `==`, `!=`, `<`, `<=`, `>`, `>=`. Ordering operators need a numeric (bool/int/float) cvar. `value` is type-checked against the cvar like a `default`. |
+| `message` | yes | Warning text. May use the condition cvars' names as placeholders, e.g. `"sv_fps is {sv_fps}"`. |
+
+A condition on a cvar that is missing from the config, or whose value
+is not a valid number, does **not** hold — the rule stays silent (the
+bad value is reported by the per-cvar type check).
+
+### `kind: increasing` — numeric cvars must be strictly ordered
+
+```yaml
+rules:
+  - id: vg-fun-falldmg-delta-order
+    kind: increasing
+    cvars:
+      - vg_fun_falldmg_delta_short
+      - vg_fun_falldmg_delta_10
+      - vg_fun_falldmg_delta_15
+      - vg_fun_falldmg_delta_25
+      - vg_fun_falldmg_delta_50
+      - vg_fun_falldmg_delta_die
+    message: "falldamage thresholds out of order: {higher} ({higher_value}) must be greater than {lower} ({lower_value}); keep short < 10 < 15 < 25 < 50 < die"
+```
+
+| Field | Required | Description |
+|---|---|---|
+| `cvars` | yes | Two or more distinct `int`/`float` cvars in the required order. |
+| `message` | no | Template with `{lower}`, `{lower_value}`, `{higher}`, `{higher_value}`. Default: `{higher} ({higher_value}) must be greater than {lower} ({lower_value})`. |
+
+One warning per adjacent pair that is not strictly increasing (equal
+values count as a violation). Cvars missing from the config are
+skipped and their neighbours compared directly.
+
+### Bundled rules
+
+| id | What it checks |
+|---|---|
+| `high-fps-without-antilag` | `sv_fps >= 40` together with `g_antilag 0` (moved from the v0.1.0 Python code, message unchanged) |
+| `vg-fun-falldmg-delta-order` | vg_fun landing thresholds `short < 10 < 15 < 25 < 50 < die` |
+
 ## Common error messages
 
 The loader stops the tool at startup if `cvars.yaml` is malformed.
@@ -259,8 +324,12 @@ You'll see a message in the GUI dialog or in the CLI's stderr.
 | `cvar 'X' requires unknown cvar 'Y'` | A `requires` entry names a cvar that isn't declared. | Fix the typo or add the cvar. |
 | `cvar 'X' requires itself` | A `requires` entry points back at its own cvar. | Remove the entry. |
 | `cvar 'X' requires Y=V: ...` | The required value doesn't fit cvar `Y` (wrong type, out of range, not an option). | Use a legal value of `Y`. |
-| `bad requires message template` | A `message` uses an unknown `{placeholder}` or broken braces. | Use only the placeholders listed above; write `{{`/`}}` for literal braces. |
+| `bad message template` | A `message` uses an unknown `{placeholder}` or broken braces. | Use only the placeholders listed above; write `{{`/`}}` for literal braces. |
 | `circular requires chain: a -> b -> a` | Two or more cvars require each other. | Break the loop. |
+| `rule 'X' references unknown cvar 'Y'` | A rule condition or `cvars` list names an undeclared cvar. | Fix the typo or add the cvar. |
+| `rule 'X': operator '<' needs a numeric cvar` | Ordering operator on a string/enum cvar. | Use `==` / `!=`, or a numeric cvar. |
+| `rule 'X': '<name>' is <type>, increasing rules need int or float cvars` | Non-numeric cvar in an `increasing` rule. | Remove it from the list. |
+| `duplicate rule id 'X'` | Two rules share an `id`. | Rename one. |
 
 ## Cookbook
 
