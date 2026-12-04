@@ -9,6 +9,8 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-04
+
 ### Added
 
 - **`float` cvar type** (database schema, cfg parser, validator, GUI
