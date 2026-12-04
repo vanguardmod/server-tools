@@ -13,22 +13,56 @@ Unreleased on `main`: error/warning severity levels (see
 
 Prebuilt single-file binaries (no Python needed) are attached to every
 GitHub Release of this repository — pick the newest
-`config-builder-v*` release, e.g.
-[config-builder-v0.3.0](https://github.com/vanguardmod/server-tools/releases/tag/config-builder-v0.3.0):
+`config-builder-v*` release on the
+[Releases page](https://github.com/vanguardmod/server-tools/releases).
+Asset names follow `vanguard-config-builder-<platform>-<version>[.exe]`:
 
-| Platform | Asset |
-|---|---|
-| Linux x64 | `vanguard-config-builder-linux-x64-v0.3.0` |
-| Windows x64 | `vanguard-config-builder-windows-x64-v0.3.0.exe` |
-| macOS (Apple Silicon) | `vanguard-config-builder-macos-arm64-v0.3.0` |
+| Platform | Asset (`<version>` e.g. `v0.4.0`) | Notes |
+|---|---|---|
+| Linux x64 | `vanguard-config-builder-linux-x64-<version>` | always included; glibc 2.35+ (Ubuntu 22.04+, Debian 12+) |
+| Linux ARM64 (aarch64) | `vanguard-config-builder-linux-arm64-<version>` | Raspberry Pi 3/4/5 with 64-bit OS, ARM servers; glibc 2.35+ |
+| Linux x86 (32-bit, i386/i686) | `vanguard-config-builder-linux-x86-<version>` | glibc 2.36+ (Debian 12+) |
+| Linux ARMv7 (32-bit ARM, armhf) | `vanguard-config-builder-linux-armv7-<version>` | Raspberry Pi with 32-bit OS; glibc 2.36+ |
+| Windows x64 | `vanguard-config-builder-windows-x64-<version>.exe` | always included |
+| Windows x86 (32-bit) | `vanguard-config-builder-windows-x86-<version>.exe` | 32-bit Windows 10/11 |
+| Windows ARM64 | `vanguard-config-builder-windows-arm64-<version>.exe` | Windows 11 on ARM (Snapdragon etc.) |
+| macOS Apple Silicon | `vanguard-config-builder-macos-arm64-<version>` | M1 and newer |
+| macOS Intel | `vanguard-config-builder-macos-x64-<version>` | Intel Macs |
+
+Linux x64 and Windows x64 are in every release. The other binaries are
+built in the same release run but attached as soon as their build
+finishes; if one is missing from a release (e.g. a macOS runner was
+cancelled), it can be added later without a new release — the release
+notes always list exactly the files that are attached. Older releases
+(up to v0.4.0) shipped only Linux x64, Windows x64 and macOS arm64
+unless backfilled.
+
+**Any other system** (FreeBSD, musl/Alpine, older glibc, other CPUs):
+run from source with Python 3.10 or newer — see
+[Run from source](#run-from-source). The tool itself is pure Python;
+it runs wherever Python, Tkinter, PyYAML and pydantic can be installed.
 
 Run the binary without arguments for the GUI, or with a subcommand for
-the CLI (on Linux/macOS `chmod +x` it first):
+the CLI. On Linux and macOS make it executable first:
 
 ```bash
-./vanguard-config-builder-linux-x64-v0.3.0 generate --profile cup -o server.cfg
-./vanguard-config-builder-linux-x64-v0.3.0 validate server.cfg
+chmod +x vanguard-config-builder-linux-x64-v0.4.0
+./vanguard-config-builder-linux-x64-v0.4.0 generate --profile cup -o server.cfg
+./vanguard-config-builder-linux-x64-v0.4.0 validate server.cfg
 ```
+
+The macOS binaries are not notarized by Apple. After downloading,
+clear the quarantine flag once (or allow the binary under System
+Settings → Privacy & Security):
+
+```bash
+xattr -d com.apple.quarantine vanguard-config-builder-macos-arm64-v0.4.0
+```
+
+The Windows binaries are built as GUI programs: CLI subcommands work,
+but an interactive `cmd`/PowerShell window does not show their output.
+Redirect it to see it (`... validate server.cfg > result.txt`), or run
+from source for interactive CLI use.
 
 ### Validation severities and exit codes
 

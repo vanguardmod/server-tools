@@ -9,6 +9,30 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+### Added
+
+- Release binaries for more platforms: Linux ARM64, Linux x86 (32-bit),
+  Linux ARMv7, Windows x86 (32-bit), Windows ARM64 and macOS Intel, in
+  addition to Linux x64, Windows x64 and macOS Apple Silicon.
+  Asset names stay `vanguard-config-builder-<platform>-<version>[.exe]`.
+- Release workflow backfill mode: run it manually with `release_tag`
+  (an existing tag) and `platforms` to build that tag and attach
+  binaries that are missing from its release — no re-tagging.
+- Every release build is smoke-tested (`--version` plus a real
+  `generate` run) before it is uploaded.
+
+### Changed
+
+- Release: Linux x64 + Windows x64 create the draft release; every
+  other platform is attached afterwards as soon as its build succeeds,
+  so a queued or cancelled runner never holds up a release. The release
+  notes list only the binaries that are actually attached.
+- Linux x64 binary is built on Ubuntu 22.04 (was: latest Ubuntu), so
+  it runs on glibc 2.35+ systems such as Ubuntu 22.04 and Debian 12.
+- All release and CI jobs have a `timeout-minutes` limit.
+- CI also runs the test suite on Linux ARM64, Windows x86 (32-bit),
+  Windows ARM64 and macOS Intel.
+
 ## [0.4.0] — 2026-12-04
 
 ### Fixed
