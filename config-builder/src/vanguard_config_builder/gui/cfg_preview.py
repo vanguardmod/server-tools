@@ -7,6 +7,11 @@ Pure factory + render functions, no class. The main window owns the
 widgets and re-renders on every cvar edit. M9 split-out from the
 v0.1.0 single-file ``main.py``.
 
+Severity levels (0.4): the validation panel colours errors red and
+warnings orange, lists errors first, and its frame title counts both
+("Validation — 1 error, 2 warnings"), so an admin sees at a glance
+whether the config is broken or just unusual.
+
 TODO Phase 3: scrollbars on the preview, syntax highlighting,
               find/replace.
 """
@@ -17,6 +22,27 @@ import tkinter as tk
 from collections.abc import Callable
 from dataclasses import dataclass
 from tkinter import ttk
+
+from ..core.issues import (
+    SEVERITY_ERROR,
+    SEVERITY_WARNING,
+    severity_of,
+    sort_by_severity,
+    summarize,
+)
+from .section_panels import DEPRECATED_COLOR, HINT_COLOR_UNMET
+
+# Text colours per severity. Reuse the existing palette instead of
+# inventing new shades: red is already "deprecated / don't", orange is
+# already "requirement unmet / ignored" — exactly the two meanings.
+SEVERITY_COLORS: dict[str, str] = {
+    SEVERITY_ERROR: DEPRECATED_COLOR,    # "#b00020"
+    SEVERITY_WARNING: HINT_COLOR_UNMET,  # "#c05000"
+}
+# Green for the all-clear line, matching the ✓ glyph.
+OK_COLOR = "#2e7d32"
+# Base frame title; the issue counts are appended by ``render_preview``.
+STATUS_TITLE = "Validation"
 
 
 @dataclass
@@ -30,6 +56,10 @@ class PreviewWidgets:
 
     preview_text: tk.Text
     status_text: tk.Text
+    # The "Validation" frame, kept so its title can show the counts.
+    # Optional (default ``None``) so code that builds PreviewWidgets by
+    # hand without a frame keeps working.
+    status_frame: ttk.LabelFrame | None = None
 
 
 def build_preview_panel(
@@ -57,7 +87,7 @@ def build_preview_panel(
     preview = tk.Text(parent, wrap=tk.NONE, font=("TkFixedFont", 9))
     preview.pack(fill=tk.BOTH, expand=True, pady=(4, 0))
 
-    status_frame = ttk.LabelFrame(parent, text="Validation")
+    status_frame = ttk.LabelFrame(parent, text=STATUS_TITLE)
     status_frame.pack(fill=tk.X, pady=(8, 0))
     status = tk.Text(
         status_frame,
@@ -66,6 +96,11 @@ def build_preview_panel(
         font=("TkDefaultFont", 9),
     )
     status.pack(fill=tk.X)
+    # One text tag per severity (plus the OK line) — configured once
+    # here, applied per line in ``render_preview``.
+    for severity, colour in SEVERITY_COLORS.items():
+        status.tag_configure(severity, foreground=colour)
+    status.tag_configure("ok", foreground=OK_COLOR)
 
     button_row = ttk.Frame(parent)
     button_row.pack(fill=tk.X, pady=(8, 0))
@@ -74,7 +109,36 @@ def build_preview_panel(
     ttk.Button(button_row, text="Export...", command=on_export) \
         .pack(side=tk.RIGHT)
 
-    return PreviewWidgets(preview_text=preview, status_text=status)
+    return PreviewWidgets(
+        preview_text=preview, status_text=status, status_frame=status_frame,
+    )
+
+
+def format_status(issues: list[str]) -> tuple[str, list[tuple[str, str]]]:
+    """Turn validator output into the panel title and tagged lines.
+
+    Pure (no widgets) so the headless test suite can cover the exact
+    text and colouring the GUI shows.
+
+    Args:
+        issues: Validator output (``Issue`` objects; plain strings
+            count as errors, see ``core.issues.severity_of``).
+
+    Returns:
+        ``(title, lines)`` where *title* is the frame title with the
+        counts and *lines* is a list of ``(text, tag)`` pairs, errors
+        first. *tag* is the severity or ``"ok"``.
+    """
+    if not issues:
+        return STATUS_TITLE, [("✓ No issues found", "ok")]
+    title = f"{STATUS_TITLE} — {summarize(issues)}"
+    lines = [
+        # The severity word is spelled out as well as coloured, so the
+        # panel stays readable for colour-blind admins.
+        (f"• {severity_of(i)}: {i}", severity_of(i))
+        for i in sort_by_severity(issues)
+    ]
+    return title, lines
 
 
 def render_preview(
@@ -84,16 +148,18 @@ def render_preview(
 ) -> None:
     """Push *cfg_text* and *issues* into the preview / status widgets.
 
-    No business logic — just widget bookkeeping. The caller is
-    responsible for calling ``generate_cfg`` and ``validate``.
+    No business logic — just widget bookkeeping (text, colour tags,
+    frame title from ``format_status``). The caller is responsible for
+    calling ``generate_cfg`` and ``validate``.
     """
     widgets.preview_text.delete("1.0", tk.END)
     widgets.preview_text.insert("1.0", cfg_text)
 
+    title, lines = format_status(issues)
     widgets.status_text.delete("1.0", tk.END)
-    if not issues:
-        widgets.status_text.insert("1.0", "✓ No issues found")
-    else:
-        widgets.status_text.insert(
-            "1.0", "\n".join(f"• {i}" for i in issues),
-        )
+    for index, (text, tag) in enumerate(lines):
+        # Newline *between* lines only, so no empty trailing line.
+        prefix = "\n" if index else ""
+        widgets.status_text.insert(tk.END, prefix + text, tag)
+    if widgets.status_frame is not None:
+        widgets.status_frame.configure(text=title)

@@ -248,13 +248,44 @@ circular chains (`a` requires `b` requires `a`).
 Checks that span several cvars and are not a simple "A needs B=V"
 prerequisite live in the top-level `rules:` list. They are evaluated
 in file order after the per-cvar checks and the `requires` checks; the
-warnings show up in `validate`, `generate --strict` and the GUI
+issues show up in `validate`, `generate --strict` and the GUI
 validation panel. There are two kinds.
 
-Every rule has an `id` (unique, used in docs/tests) and an optional
-`description` (maintainer rationale, not shown to users).
+Every rule has an `id` (unique, used in docs/tests), an optional
+`description` (maintainer rationale, not shown to users) and an
+optional `severity`.
 
-### `kind: conflict` — warn when all conditions hold
+### Severity
+
+| Field | Required | Description |
+|---|---|---|
+| `severity` | no | `error` or `warning`. Default depends on the kind: `conflict` → `warning`, `increasing` → `error`. |
+
+- **`error`** fails `validate` and `generate --strict` (exit `2`) and
+  is shown red in the GUI. Use it when the combination produces
+  broken game behaviour.
+- **`warning`** is printed (exit `0` unless `--warnings-as-errors`) and
+  shown orange in the GUI. Use it for unusual-but-working setups.
+
+Why the defaults: a `conflict` rule describes a combination that is
+*unusual* (the server runs, the admin may have a reason), so it warns.
+An `increasing` rule guards thresholds the mod evaluates as
+consecutive bands — an out-of-order pair makes a band unreachable,
+which is a real gameplay bug, so it errors. Override per rule when a
+specific rule doesn't fit its kind's default:
+
+```yaml
+  - id: some-cosmetic-order
+    kind: increasing
+    severity: warning        # ordering is a convention, not a bug
+    cvars: [a, b]
+```
+
+The other checks have fixed severities: type/range/option violations
+are errors; unknown cvars, unmet `requires` and deprecated cvars in
+use are warnings (see [CLI usage](CLI_USAGE.md#severity-levels)).
+
+### `kind: conflict` — report when all conditions hold
 
 ```yaml
 rules:
@@ -269,7 +300,8 @@ rules:
 | Field | Required | Description |
 |---|---|---|
 | `when` | yes | Non-empty list of `{cvar, op, value}` conditions; the rule fires only if **all** hold. `op` is one of `==`, `!=`, `<`, `<=`, `>`, `>=`. Ordering operators need a numeric (bool/int/float) cvar. `value` is type-checked against the cvar like a `default`. |
-| `message` | yes | Warning text. May use the condition cvars' names as placeholders, e.g. `"sv_fps is {sv_fps}"`. |
+| `message` | yes | Issue text. May use the condition cvars' names as placeholders, e.g. `"sv_fps is {sv_fps}"`. |
+| `severity` | no | Default `warning`, see [Severity](#severity). |
 
 A condition on a cvar that is missing from the config, or whose value
 is not a valid number, does **not** hold — the rule stays silent (the
@@ -295,17 +327,18 @@ rules:
 |---|---|---|
 | `cvars` | yes | Two or more distinct `int`/`float` cvars in the required order. |
 | `message` | no | Template with `{lower}`, `{lower_value}`, `{higher}`, `{higher_value}`. Default: `{higher} ({higher_value}) must be greater than {lower} ({lower_value})`. |
+| `severity` | no | Default `error`, see [Severity](#severity). |
 
-One warning per adjacent pair that is not strictly increasing (equal
+One issue per adjacent pair that is not strictly increasing (equal
 values count as a violation). Cvars missing from the config are
 skipped and their neighbours compared directly.
 
 ### Bundled rules
 
-| id | What it checks |
-|---|---|
-| `high-fps-without-antilag` | `sv_fps >= 40` together with `g_antilag 0` (moved from the v0.1.0 Python code, message unchanged) |
-| `vg-fun-falldmg-delta-order` | vg_fun landing thresholds `short < 10 < 15 < 25 < 50 < die` |
+| id | Severity | What it checks |
+|---|---|---|
+| `high-fps-without-antilag` | warning | `sv_fps >= 40` together with `g_antilag 0` (moved from the v0.1.0 Python code, message unchanged) |
+| `vg-fun-falldmg-delta-order` | error | vg_fun landing thresholds `short < 10 < 15 < 25 < 50 < die` — out of order makes a damage band unreachable |
 
 ## Common error messages
 

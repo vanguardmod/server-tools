@@ -3,9 +3,50 @@
 Desktop GUI tool for generating and validating VanguardMod `server.cfg`
 files. Save server admins the pain of hand-editing cvars in a text editor.
 
-**Status:** rough prototype (v0.1.x) — single-file scaffold with
-extension markers throughout. See the TODOs in `main.py` for the
-modularization roadmap.
+**Status:** latest release **v0.3.0** (`config-builder-v0.3.0`). GUI
+plus a scriptable CLI (`generate`, `validate`, `list-profiles`,
+`list-cvars`, `diff`); cvar database and profiles live in YAML.
+Unreleased on `main`: error/warning severity levels (see
+[CHANGELOG](CHANGELOG.md)).
+
+## Download
+
+Prebuilt single-file binaries (no Python needed) are attached to every
+GitHub Release of this repository — pick the newest
+`config-builder-v*` release, e.g.
+[config-builder-v0.3.0](https://github.com/vanguardmod/server-tools/releases/tag/config-builder-v0.3.0):
+
+| Platform | Asset |
+|---|---|
+| Linux x64 | `vanguard-config-builder-linux-x64-v0.3.0` |
+| Windows x64 | `vanguard-config-builder-windows-x64-v0.3.0.exe` |
+| macOS (Apple Silicon) | `vanguard-config-builder-macos-arm64-v0.3.0` |
+
+Run the binary without arguments for the GUI, or with a subcommand for
+the CLI (on Linux/macOS `chmod +x` it first):
+
+```bash
+./vanguard-config-builder-linux-x64-v0.3.0 generate --profile cup -o server.cfg
+./vanguard-config-builder-linux-x64-v0.3.0 validate server.cfg
+```
+
+### Validation severities and exit codes
+
+`validate` (and `generate`, which validates before writing) reports each
+problem as an **error** — the config is broken: wrong type, out of
+range, invalid option, out-of-order thresholds — or a **warning** — it
+works but is probably unintended: unknown cvar, a setting ignored
+because its prerequisite is off, a deprecated cvar, an unusual
+combination.
+
+| Exit | Meaning |
+|---|---|
+| `0` | No errors (warnings are printed) |
+| `2` | Errors found — or any issue with `--warnings-as-errors` |
+| `3` | IO / configuration error (file or profile not found, …) |
+
+Severity levels land in the release after v0.3.0; v0.3.0 itself exits
+`2` on every issue. Details: [CLI Usage](docs/CLI_USAGE.md#severity-levels).
 
 ## Features (current)
 
@@ -15,7 +56,11 @@ modularization roadmap.
   Practice/Scrim
 - Live preview pane that re-renders the `server.cfg` as you type
 - Real-time validation (range checks, enum membership, basic
-  cross-cvar sanity rules)
+  cross-cvar sanity rules) with two severity levels: **errors** (red —
+  the config is broken) and **warnings** (orange — works, but probably
+  unintended); the panel title counts both. On the CLI only errors make
+  `validate` / `generate` exit `2`; `--warnings-as-errors` makes
+  warnings fail too
 - Import existing `server.cfg` files and edit them
 - Export with optional metadata header (date, profile, tool version)
 - Tooltips on every cvar field (hover or keyboard focus): full
@@ -28,14 +73,13 @@ modularization roadmap.
 
 ## Features (planned — TODO markers in code)
 
-- Externalize the cvar database into `data/cvars.yaml` so non-coders
-  can extend it
-- Externalize profile templates into `data/profiles/*.yaml` with
-  inheritance support
+(Already done: YAML cvar database and profiles with inheritance,
+headless CLI for CI/Ansible, cfg diff — see the features above and the
+[CLI Usage](docs/CLI_USAGE.md).)
+
 - Modern look (customtkinter or PySide6)
-- Headless `--profile cup --output server.cfg` mode for CI/Ansible
 - Multi-server tab mode
-- Diff mode for comparing two cfgs side by side
+- Side-by-side diff view in the GUI
 
 ## Requirements
 
@@ -43,18 +87,22 @@ modularization roadmap.
 - Tkinter (ships with Python on Windows/macOS; on Linux you may need
   `sudo apt install python3-tk` or your distro's equivalent)
 
-No third-party packages required for the rough version. This will
-change once we move the cvar database to YAML (PyYAML) and add the
-modern GUI (customtkinter).
+Only needed when running from source (the release binaries bundle
+everything). Runtime dependencies — PyYAML and pydantic — are declared
+in `pyproject.toml` and installed by pip.
 
-## Run
+## Run from source
 
 ```bash
 cd config-builder
-python main.py
+python -m venv .venv && . .venv/bin/activate
+pip install -e .
+vanguard-config-builder            # GUI
+vanguard-config-builder --help     # CLI subcommands
 ```
 
-That's it. The GUI opens with the default values pre-filled.
+`python -m vanguard_config_builder` launches the GUI too. The GUI opens
+with the default values pre-filled.
 
 ## Quick walkthrough
 
@@ -62,8 +110,9 @@ That's it. The GUI opens with the default values pre-filled.
    updates and the preview on the right re-renders
 2. Switch to the **Server Identity** tab and set `sv_hostname` and
    `rconpassword`
-3. Watch the validation panel below the preview — it flashes warnings
-   the moment you set an out-of-range value
+3. Watch the validation panel below the preview — it lists problems
+   the moment you set an out-of-range value: errors in red, warnings
+   in orange, with the counts in the panel title
 4. Click **Export...** to save to disk
 
 To round-trip an existing config: **File → Import server.cfg...**,
@@ -86,16 +135,29 @@ For server admins extending the tool or scripting it from CI / Ansible:
 
 ```bash
 cd config-builder
+pip install -r requirements-dev.txt
 python -m pytest tests/ -v
+ruff check .
 ```
 
-The smoke tests stub tkinter so they run in headless CI environments.
+The tests stub tkinter so they run in headless CI environments.
 
 ### Project layout
 
-The current single-file layout will be split as the tool matures.
-See the docstring at the top of `main.py` for the planned final
-architecture.
+```
+src/vanguard_config_builder/
+├── cli.py            CLI entry point (no subcommand -> GUI)
+├── core/             pure logic, no tkinter
+│   ├── cvar_database.py   load + schema-check data/cvars.yaml
+│   ├── profiles.py        profile YAML loading / inheritance
+│   ├── cfg_generator.py   values -> server.cfg text
+│   ├── cfg_parser.py      server.cfg text -> values
+│   ├── validator.py       per-cvar checks, delegates to rules.py
+│   ├── rules.py           requires / deprecated / cross-cvar rules
+│   └── issues.py          Issue type + error/warning severities
+├── gui/              tkinter front-end
+└── data/             cvars.yaml + profiles/*.yaml
+```
 
 ### Versioning and releases
 
@@ -110,18 +172,18 @@ Release procedure:
 
 ```bash
 # 1. Bump VERSION
-echo "v0.2.0" > config-builder/VERSION
+echo "v0.4.0" > config-builder/VERSION
 
 # 2. Update CHANGELOG.md (Keep a Changelog format)
 
 # 3. Commit and push to main; wait for CI green
 git add config-builder/VERSION config-builder/CHANGELOG.md
-git commit -m "config-builder: prepare v0.2.0 release"
+git commit -m "chore(config-builder): release 0.4.0"
 git push origin main
 
 # 4. Tag and push
-git tag -a config-builder-v0.2.0 -m "config-builder v0.2.0"
-git push origin config-builder-v0.2.0
+git tag -a config-builder-v0.4.0 -m "config-builder v0.4.0"
+git push origin config-builder-v0.4.0
 ```
 
 ## License

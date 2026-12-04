@@ -103,7 +103,13 @@ class TestValidate:
         report = json.loads(captured.out)
         assert report["valid"] is False
         assert isinstance(report["issues"], list)
-        assert any("out of range" in i for i in report["issues"])
+        # Since 0.4 the issues are objects carrying a severity (was:
+        # bare strings); an out-of-range value is an error.
+        assert any(
+            i["severity"] == "error" and "out of range" in i["message"]
+            for i in report["issues"]
+        )
+        assert report["error_count"] >= 1
 
     def test_missing_file_returns_io_error(
         self, tmp_path: Path, capsys: pytest.CaptureFixture[str],

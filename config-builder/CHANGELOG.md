@@ -9,6 +9,41 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+### Added
+
+- **Severity levels for validation issues.** Every issue is now an
+  `error` (config is broken: wrong type, unparseable value, out of
+  range, invalid enum option, `increasing` rule violated) or a
+  `warning` (works but probably unintended: unknown cvar, unmet
+  `requires`, deprecated cvar in use, `conflict` rule).
+- Optional per-rule `severity: error|warning` in the `rules:` list of
+  `cvars.yaml`. Defaults: `conflict` → `warning`, `increasing` →
+  `error`.
+- `--warnings-as-errors` for `validate` and `generate`: fail (exit 2)
+  on warnings too — the pre-0.4 behaviour.
+- GUI: validation panel colours errors red and warnings orange, lists
+  errors first, and shows "N errors, M warnings" in its title.
+- `Issue` type (`vanguard_config_builder.Issue`, a `str` subclass with
+  `.severity`) returned by `validate()`; existing string-based callers
+  keep working.
+
+### Changed
+
+- **`validate` and `generate --strict` exit 2 only on errors.**
+  Warnings are printed (`validate`: stdout, `generate`: stderr) and the
+  run succeeds; `generate` still writes the file. Use
+  `--warnings-as-errors` to restore the old "every issue fails"
+  behaviour in CI.
+- `validate` text output marks each issue as `[error]` / `[warning]`,
+  errors first; header is `FAILED (...)`, `OK with warnings (...)` or
+  `OK (...)`.
+- **`validate --format json`:** `issues` is now a list of
+  `{"severity", "message"}` objects instead of bare strings; new keys
+  `error_count`, `warning_count`, `warnings_as_errors`. `valid` mirrors
+  the exit code (false only when the run fails).
+- Unknown cvars are a warning now (engine / other-mod cvars are
+  legitimate in real configs and are preserved verbatim on export).
+
 ## [0.3.0] — 2026-12-04
 
 ### Added
