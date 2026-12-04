@@ -16,6 +16,15 @@ from vanguard_config_builder.core.cfg_parser import parse_cfg
 # ``cvars=None`` (the default) and returns raw strings in that mode;
 # tests that care about coercion pass this table explicitly.
 _CVARS: dict[str, dict[str, object]] = {
+    "mult": {
+        "type": "float",
+        "default": 1.0,
+        "range": (0.1, 1.0),
+        "category": "fun",
+        "description": "multiplier",
+        "archive": True,
+        "secret": False,
+    },
     "sv_fps": {
         "type": "int",
         "default": 20,
@@ -70,6 +79,11 @@ class TestParser:
     def test_coerces_int_types(self) -> None:
         result = parse_cfg('seta sv_fps "40"', _CVARS)
         assert isinstance(result["sv_fps"], int)
+
+    def test_coerces_float_types(self) -> None:
+        result = parse_cfg('seta mult "0.75"', _CVARS)
+        assert result["mult"] == 0.75
+        assert isinstance(result["mult"], float)
 
     def test_coerces_bool_to_int(self) -> None:
         result = parse_cfg('seta g_antilag "1"', _CVARS)

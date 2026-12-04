@@ -69,13 +69,38 @@ class TestBundledDatabase:
     def test_bundled_database_loads(self) -> None:
         db = load_cvar_database(default_database_path())
         assert isinstance(db, CvarDatabase)
-        # The 24 v0.1.0 cvars must all be present.
-        assert len(db) == 24
+        # The 24 v0.1.0 cvars plus the 21 vg_fun cvars.
+        assert len(db) == 45
 
-    def test_bundled_database_has_five_categories(self) -> None:
+    def test_bundled_database_has_six_categories(self) -> None:
         db = load_cvar_database(default_database_path())
         cat_ids = {c.id for c in db.categories}
-        assert cat_ids == {"identity", "network", "match", "hitbox", "anticheat"}
+        assert cat_ids == {
+            "identity", "network", "match", "hitbox", "anticheat", "fun",
+        }
+
+    def test_vg_fun_subcvars_default_to_engine_values(self) -> None:
+        # The mod ignores every vg_fun_* cvar while vg_fun=0 and uses its
+        # engine constants instead; the database defaults must match them
+        # so that a "default" config is byte-identical to cup behaviour.
+        db = load_cvar_database(default_database_path())
+        expected = {
+            "vg_fun": 0,
+            "vg_fun_falldmg_dmg_10": 10, "vg_fun_falldmg_dmg_15": 15,
+            "vg_fun_falldmg_dmg_25": 25, "vg_fun_falldmg_dmg_50": 50,
+            "vg_fun_falldmg_gib_health": -175,
+            "vg_fun_falldmg_delta_short": 7.0, "vg_fun_falldmg_delta_10": 38.75,
+            "vg_fun_falldmg_delta_15": 48.0, "vg_fun_falldmg_delta_25": 58.0,
+            "vg_fun_falldmg_delta_50": 67.0, "vg_fun_falldmg_delta_die": 77.0,
+            "vg_fun_falldmg_kb_10": 1000, "vg_fun_falldmg_kb_15": 1000,
+            "vg_fun_falldmg_kb_25": 250, "vg_fun_falldmg_kb_50": 1000,
+            "vg_fun_doublejump": 0, "vg_fun_doublejump_height": 270,
+            "vg_fun_doublejump_classes": 0, "vg_fun_doublejump_stamina": 0,
+            "vg_fun_fastreload_multiplier": 1.0,
+        }
+        for name, value in expected.items():
+            assert db[name].default == value, name
+            assert db[name].category == "fun", name
 
     def test_bundled_categories_are_ordered(self) -> None:
         db = load_cvar_database(default_database_path())
@@ -151,6 +176,25 @@ class TestSchemaRejections:
         path = _write_yaml(tmp_path, _MINIMAL.replace(
             "range: [20, 125]", "range: [125, 20]",
         ))
+        with pytest.raises(CvarDatabaseError, match="schema validation"):
+            load_cvar_database(path)
+
+    def test_float_default_outside_range(self, tmp_path: Path) -> None:
+        yaml_text = """\
+        schema_version: 1
+        categories:
+          - { id: net, label: "Net", order: 1 }
+        cvars:
+          mult:
+            type: float
+            default: 1.5
+            range: [0.1, 1.0]
+            category: net
+            description: "mult"
+            archive: true
+            secret: false
+        """
+        path = _write_yaml(tmp_path, yaml_text)
         with pytest.raises(CvarDatabaseError, match="schema validation"):
             load_cvar_database(path)
 

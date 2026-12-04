@@ -80,7 +80,7 @@ class TestDatabase:
                 f"{cvar} has unknown category {meta['category']}"
 
     def test_every_cvar_has_known_type(self) -> None:
-        valid = {"bool", "int", "string", "enum"}
+        valid = {"bool", "int", "float", "string", "enum"}
         for cvar, meta in m.CVARS.items():
             assert meta["type"] in valid, \
                 f"{cvar} has invalid type {meta['type']}"

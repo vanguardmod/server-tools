@@ -138,15 +138,16 @@ class TestListProfiles:
 # list-cvars
 # ---------------------------------------------------------------------------
 class TestListCvars:
-    def test_lists_all_24_in_text_mode(
+    def test_lists_all_45_in_text_mode(
         self, capsys: pytest.CaptureFixture[str],
     ) -> None:
         rc = cli.main(["list-cvars"])
         assert rc == cli.EXIT_SUCCESS
         out = capsys.readouterr().out
-        # 24 cvar rows; each non-empty line starts with the cvar name.
+        # 24 v0.1.0 cvars + 21 vg_fun cvars; each non-empty line starts
+        # with the cvar name.
         cvar_lines = [ln for ln in out.splitlines() if ln and not ln.startswith(" ")]
-        assert len(cvar_lines) == 24
+        assert len(cvar_lines) == 45
 
     def test_category_filter(
         self, capsys: pytest.CaptureFixture[str],
@@ -174,7 +175,7 @@ class TestListCvars:
         assert rc == cli.EXIT_SUCCESS
         data = json.loads(capsys.readouterr().out)
         assert isinstance(data, list)
-        assert len(data) == 24
+        assert len(data) == 45
         names = {entry["name"] for entry in data}
         assert "sv_fps" in names
 

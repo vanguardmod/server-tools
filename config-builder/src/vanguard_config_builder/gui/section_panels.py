@@ -94,6 +94,15 @@ def build_cvar_row(
             )
         else:
             widget = ttk.Entry(parent, textvariable=var, width=12)
+    elif meta["type"] == "float":
+        rng = meta["range"]
+        if rng:
+            widget = ttk.Spinbox(
+                parent, from_=rng[0], to=rng[1], increment=0.05,
+                textvariable=var, width=10,
+            )
+        else:
+            widget = ttk.Entry(parent, textvariable=var, width=12)
     elif meta["type"] == "enum":
         widget = ttk.Combobox(
             parent, textvariable=var,

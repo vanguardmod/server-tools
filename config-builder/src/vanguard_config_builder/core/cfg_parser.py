@@ -78,6 +78,11 @@ def parse_cfg(
                     value = int(value)
                 except ValueError:
                     pass
+            elif meta["type"] == "float":
+                try:
+                    value = float(value)
+                except ValueError:
+                    pass  # leave as string, validator will flag
 
         result[cvar] = value
 

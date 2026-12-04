@@ -27,3 +27,11 @@ overrides:
   team_maxFieldops: -1
   team_maxCovertops: -1
   vanguard_netcode_profile: public
+  # Fun mode with the public falldamage profile recommended in
+  # vanguard docs/VG_FUN_MODE.md (-20% damage, no gib on fall).
+  vg_fun: 1
+  vg_fun_falldmg_dmg_10: 8
+  vg_fun_falldmg_dmg_15: 12
+  vg_fun_falldmg_dmg_25: 20
+  vg_fun_falldmg_dmg_50: 40
+  vg_fun_falldmg_gib_health: -300

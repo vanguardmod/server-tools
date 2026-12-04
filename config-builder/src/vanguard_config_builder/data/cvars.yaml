@@ -18,6 +18,7 @@ categories:
   - { id: match,     label: "Match Rules",      order: 3 }
   - { id: hitbox,    label: "Hitbox / Combat",  order: 4 }
   - { id: anticheat, label: "Anti-Cheat & Dev", order: 5 }
+  - { id: fun,       label: "Fun Mode (vg_fun)", order: 6 }
 
 cvars:
 
@@ -242,3 +243,217 @@ cvars:
     description: "Enable dev features (gates cg_vanguardDevMultibox etc.)"
     archive: false
     secret: false
+
+  # ---------------------------------------------------------------------------
+  # Fun Mode (vg_fun) — VanguardMod public-server features.
+  # Every vg_fun_* cvar is IGNORED while vg_fun=0 (cup-orthodox): the mod then
+  # uses the engine values listed as defaults here. See vanguard
+  # docs/VG_FUN_MODE.md. since_version = VanguardMod release.
+  # ---------------------------------------------------------------------------
+  vg_fun:
+    type: bool
+    default: 0
+    category: fun
+    description: "Master switch: 0=cup-orthodox (all vg_fun_* ignored), 1=fun-public. Latched: applies at next map_restart"
+    archive: true
+    secret: false
+    since_version: "v0.7.0"
+
+  vg_fun_falldmg_dmg_10:
+    type: int
+    default: 10
+    range: [0, 200]
+    category: fun
+    description: "Fall damage for a moderate fall (EV_FALL_DMG_10)"
+    archive: true
+    secret: false
+    since_version: "v0.7.1"
+
+  vg_fun_falldmg_dmg_15:
+    type: int
+    default: 15
+    range: [0, 200]
+    category: fun
+    description: "Fall damage for a high fall (EV_FALL_DMG_15)"
+    archive: true
+    secret: false
+    since_version: "v0.7.1"
+
+  vg_fun_falldmg_dmg_25:
+    type: int
+    default: 25
+    range: [0, 200]
+    category: fun
+    description: "Fall damage for a severe fall (EV_FALL_DMG_25)"
+    archive: true
+    secret: false
+    since_version: "v0.7.1"
+
+  vg_fun_falldmg_dmg_50:
+    type: int
+    default: 50
+    range: [0, 200]
+    category: fun
+    description: "Fall damage for a near-death fall (EV_FALL_DMG_50)"
+    archive: true
+    secret: false
+    since_version: "v0.7.1"
+
+  vg_fun_falldmg_gib_health:
+    type: int
+    default: -175
+    range: [-1000, 0]
+    category: fun
+    description: "Health threshold for gibbing on a lethal fall (-300 = practically never gib)"
+    archive: true
+    secret: false
+    since_version: "v0.7.1"
+
+  vg_fun_falldmg_delta_short:
+    type: float
+    default: 7.0
+    range: [0.0, 1000.0]
+    category: fun
+    description: "Landing impact threshold — above: landing sound only, no damage. Keep short < 10 < 15 < 25 < 50 < die"
+    archive: true
+    secret: false
+    since_version: "v0.7.3"
+
+  vg_fun_falldmg_delta_10:
+    type: float
+    default: 38.75
+    range: [0.0, 1000.0]
+    category: fun
+    description: "Landing impact threshold — above: DMG_10 band, horizontal speed cleared. Keep short < 10 < 15 < 25 < 50 < die"
+    archive: true
+    secret: false
+    since_version: "v0.7.3"
+
+  vg_fun_falldmg_delta_15:
+    type: float
+    default: 48.0
+    range: [0.0, 1000.0]
+    category: fun
+    description: "Landing impact threshold — above: DMG_15 band. Keep short < 10 < 15 < 25 < 50 < die"
+    archive: true
+    secret: false
+    since_version: "v0.7.3"
+
+  vg_fun_falldmg_delta_25:
+    type: float
+    default: 58.0
+    range: [0.0, 1000.0]
+    category: fun
+    description: "Landing impact threshold — above: DMG_25 band. Keep short < 10 < 15 < 25 < 50 < die"
+    archive: true
+    secret: false
+    since_version: "v0.7.3"
+
+  vg_fun_falldmg_delta_50:
+    type: float
+    default: 67.0
+    range: [0.0, 1000.0]
+    category: fun
+    description: "Landing impact threshold — above: DMG_50 band. Keep short < 10 < 15 < 25 < 50 < die"
+    archive: true
+    secret: false
+    since_version: "v0.7.3"
+
+  vg_fun_falldmg_delta_die:
+    type: float
+    default: 77.0
+    range: [0.0, 1000.0]
+    category: fun
+    description: "Landing impact threshold — above: lethal fall. Keep short < 10 < 15 < 25 < 50 < die"
+    archive: true
+    secret: false
+    since_version: "v0.7.3"
+
+  vg_fun_falldmg_kb_10:
+    type: int
+    default: 1000
+    range: [0, 5000]
+    category: fun
+    description: "Stun after a DMG_10 landing, in ms"
+    archive: true
+    secret: false
+    since_version: "v0.7.3"
+
+  vg_fun_falldmg_kb_15:
+    type: int
+    default: 1000
+    range: [0, 5000]
+    category: fun
+    description: "Stun after a DMG_15 landing, in ms"
+    archive: true
+    secret: false
+    since_version: "v0.7.3"
+
+  vg_fun_falldmg_kb_25:
+    type: int
+    default: 250
+    range: [0, 5000]
+    category: fun
+    description: "Stun after a DMG_25 landing, in ms"
+    archive: true
+    secret: false
+    since_version: "v0.7.3"
+
+  vg_fun_falldmg_kb_50:
+    type: int
+    default: 1000
+    range: [0, 5000]
+    category: fun
+    description: "Stun after a DMG_50 landing, in ms"
+    archive: true
+    secret: false
+    since_version: "v0.7.3"
+
+  vg_fun_doublejump:
+    type: bool
+    default: 0
+    category: fun
+    description: "Allow one extra jump in mid-air"
+    archive: true
+    secret: false
+    since_version: "v0.7.2"
+
+  vg_fun_doublejump_height:
+    type: int
+    default: 270
+    range: [0, 1000]
+    category: fun
+    description: "Vertical velocity of the second jump (engine jump = 270)"
+    archive: true
+    secret: false
+    since_version: "v0.7.2"
+
+  vg_fun_doublejump_classes:
+    type: int
+    default: 0
+    range: [0, 31]
+    category: fun
+    description: "Classes allowed to double-jump: 0=all, else bitmask 1=soldier 2=medic 4=engineer 8=field-ops 16=covert-ops"
+    archive: true
+    secret: false
+    since_version: "v0.7.2"
+
+  vg_fun_doublejump_stamina:
+    type: int
+    default: 0
+    range: [0, 200]
+    category: fun
+    description: "Sprint-bar cost per second jump (units of 100; 0 = free)"
+    archive: true
+    secret: false
+    since_version: "v0.7.2"
+
+  vg_fun_fastreload_multiplier:
+    type: float
+    default: 1.0
+    range: [0.1, 1.0]
+    category: fun
+    description: "Reload time multiplier (0.75 = 25% faster); clamped to 0.1..1.0 by the mod"
+    archive: true
+    secret: false
+    since_version: "v0.7.4"

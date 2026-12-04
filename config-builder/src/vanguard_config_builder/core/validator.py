@@ -57,6 +57,19 @@ def validate(
                     f"[{rng[0]}..{rng[1]}]"
                 )
 
+        elif meta["type"] == "float":
+            try:
+                fvalue = float(value)
+            except (TypeError, ValueError):
+                issues.append(f"{cvar}: value '{value}' is not a number")
+                continue
+            rng = meta["range"]
+            if rng and not (rng[0] <= fvalue <= rng[1]):
+                issues.append(
+                    f"{cvar}: value {fvalue:g} out of range "
+                    f"[{rng[0]:g}..{rng[1]:g}]"
+                )
+
         elif meta["type"] == "bool":
             if value not in (0, 1, "0", "1"):
                 issues.append(f"{cvar}: bool must be 0 or 1, got '{value}'")
