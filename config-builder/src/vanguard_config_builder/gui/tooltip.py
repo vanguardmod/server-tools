@@ -119,6 +119,14 @@ class Tooltip:
         # The live popup window, or None while hidden.
         self._tip: tk.Toplevel | None = None
 
+        # Tk's keyboard traversal (tk::FocusOK) treats a widget whose
+        # ``takefocus`` is "" as focusable as soon as it has <Key> or
+        # <Focus> bindings — which the bindings below would add. Plain
+        # labels would then swallow Tab presses. Pin "" to 0 so the
+        # tooltip never changes which widgets take keyboard focus.
+        if str(widget.cget("takefocus")) == "":
+            widget.configure(takefocus=0)
+
         # ``add="+"`` keeps any bindings other code already put on the
         # widget (e.g. Spinbox key handling) instead of replacing them.
         widget.bind("<Enter>", self._schedule, add="+")
