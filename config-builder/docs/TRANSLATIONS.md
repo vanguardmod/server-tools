@@ -23,7 +23,8 @@ The config builder is bilingual. **Every user-visible string needs EN + DE**
 - Why YAML and not gettext `.po`/`.mo`: no compile step in the build/release
   jobs, no committed binary files to keep fresh, no new dependency (PyYAML is
   already required), and PyInstaller bundles it like `cvars.yaml`
-  (`--add-data .../data/locale`). Details in the `i18n.py` docstring.
+  (`data/locale` in `packaging/vanguard-config-builder.spec`). Details in the
+  `i18n.py` docstring.
 
 ## Adding or changing a string
 

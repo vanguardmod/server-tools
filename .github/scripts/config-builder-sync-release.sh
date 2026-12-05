@@ -146,6 +146,13 @@ gh release view "$TAG" --json assets --jq '.assets[].name' > "$WORK/existing.txt
         echo "| ${label} | \`${name}\` |"
       fi
     done
+    # 0.6.1+: Windows x64 also ships a one-folder build as a zip, which
+    # starts faster than the one-file .exe (nothing is unpacked to
+    # %TEMP% and virus-scanned on every start).
+    zip="vanguard-config-builder-${id}-${VERSION}.zip"
+    if grep -qxF "$zip" "$WORK/existing.txt"; then
+      echo "| ${label}, folder version (zip, starts faster: unzip, run \`vanguard-config-builder.exe\` inside) | \`${zip}\` |"
+    fi
   done
   echo
   echo "Platform not listed (or binary missing)? Run from source with"

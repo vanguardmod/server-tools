@@ -37,6 +37,24 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
   Behaviour is unchanged; `tests/test_gui_lazy.py` covers the debounce
   and lazy-page logic and checks that both YAML loaders read every
   bundled data file identically.
+- **Slow start of the Windows binary.** The one-file `.exe` unpacks its
+  whole bundle to `%TEMP%` on every start and the virus scanner checks
+  each file; 0.6.0 unpacked 1016 files (39 MB). The build recipe is now
+  a PyInstaller spec file (`packaging/vanguard-config-builder.spec`)
+  that leaves out the Tcl time-zone and clock-translation files (736
+  files the tool never reads), unused stdlib modules (networking, test
+  tooling; `_hashlib` and with it the 5 MB OpenSSL DLL) and turns UPX
+  off. Frozen Linux binary built the same way, launch to window under
+  Xvfb: 1.2 s → 0.48 s, 391 → 247 unpacked files.
+
+### Added
+
+- **Windows x64 folder version** (`vanguard-config-builder-windows-x64-<version>.zip`)
+  next to the one-file `.exe`: unzip and start
+  `vanguard-config-builder\vanguard-config-builder.exe`. Nothing is
+  unpacked at start, so it starts fastest (Linux equivalent: 0.35 s).
+  Documented in the README (EN + DE); the release Downloads table lists
+  it.
 
 ## [0.6.0] — 2026-12-05
 

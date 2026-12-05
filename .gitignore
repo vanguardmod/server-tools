@@ -52,8 +52,13 @@ coverage.xml
 
 # PyInstaller / cx_Freeze build outputs
 *.spec
+# ...except the hand-written release build recipe (0.6.1).
+!config-builder/packaging/vanguard-config-builder.spec
 build/
 dist/
+# Windows x64 one-folder build (config-builder-build.yml).
+build-onedir/
+dist-onedir/
 
 # User-generated test cfg files
 *.cfg.user

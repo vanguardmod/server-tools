@@ -26,6 +26,7 @@ Asset names follow `vanguard-config-builder-<platform>-<version>[.exe]`:
 | Linux x86 (32-bit, i386/i686) | `vanguard-config-builder-linux-x86-<version>` | glibc 2.36+ (Debian 12+) |
 | Linux ARMv7 (32-bit ARM, armhf) | `vanguard-config-builder-linux-armv7-<version>` | Raspberry Pi with 32-bit OS; glibc 2.36+ |
 | Windows x64 | `vanguard-config-builder-windows-x64-<version>.exe` | always included |
+| Windows x64, folder version | `vanguard-config-builder-windows-x64-<version>.zip` | since v0.6.1; **starts faster** — see below |
 | Windows x86 (32-bit) | `vanguard-config-builder-windows-x86-<version>.exe` | 32-bit Windows 10/11 |
 | Windows ARM64 | `vanguard-config-builder-windows-arm64-<version>.exe` | Windows 11 on ARM (Snapdragon etc.) |
 | macOS Apple Silicon | `vanguard-config-builder-macos-arm64-<version>` | M1 and newer |
@@ -60,6 +61,15 @@ Settings → Privacy & Security):
 ```bash
 xattr -d com.apple.quarantine vanguard-config-builder-macos-arm64-v0.6.0
 ```
+
+**Windows: slow start?** The single `.exe` unpacks its bundled
+Python, Tcl/Tk and data files into a temporary folder on every start,
+and the virus scanner checks each of those files — that can take a few
+seconds. The folder version (`…-windows-x64-<version>.zip`, from v0.6.1)
+skips this: unzip it anywhere and start
+`vanguard-config-builder\vanguard-config-builder.exe`; keep the
+`_internal` folder next to it. Same program, same features. (v0.6.1 also
+trimmed the single `.exe` from ~1000 to ~270 unpacked files.)
 
 The Windows binaries are built as GUI programs: CLI subcommands work,
 but an interactive `cmd`/PowerShell window does not show their output.
@@ -276,7 +286,7 @@ The images in `assets/` are copies of the website's generated brand set
 (`public/images/brand/` in the website repo, made from the master logo
 `docs/images/logo.png` in the docs repo). Re-copy them from there when
 the logo changes. They ship as package data (`pyproject.toml`) and via
-`--add-data` in the PyInstaller builds; if they are missing the GUI
+the PyInstaller build recipe (`packaging/vanguard-config-builder.spec`); if they are missing the GUI
 still starts, just with the stock Tk icon and no logo.
 
 ### Versioning and releases
