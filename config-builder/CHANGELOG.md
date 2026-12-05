@@ -9,6 +9,8 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+## [0.6.0] — 2026-12-05
+
 ### Added
 
 - **German UI (bilingual EN/DE).** Every user-visible text is
