@@ -1,0 +1,75 @@
+# Changelog
+
+All notable **repository-level** changes to **server-tools** (monorepo
+layout, shared CI and release workflows, top-level docs) are documented
+here.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+The repository itself has no releases; entries are grouped by date.
+
+Each tool keeps its own changelog and is released on its own
+(`<tool>-vX.Y.Z` tags). **Changes to a tool go into that tool's
+changelog, not here:**
+
+| Tool | Changelog |
+|---|---|
+| config-builder | [config-builder/CHANGELOG.md](config-builder/CHANGELOG.md) |
+| updater (`vanguard-update`) | [updater/CHANGELOG.md](updater/CHANGELOG.md) |
+
+Every change adds a line under `[Unreleased]` in the matching
+changelog; when a batch of repository-level changes is done, the
+section here is renamed to the date.
+
+## [Unreleased]
+
+### Added
+
+- This repository-level changelog, `CONTRIBUTING.md` and
+  `CONTRIBUTING.de.md` (build, lint and test per tool, changelog and
+  English + German rules); README links them.
+
+## 2026-12-05
+
+### Changed
+
+- The owner's e-mail address in metadata was replaced by the handle.
+- config-builder releases 0.6.0, 0.6.1 and 0.7.0 (see its changelog).
+
+## 2026-12-04
+
+### Added
+
+- `updater/` (`vanguard-update`): second tool in the monorepo, with its
+  own CI workflow (`updater-ci.yml`: lint + tests on Linux and Windows,
+  Python 3.10 and 3.13). Not released yet.
+- config-builder release workflow builds binaries for every platform
+  through the reusable `config-builder-build.yml`; missing binaries can
+  be backfilled for an existing tag
+  (`.github/scripts/config-builder-sync-release.sh`).
+
+### Fixed
+
+- Release workflow reads `CHANGELOG.md` relative to the tool folder and
+  no longer waits for macOS builds.
+
+## 2026-05-03
+
+### Fixed
+
+- CI uses `shell: bash` on every runner (PowerShell broke multi-line
+  `run:` blocks on Windows).
+
+## 2026-05-02
+
+### Added
+
+- Monorepo layout: one folder per tool with its own `VERSION`,
+  `CHANGELOG.md`, README and `<tool>-*.yml` workflows with path
+  filters; tag-prefix releases (`config-builder-v0.1.0`).
+- config-builder as the first tool.
+
+## 2026-04-24
+
+### Added
+
+- Repository created.

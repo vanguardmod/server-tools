@@ -56,6 +56,8 @@ Future tools will be added here as they appear.
 server-tools/
 ├── README.md                       (this file)
 ├── LICENSE                         GPL-3.0-or-later
+├── CHANGELOG.md                    repository-level changes (tools: <tool>/CHANGELOG.md)
+├── CONTRIBUTING.md                 how to contribute (.de.md: German)
 ├── .github/
 │   ├── workflows/                  CI + release workflows per tool
 │   │                               (config-builder: -ci, -release and the
@@ -121,6 +123,20 @@ others. This keeps the build pipeline fast even as the repo grows.
    (`config-builder-build.yml`) and the release sync script in
    `.github/scripts/`
 5. Update the table at the top of this README
+
+## Contributing and changelogs
+
+- How to build, lint and test each tool and the rules for pull
+  requests: [`CONTRIBUTING.md`](CONTRIBUTING.md) (Deutsch:
+  [`CONTRIBUTING.de.md`](CONTRIBUTING.de.md)); rules shared by all
+  VanguardMod repositories: the
+  [organisation guide](https://github.com/vanguardmod/.github/blob/main/CONTRIBUTING.md).
+- What changed: each tool's `CHANGELOG.md`
+  ([config-builder](config-builder/CHANGELOG.md),
+  [updater](updater/CHANGELOG.md)); repository-level changes
+  (workflows, layout): the root [`CHANGELOG.md`](CHANGELOG.md).
+- Security problems: report privately, see
+  [SECURITY.md](https://github.com/vanguardmod/.github/blob/main/SECURITY.md).
 
 ## License
 
