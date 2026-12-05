@@ -9,6 +9,19 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+### Added
+
+- Fun group D cvars of VanguardMod v0.13.0 (category Fun, EN+DE, all
+  `since_version: "v0.13.0"`, each requiring `vg_fun 1` and its feature
+  toggle): play dead (`vg_fun_playdead`, `_classes`, `_mintime`,
+  `_maxtime`, `_cooldown`, `_getup`, `_objective`, `_bots`), poison
+  syringes (`vg_fun_poison`, `_damage`, `_interval`, `_duration`,
+  `_lethal`, `_cure`, `_cooldown`, `_ammo`, `_range`, `_effects`,
+  `_slow`), dog tags (`vg_fun_dogtags`, `_lifetime`, `_max`, `_xp`,
+  `_deny`, `_revive`, `_announce`, `_anydeath`) and hurt speed
+  (`vg_fun_hurtspeed`, `_start`, `_floor`, `_classes`). Catalogue now
+  365 cvars.
+
 ## [0.8.1] — 2026-12-05
 
 ### Changed

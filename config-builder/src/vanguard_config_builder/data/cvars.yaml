@@ -3440,6 +3440,424 @@ cvars:
       - { cvar: vg_fun, value: 1 }
 
   # ---------------------------------------------------------------------------
+  # Fun group D (VanguardMod v0.13.0, g_vg_fun_d.c): play dead, poison
+  # syringes, dog tags, hurt speed. Registered in vg_Fun_Init with the
+  # defaults below (CVAR_ARCHIVE); every value is clamped where the mod
+  # reads it (vg_FunD_Refresh), so the ranges here are the mod's clamps.
+  # ---------------------------------------------------------------------------
+  vg_fun_playdead:
+    type: bool
+    default: 0
+    category: fun
+    description: "Players can play dead with /vg_playdead (stock death animation, jump or fire to get up)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_playdead_classes:
+    type: bitmask
+    default: 0
+    flags:
+      - { value: 1, label: "Soldier" }
+      - { value: 2, label: "Medic" }
+      - { value: 4, label: "Engineer" }
+      - { value: 8, label: "Field ops" }
+      - { value: 16, label: "Covert ops" }
+    zero_label: "all classes"
+    category: fun
+    description: "Classes allowed to play dead (0 = all classes)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_playdead, value: 1 }
+
+  vg_fun_playdead_mintime:
+    type: int
+    default: 1000
+    range: [0, 10000]
+    category: fun
+    description: "Milliseconds a player must lie before he can get up again"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_playdead, value: 1 }
+
+  vg_fun_playdead_maxtime:
+    type: int
+    default: 30
+    range: [0, 300]
+    category: fun
+    description: "Seconds until a play-dead player gets up automatically (0 = never)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_playdead, value: 1 }
+
+  vg_fun_playdead_cooldown:
+    type: int
+    default: 5
+    range: [0, 120]
+    category: fun
+    description: "Seconds after getting up before a player can play dead again"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_playdead, value: 1 }
+
+  vg_fun_playdead_getup:
+    type: int
+    default: 1200
+    range: [0, 3000]
+    category: fun
+    description: "Milliseconds of the get-up (stock revive animation, movement locked; 0 = stand up at once)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_playdead, value: 1 }
+
+  vg_fun_playdead_objective:
+    type: bool
+    default: 0
+    category: fun
+    description: "Objective carriers may play dead too"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_playdead, value: 1 }
+
+  vg_fun_playdead_bots:
+    type: bool
+    default: 1
+    category: fun
+    description: "Omni-bots treat a play-dead enemy as dead and walk past him"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_playdead, value: 1 }
+
+  vg_fun_poison:
+    type: bool
+    default: 0
+    category: fun
+    description: "A medic's syringe on a living enemy poisons him (damage over time until cured)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_poison_damage:
+    type: int
+    default: 5
+    range: [1, 50]
+    category: fun
+    description: "Poison damage per tick"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_poison, value: 1 }
+
+  vg_fun_poison_interval:
+    type: int
+    default: 1000
+    range: [250, 5000]
+    category: fun
+    description: "Milliseconds between two poison ticks"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_poison, value: 1 }
+
+  vg_fun_poison_duration:
+    type: int
+    default: 10
+    range: [0, 120]
+    category: fun
+    description: "Seconds the poison lasts (0 = until cured or dead)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_poison, value: 1 }
+
+  vg_fun_poison_lethal:
+    type: bool
+    default: 1
+    category: fun
+    description: "The poison can kill (off = it stops at 1 HP)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_poison, value: 1 }
+
+  vg_fun_poison_cure:
+    type: bitmask
+    default: 7
+    flags:
+      - { value: 1, label: "Health packs" }
+      - { value: 2, label: "Health cabinets" }
+      - { value: 4, label: "Adrenaline" }
+    zero_label: "nothing cures"
+    category: fun
+    description: "What cures the poison"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_poison, value: 1 }
+
+  vg_fun_poison_cooldown:
+    type: int
+    default: 1000
+    range: [250, 10000]
+    category: fun
+    description: "Milliseconds per medic between two injections"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_poison, value: 1 }
+
+  vg_fun_poison_ammo:
+    type: bool
+    default: 1
+    category: fun
+    description: "An injection uses up a syringe"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_poison, value: 1 }
+
+  vg_fun_poison_range:
+    type: int
+    default: 64
+    range: [32, 128]
+    category: fun
+    description: "Reach of the poison syringe in units (stock syringe 64)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_poison, value: 1 }
+
+  vg_fun_poison_effects:
+    type: bitmask
+    default: 3
+    flags:
+      - { value: 1, label: "Hint to the victim" }
+      - { value: 2, label: "Message to the medic" }
+      - { value: 4, label: "Popup per tick" }
+    zero_label: "no texts"
+    category: fun
+    description: "On-screen texts of the poison"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_poison, value: 1 }
+
+  vg_fun_poison_slow:
+    type: float
+    default: 1.0
+    range: [0.3, 1.0]
+    category: fun
+    description: "Speed factor while poisoned (1.0 = no slowdown)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_poison, value: 1 }
+
+  vg_fun_dogtags:
+    type: bool
+    default: 0
+    category: fun
+    description: "Players killed by an enemy drop a dog tag; enemies collect it, team mates deny it (/vg_dogtags)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_dogtags_lifetime:
+    type: int
+    default: 30
+    range: [5, 300]
+    category: fun
+    description: "Seconds a dog tag lies on the ground"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_dogtags, value: 1 }
+
+  vg_fun_dogtags_max:
+    type: int
+    default: 64
+    range: [1, 128]
+    category: fun
+    description: "Dog tags on the map at once (the oldest goes first)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_dogtags, value: 1 }
+
+  vg_fun_dogtags_xp:
+    type: int
+    default: 1
+    range: [0, 20]
+    category: fun
+    description: "Battle-sense XP per collected dog tag"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_dogtags, value: 1 }
+
+  vg_fun_dogtags_deny:
+    type: bool
+    default: 1
+    category: fun
+    description: "Team mates of the victim can take his tag away (denied)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_dogtags, value: 1 }
+
+  vg_fun_dogtags_revive:
+    type: bool
+    default: 1
+    category: fun
+    description: "Reviving a player removes his dog tag"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_dogtags, value: 1 }
+
+  vg_fun_dogtags_announce:
+    type: bitmask
+    default: 3
+    flags:
+      - { value: 1, label: "Collector" }
+      - { value: 2, label: "Victim" }
+      - { value: 4, label: "Everybody" }
+    zero_label: "no messages"
+    category: fun
+    description: "Who gets a message when a tag is collected or denied"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_dogtags, value: 1 }
+
+  vg_fun_dogtags_anydeath:
+    type: bool
+    default: 0
+    category: fun
+    description: "Also drop dog tags on suicides, team kills and world deaths"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_dogtags, value: 1 }
+
+  vg_fun_hurtspeed:
+    type: bool
+    default: 0
+    category: fun
+    description: "Wounded players move slower (linear below a health threshold)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_hurtspeed_start:
+    type: int
+    default: 50
+    range: [1, 100]
+    category: fun
+    description: "Percent of max health below which players slow down"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_hurtspeed, value: 1 }
+
+  vg_fun_hurtspeed_floor:
+    type: float
+    default: 0.6
+    range: [0.1, 1.0]
+    category: fun
+    description: "Speed factor at 0 HP (linear up to full speed at the threshold)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_hurtspeed, value: 1 }
+
+  vg_fun_hurtspeed_classes:
+    type: bitmask
+    default: 0
+    flags:
+      - { value: 1, label: "Soldier" }
+      - { value: 2, label: "Medic" }
+      - { value: 4, label: "Engineer" }
+      - { value: 8, label: "Field ops" }
+      - { value: 16, label: "Covert ops" }
+    zero_label: "all classes"
+    category: fun
+    description: "Classes that slow down when wounded (0 = all classes)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_hurtspeed, value: 1 }
+
+  # ---------------------------------------------------------------------------
   # WolfGuard (server-side anti-cheat — VanguardMod v0.8.0+)
   # v0.9.0 added the enforcement path: wg_announce, wg_appeal_url,
   # wg_bridge, wg_bridge_secret and wg_cvarrules. wg_bridge,
