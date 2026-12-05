@@ -326,12 +326,11 @@ def test_admin_cvars_match_the_mod() -> None:
         assert meta["category"] == "admin"
         assert meta["since_version"] == "v0.10.0"
     # Admin phase 2 (vanguard#54, g_cvars.c): "90d", duration or off.
-    # since_version stays empty until the mod release that ships it is
-    # tagged.
+    # Shipped in mod v0.11.0.
     meta = m.CVARS["vg_admin_historyexpire"]
     assert (meta["type"], meta["default"], meta["format"]) == ("string", "90d", "duration_or_off")
     assert meta["category"] == "admin"
-    assert meta["since_version"] is None
+    assert meta["since_version"] == "v0.11.0"
     assert ("admin", "Server Admin") in m.CATEGORIES
 
 
