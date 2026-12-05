@@ -60,12 +60,20 @@ vanguard-config-builder = "vanguard_config_builder.cli:main"
 # resolver in `_resources.py` can find them. PyInstaller bundles use
 # the same in-package layout via `--add-data` (see
 # .github/workflows/config-builder-release.yml).
+# assets/ holds the brand images the GUI loads at runtime (window icon,
+# About dialog logo — see _resources.py / gui/branding.py); without
+# them in the wheel the GUI silently falls back to the Tk feather.
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-vanguard_config_builder = ["data/*.yaml", "data/profiles/*.yaml"]
+vanguard_config_builder = [
+    "data/*.yaml",
+    "data/profiles/*.yaml",
+    "assets/*.png",
+    "assets/*.ico",
+]
 
 # ---------------------------------------------------------------------------
 # Tooling configuration
