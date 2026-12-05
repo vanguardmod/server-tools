@@ -9,6 +9,55 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+### Added
+
+- **Admin system phase 2** (mod vanguard#54, `docs/ADMIN.md` and
+  `g_vg_admin_core.c` on that branch):
+  - the four new rights in the admin levels editor, parser and
+    validator: `finger (F)`, `seen (E)`, `adminchat (A)`, `report (T)`
+    (mod table order, before `immune`), with EN + DE tooltips; `*`
+    includes them;
+  - the new default levels template: Guest + `report`, Regular +
+    `seen`, Moderator + `finger` `adminchat` (levels 3–5 unchanged
+    apart from what they repeat from Moderator), token for token the
+    mod's strings;
+  - cvar `vg_admin_historyexpire` (default `90d`, Server Admin): how
+    long the name history behind `!seen` / `!finger` is kept; duration,
+    `perm`/`0` = forever, `off` = no history. New string format
+    `duration_or_off` (the mod silently keeps the history forever on
+    an invalid value, so the validator reports it).
+  - Checked against the mod's C parser of the phase 2 branch (compiled
+    into a harness) on 209 level files (defaults, edge cases with the
+    new letters/names, 200 random letters/flags mixes) and 23 history
+    durations: identical results.
+- **Fun-mode map settings** (mod vanguard#58): `vg_fun_mapsettings`
+  (bool, default 1: apply the fun settings a map ships; no effect with
+  `vg_fun 0`) and `vg_fun_gravity` (player gravity, 0 = off, otherwise
+  100–1600; `vg_fun_lowgrav` still scales it). Both cup-locked like
+  every `vg_fun_*` cvar. `vg_fun_weaponwar` also accepts `off` and
+  `none`.
+- New int field `allow_zero` in `cvars.yaml` ("0 = off, otherwise the
+  range"): 1..99 for `vg_fun_gravity` is reported, because the mod
+  clamps it silently.
+- **Cvars VanguardMod release builds lack or ignore** (manual docs#59):
+  new `release:` mark (`unavailable` / `no_effect` / `partial` +
+  `missing_on`) on `lua_modules`, `lua_allowedModules`,
+  `g_skillRating`, `g_prestige`, `g_allowBotSwap` (debug builds only),
+  `g_xpSaver`, `g_xpSaverMaxAge`, `db_mode`, `db_uri` and — only on
+  linux-armv7 — `omnibot_path`, `omnibot_flags`; `omnibot_enable`
+  gets a hint in its description. The GUI greys the name and shows an
+  orange note (EN + DE, same wording as the manual), the tooltip names
+  the build switch, `list-cvars` adds `[RELEASE:...]` / a JSON field,
+  the validator warns when one is set, and unavailable / no-effect
+  cvars are no longer written at their default (also not with "write
+  all"); a changed value is kept with a `// NOTE:` line. Source of
+  truth is the manual's `reference.json`; the new
+  `tools/sync_release_status.py` copies it into
+  `tests/data/release_status.json` and the tests keep `cvars.yaml`
+  equal to it.
+- `since_version` of the three new cvars stays empty until the mod
+  release that ships them is tagged.
+
 ### Changed
 
 - `since_version` "v0.10.0" (the mod release tagged 2026-12-05) for

@@ -113,11 +113,15 @@ Severity levels exist since v0.4.0. Details: [CLI Usage](docs/CLI_USAGE.md#sever
     bans, GUID check, flood and DRDoS protection, complaints, idle kicks
   - Server Admin — the VanguardMod admin system (mod v0.10.0): master
     switch, levels/database/log file names, warning expiry and limit
-    (0.7). Below it, **Admin levels file** edits `vg_adminlevels.cfg`:
+    (0.7); name-history retention `vg_admin_historyexpire` (`90d`,
+    `perm` or `off`; admin phase 2, 0.8). Below it, **Admin levels file** edits `vg_adminlevels.cfg`:
     a list of levels, name, greeting (`[n]` = player name, `[l]` = level
     name, with a preview) and one checkbox per permission (`kick (k)`,
-    `ban (b)`, ... `immune (!)`; hover for what it grants). Starts with
-    the mod's six default levels; checks duplicate numbers, unknown
+    `ban (b)`, ... `immune (!)`; hover for what it grants), including the
+    admin phase 2 rights `finger (F)`, `seen (E)`, `adminchat (A)` and
+    `report (T)` (0.8). Starts with the mod's six default levels (since
+    0.8 the phase 2 template: Guest also `report`, Regular `seen`,
+    Moderator `finger` and `adminchat`); checks duplicate numbers, unknown
     permissions and lengths live; imports/exports the file and by
     default writes it next to `server.cfg` on export (under the name in
     `vg_adminlevels`; asks before replacing a different file). The admin
@@ -140,7 +144,9 @@ Severity levels exist since v0.4.0. Details: [CLI Usage](docs/CLI_USAGE.md#sever
     VanguardMod's own cvars. Fun Mode covers falldamage, double-jump,
     fast reload, throwing knives and the fun-mode feature pack (shove,
     goomba stomp, weapon wars, headshot-only, instagib, infinite sprint,
-    low gravity, regeneration, knockback, body dragging); every
+    low gravity, regeneration, knockback, body dragging), free player
+    gravity `vg_fun_gravity` (0 = off or 100–1600) and the map settings
+    switch `vg_fun_mapsettings` (0.8); every
     `vg_fun_*` cvar is cup-locked, so the validator warns when one is
     changed while `vg_fun` is 0
 - Flag cvars (`g_misc`, `g_protect`, `sv_protect`, `omnibot_flags`, ...)
@@ -150,6 +156,13 @@ Severity levels exist since v0.4.0. Details: [CLI Usage](docs/CLI_USAGE.md#sever
   defaults)" for a full dump
 - Read-only / command-line-only / cheat-protected cvars are known: a cfg
   that sets one gets a warning that explains why the line does nothing
+- Cvars that VanguardMod release builds compile out or stub (Lua, skill
+  rating, prestige, XP save, the database, debug-only bot swap; Omni-Bot
+  on linux-armv7) are greyed with an orange note ("Not available in
+  VanguardMod release builds" / "No effect ..."), never written at their
+  default, and the validator warns when one is set (0.8). The marks come
+  from the manual's `reference.json`; `tools/sync_release_status.py`
+  refreshes the snapshot the tests compare against
 - Three built-in profile templates: Cup/Tournament, Public Server,
   Practice/Scrim
 - Live preview pane that re-renders the `server.cfg` as you type

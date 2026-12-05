@@ -98,6 +98,9 @@ class TestDatabase:
         for cvar, meta in m.CVARS.items():
             if meta["type"] == "int" and meta["range"]:
                 lo, hi = meta["range"]
+                # allow_zero (0.8): 0 = off is legal outside the range.
+                if meta["allow_zero"] and meta["default"] == 0:
+                    continue
                 assert lo <= meta["default"] <= hi, \
                     f"{cvar} default {meta['default']} outside range [{lo}..{hi}]"
 

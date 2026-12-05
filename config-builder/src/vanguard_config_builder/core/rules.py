@@ -207,6 +207,65 @@ def check_deprecated(
     return issues
 
 
+def release_note_text(release: dict[str, Any] | None) -> str | None:
+    """Short line about release-build availability, or None (0.8).
+
+    One wording for the GUI hint, the tooltip and ``list-cvars``; the
+    texts match the manual's Appendix C marks (docs repo,
+    tools/gen_reference.py RELEASE_MARK), so the builder and the manual
+    say the same thing. *release* is the ``release`` dict of a cvar's
+    legacy metadata.
+    """
+    if not release:
+        return None
+    status = release.get("status")
+    if status == "unavailable":
+        return _("Not available in VanguardMod release builds")
+    if status == "no_effect":
+        return _("No effect in VanguardMod release builds")
+    if status == "partial":
+        return _("Not available in the VanguardMod release build for {platforms}").format(
+            platforms=", ".join(release.get("missing_on") or []))
+    return None
+
+
+def check_release(
+    values: dict[str, Any],
+    cvars: dict[str, dict[str, Any]],
+) -> list[Issue]:
+    """Warn about set cvars that VanguardMod release builds lack or ignore (0.8).
+
+    "Set" in the ``is_active`` sense, like ``check_deprecated``: the GUI
+    holds every cvar, and an untouched default is not written anyway
+    (see ``cfg_generator``), so only a changed value is worth a word.
+    A warning, not an error: a self-built server with the feature
+    compiled in does use the value, and for ``partial`` cvars every
+    other platform does too.
+    """
+    issues: list[Issue] = []
+    for name, value in values.items():
+        meta = cvars.get(name)
+        # ``.get``: hand-built legacy tables predate the key.
+        release = meta.get("release") if meta else None
+        if not release or not is_active(value, meta):
+            continue
+        status = release.get("status")
+        # Whole sentences per state instead of gluing a translated note
+        # into a translated frame (word order differs in German).
+        if status == "unavailable":
+            msg = _("{cvar} is set, but VanguardMod release builds do not have it "
+                    "(the server ignores it)").format(cvar=name)
+        elif status == "no_effect":
+            msg = _("{cvar} is set, but it has no effect in VanguardMod release builds").format(
+                cvar=name)
+        else:
+            msg = _("{cvar} is set, but the VanguardMod release build for {platforms} "
+                    "does not have it").format(
+                cvar=name, platforms=", ".join(release.get("missing_on") or []))
+        issues.append(Issue(msg, SEVERITY_WARNING))
+    return issues
+
+
 def format_requirement(req: dict[str, Any]) -> str:
     """Short human form of a requirement, e.g. ``vg_fun=1``.
 

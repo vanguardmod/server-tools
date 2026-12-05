@@ -100,6 +100,47 @@ class Requirement(BaseModel):
     message: str | None = None
 
 
+# Availability states of ``release.status`` (0.8). Same words as the
+# ``release`` object of the manual's reference.json (docs repo,
+# tools/gen_reference.py release_status()), minus "yes": a cvar that is
+# fully available simply has no ``release`` key.
+RELEASE_STATUSES = ("unavailable", "partial", "no_effect")
+
+
+class ReleaseNote(BaseModel):
+    """What VanguardMod *release builds* do with an ETLegacy cvar (0.8).
+
+    The mod's release workflows build the game module without some
+    optional ETLegacy features (Lua, the skill rating, prestige, the
+    SQLite layer, Omni-Bot on linux-armv7, debug-only code). The cvars
+    of those features are then missing (``unavailable``: the server
+    does not know them), present but stubbed (``no_effect``), or missing
+    on some platforms only (``partial`` + ``missing_on``). The builder
+    marks them in the GUI, does not write them at their default, and
+    warns when one is set. Source of truth is the manual's
+    reference.json; ``tests/data/release_status.json`` is its synced
+    snapshot and the tests keep cvars.yaml equal to it.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    status: Literal["unavailable", "partial", "no_effect"]
+    # Platform names as the mod's release legs call them
+    # ("linux-armv7"); required for "partial", empty otherwise.
+    missing_on: list[str] = Field(default_factory=list)
+    # Build switch or stub behind it ("FEATURE_LUA", "g_xp_saver_stub.c");
+    # shown in the tooltip for admins who build the mod themselves.
+    reason: str = ""
+
+    @model_validator(mode="after")
+    def _platforms_only_for_partial(self) -> ReleaseNote:
+        if self.status == "partial" and not self.missing_on:
+            raise ValueError("release status 'partial' needs missing_on")
+        if self.status != "partial" and self.missing_on:
+            raise ValueError(f"missing_on only makes sense with 'partial', not {self.status!r}")
+        return self
+
+
 class _CvarBase(BaseModel):
     """Fields shared by every cvar regardless of type."""
 
@@ -112,6 +153,9 @@ class _CvarBase(BaseModel):
     # VanguardMod release that introduced the cvar; display-only.
     since_version: str | None = None
     deprecated: bool = False
+    # 0.8: availability in VanguardMod release builds, see ReleaseNote.
+    # None = available everywhere (the normal case).
+    release: ReleaseNote | None = None
     # Phase 3: cross-cvar prerequisites, see ``Requirement``. Empty list
     # = the cvar is always in effect.
     requires: list[Requirement] = Field(default_factory=list)
@@ -151,6 +195,12 @@ class IntCvar(_CvarBase):
     # free-text field instead of a spinbox. The default stays a plain
     # int, so the flag changes nothing for configs that use numbers.
     allow_percent: bool = False
+    # 0.8: "0 = off, otherwise lo..hi" (vg_fun_gravity: 0 or 100..1600).
+    # The mod clamps 1..lo-1 up to lo, so those values are a gap the
+    # validator reports, while 0 stays legal (and may be the default)
+    # without widening ``range`` to [0, hi] and losing that check. The
+    # GUI spinbox then starts at 0.
+    allow_zero: bool = False
 
     @model_validator(mode="after")
     def _check_range(self) -> IntCvar:
@@ -158,6 +208,8 @@ class IntCvar(_CvarBase):
             lo, hi = self.range
             if lo > hi:
                 raise ValueError(f"range[0]={lo} is greater than range[1]={hi}")
+            if self.allow_zero and self.default == 0:
+                return self
             if not (lo <= self.default <= hi):
                 raise ValueError(
                     f"default {self.default} outside range [{lo}..{hi}]"
@@ -197,9 +249,11 @@ class StringCvar(_CvarBase):
     # "warnings never expire") on a bad value, which an admin only
     # notices much later. See core/admin_levels.py for the rules.
     #   duration      -- "30m", "1h30m", "1d", "perm"/"0" (vg_admin_warnexpire)
+    #   duration_or_off -- the same plus "off" (0.8, vg_admin_historyexpire:
+    #                    "off" = no name history at all)
     #   mod_file      -- file name the mod accepts (vg_adminlevels, vg_admindb)
     #   mod_file_or_empty -- same, empty allowed (= off, vg_adminlog)
-    format: Literal["duration", "mod_file", "mod_file_or_empty"] | None = None
+    format: Literal["duration", "duration_or_off", "mod_file", "mod_file_or_empty"] | None = None
 
 
 class EnumOption(BaseModel):
@@ -331,6 +385,10 @@ def value_problem(cvar: _CvarBase, value: Any) -> str | None:
         numeric = (int,) if isinstance(cvar, IntCvar) else (int, float)
         if isinstance(value, bool) or not isinstance(value, numeric):
             return f"{cvar.type} value expected, got {value!r}"
+        # allow_zero (0.8): 0 = off is legal next to the range, so an
+        # inactive_value / requires value of 0 must pass here too.
+        if isinstance(cvar, IntCvar) and cvar.allow_zero and value == 0:
+            return None
         if cvar.range is not None and not (cvar.range[0] <= value <= cvar.range[1]):
             return f"value {value} outside range [{cvar.range[0]}..{cvar.range[1]}]"
     elif isinstance(cvar, EnumCvar):
@@ -694,14 +752,19 @@ class CvarDatabase:
                 "secret":      bool,
                 "since_version": str | None,
                 "deprecated":  bool,
+                "release":     {"status", "missing_on", "reason"} | None
+                               (0.8, see ReleaseNote),
                 "options":     [{"value", "label"}, ...] for enum / None,
                 "requires":    [{"cvar", "value", "message"}, ...],
                 "inactive_value": value | None,
                 "flags":       [{"value", "label"}, ...] for bitmask / None,
                 "zero_label":  str | None (bitmask only),
                 "allow_percent": bool (int only, else False),
+                "allow_zero":  bool (int only, else False; 0.8: 0 = off
+                               is valid next to ``range``),
                 "format":      str | None (string only: duration /
-                               mod_file / mod_file_or_empty, 0.7),
+                               duration_or_off / mod_file /
+                               mod_file_or_empty, 0.7/0.8),
             }
 
         ``since_version``, ``deprecated``, ``options``, ``requires`` and
@@ -724,6 +787,8 @@ class CvarDatabase:
                 # pydantic objects) so the dict stays JSON-friendly.
                 "since_version": cvar.since_version,
                 "deprecated": cvar.deprecated,
+                # 0.8: release-build availability as a plain dict.
+                "release": cvar.release.model_dump() if cvar.release else None,
                 "options": None,
                 # Phase 3 cross-cvar prerequisites, consumed by
                 # ``core.rules`` (validator) and the GUI hint.
@@ -734,12 +799,14 @@ class CvarDatabase:
                 "flags": None,
                 "zero_label": None,
                 "allow_percent": False,
+                "allow_zero": False,
                 # String value format (0.7, admin cvars); None = free text.
                 "format": None,
             }
             if isinstance(cvar, IntCvar):
                 entry["range"] = cvar.range
                 entry["allow_percent"] = cvar.allow_percent
+                entry["allow_zero"] = cvar.allow_zero
             elif isinstance(cvar, FloatCvar):
                 entry["range"] = cvar.range
             elif isinstance(cvar, StringCvar):

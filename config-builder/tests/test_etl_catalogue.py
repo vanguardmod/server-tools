@@ -354,7 +354,11 @@ class TestOnlyChanged:
     def test_write_all_keeps_the_old_behaviour(self) -> None:
         values = self._all_defaults()
         text = m.generate_cfg(values, with_header=False)
-        assert len(text.strip().splitlines()) == len(m.CVARS)
+        # 0.8: except the cvars release builds lack or ignore, which are
+        # never written at their default (core/cfg_generator.py).
+        dead = {n for n, meta in m.CVARS.items()
+                if (meta.get("release") or {}).get("status") in ("unavailable", "no_effect")}
+        assert len(text.strip().splitlines()) == len(m.CVARS) - len(dead)
 
     def test_full_round_trip_write_all(self) -> None:
         # Every catalogue default survives export -> import unchanged
@@ -362,8 +366,11 @@ class TestOnlyChanged:
         values = self._all_defaults()
         text = m.generate_cfg(values, with_header=False)
         parsed = m.parse_cfg(text)
-        assert set(parsed) == set(values)
-        for name, value in values.items():
+        # 0.8: unavailable / no-effect cvars are left out at their default.
+        dead = {n for n, meta in m.CVARS.items()
+                if (meta.get("release") or {}).get("status") in ("unavailable", "no_effect")}
+        assert set(parsed) == set(values) - dead
+        for name, value in parsed.items():
             meta = m.CVARS[name]
             assert is_default(parsed[name], meta), (name, value, parsed[name])
 

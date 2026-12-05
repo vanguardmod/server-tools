@@ -31,6 +31,7 @@ from vanguard_config_builder.core.admin_levels import (
     default_levels,
     duration_seconds,
     format_greeting,
+    history_duration_ok,
     letters_of,
     parse_levels,
     resolve_permissions,
@@ -48,7 +49,8 @@ ALL_BUT_IMMUNE = set(PERMISSION_NAMES) - {"immune"}
 # Permission table
 # ---------------------------------------------------------------------------
 def test_permission_table_matches_the_mod() -> None:
-    # docs/ADMIN.md "Permission names and letters", in vg_admin_perms order.
+    # docs/ADMIN.md "Permission names and letters", in vg_admin_perms order;
+    # finger/seen/adminchat/report are admin phase 2 (vanguard#54).
     assert PERMISSIONS == (
         ("help", "h"), ("admintest", "a"), ("time", "t"), ("listplayers", "i"),
         ("kick", "k"), ("ban", "b"), ("permban", "P"), ("unban", "u"),
@@ -56,7 +58,8 @@ def test_permission_table_matches_the_mod() -> None:
         ("spec999", "S"), ("setlevel", "s"), ("levlist", "l"), ("readconfig", "G"),
         ("lock", "K"), ("shuffle", "f"), ("swap", "W"), ("restart", "r"),
         ("map", "M"), ("nextmap", "n"), ("cancelvote", "c"), ("passvote", "V"),
-        ("rename", "R"), ("immune", "!"),
+        ("rename", "R"), ("finger", "F"), ("seen", "E"), ("adminchat", "A"),
+        ("report", "T"), ("immune", "!"),
     )
     letters = [letter for _n, letter in PERMISSIONS]
     assert len(set(letters)) == len(letters)
@@ -116,10 +119,14 @@ def test_default_levels_match_the_mod() -> None:
     assert [lv.name for lv in default_levels()] == [
         "Guest", "Regular", "Moderator", "Admin", "Senior Admin", "Server Owner",
     ]
-    base = {"help", "admintest", "time"}
-    moderator = base | {"listplayers", "kick", "mute", "warn", "put", "spec999", "showbans"}
+    # Phase 2 template (vg_AdminDB_DefaultLevels on feat/admin-phase2):
+    # Guest +report, Regular +seen, Moderator +finger +adminchat.
+    base = {"help", "admintest", "time", "report"}
+    regular = base | {"listplayers", "seen"}
+    moderator = regular | {"kick", "mute", "warn", "put", "spec999", "showbans",
+                           "finger", "adminchat"}
     assert levels[0].permissions() == base
-    assert levels[1].permissions() == base | {"listplayers"}
+    assert levels[1].permissions() == regular
     assert levels[2].permissions() == moderator
     assert levels[3].permissions() == moderator | {
         "ban", "unban", "lock", "shuffle", "swap", "restart", "map", "nextmap",
@@ -130,6 +137,55 @@ def test_default_levels_match_the_mod() -> None:
     assert levels[2].greeting == "^3Moderator ^7[n] ^3has connected"
     assert levels[0].greeting == ""
     assert validate_levels(default_levels()) == []
+
+
+def test_default_level_flags_are_the_mods_strings() -> None:
+    # Token for token as vg_admin_defLevel() writes them (C string
+    # literals concatenated), so a file written by the builder is
+    # byte-identical to the one the server writes on first start.
+    assert [lv.flags for lv in default_levels()] == [
+        "help admintest time report",
+        "help admintest time report listplayers seen",
+        "help admintest time report listplayers seen kick mute warn put spec999 showbans "
+        "finger adminchat",
+        "help admintest time report listplayers seen kick mute warn put spec999 showbans "
+        "finger adminchat "
+        "ban unban lock shuffle swap restart map nextmap cancelvote passvote rename levlist",
+        "*",
+        "* immune",
+    ]
+
+
+@pytest.mark.parametrize(("letters", "flags", "expected"), [
+    # Phase 2 rights by letter (case-sensitive: F finger vs f shuffle,
+    # A adminchat vs a admintest, T report vs t time) ...
+    ("FEAT", "", {"finger", "seen", "adminchat", "report"}),
+    ("fat", "", {"shuffle", "admintest", "time"}),
+    # ... and by name, case-insensitive like the mod.
+    ("", "Finger SEEN adminchat report", {"finger", "seen", "adminchat", "report"}),
+    # '*' includes them (they are not immune), '-' removes them.
+    ("*-A", "", ALL_BUT_IMMUNE - {"adminchat"}),
+    ("", "* -report -seen", ALL_BUT_IMMUNE - {"report", "seen"}),
+])
+def test_phase2_permissions(letters: str, flags: str, expected: set[str]) -> None:
+    perms, unknown = resolve_permissions(letters, flags)
+    assert perms == expected
+    assert unknown == []
+    assert {"finger", "seen", "adminchat", "report"} <= ALL_BUT_IMMUNE
+
+
+def test_phase2_permissions_validate_and_round_trip() -> None:
+    lvl = AdminLevel(1, "Regular", flags="help report seen")
+    assert validate_levels([AdminLevel(0, "Guest"), lvl]) == []
+    lvl.set_permissions({"report", "finger", "adminchat"})
+    # Canonical order is the mod's table order: finger before adminchat
+    # before report.
+    assert lvl.flags == "finger adminchat report"
+    assert letters_of({"finger", "seen", "adminchat", "report"}) == "FEAT"
+    text = write_levels([lvl])
+    levels, issues = check_file(text)
+    assert errors_only(issues) == []
+    assert levels[0].permissions() == {"report", "finger", "adminchat"}
 
 
 def test_format_greeting() -> None:
@@ -224,6 +280,18 @@ def test_duration_seconds(value: str, seconds: int | None) -> None:
     assert duration_seconds(value) == seconds
 
 
+@pytest.mark.parametrize(("value", "ok"), [
+    # Everything the plain duration accepts ...
+    ("90d", True), ("1h30m", True), ("perm", True), ("Permanent", True), ("0", True),
+    # ... plus "off" in any case, but only as the whole value (the mod
+    # compares the raw string, no trimming).
+    ("off", True), ("Off", True), ("OFF", True),
+    (" off", False), ("off1d", False), ("7", False), ("", False), ("522w", False),
+])
+def test_history_duration_ok(value: str, ok: bool) -> None:
+    assert history_duration_ok(value) is ok
+
+
 @pytest.mark.parametrize(("name", "ok"), [
     ("vg_adminlevels.cfg", True), ("admin/levels.cfg", True), ("vg_admin.db", True),
     ("", False), ("/etc/passwd", False), (".hidden", False), ("a/../b", False),
@@ -257,6 +325,13 @@ def test_admin_cvars_match_the_mod() -> None:
         assert (meta["type"], meta["default"]) == (typ, default), name
         assert meta["category"] == "admin"
         assert meta["since_version"] == "v0.10.0"
+    # Admin phase 2 (vanguard#54, g_cvars.c): "90d", duration or off.
+    # since_version stays empty until the mod release that ships it is
+    # tagged.
+    meta = m.CVARS["vg_admin_historyexpire"]
+    assert (meta["type"], meta["default"], meta["format"]) == ("string", "90d", "duration_or_off")
+    assert meta["category"] == "admin"
+    assert meta["since_version"] is None
     assert ("admin", "Server Admin") in m.CATEGORIES
 
 
@@ -264,6 +339,18 @@ def test_admin_cvars_match_the_mod() -> None:
     ("vg_admin_warnexpire", "12h", True),
     ("vg_admin_warnexpire", "perm", True),
     ("vg_admin_warnexpire", "7", False),
+    # "off" is only legal for the history (vg_Admin_HistoryOn), not for
+    # warnings: there the mod would treat it as an invalid duration.
+    ("vg_admin_warnexpire", "off", False),
+    ("vg_admin_historyexpire", "90d", True),
+    ("vg_admin_historyexpire", "12w", True),
+    ("vg_admin_historyexpire", "perm", True),
+    ("vg_admin_historyexpire", "0", True),
+    ("vg_admin_historyexpire", "off", True),
+    ("vg_admin_historyexpire", "OFF", True),      # Q_stricmp: case-insensitive
+    ("vg_admin_historyexpire", "90", False),      # no unit
+    ("vg_admin_historyexpire", "never", False),
+    ("vg_admin_historyexpire", "", False),
     ("vg_adminlog", "", True),            # empty = log off
     ("vg_adminlevels", "", False),        # empty is not allowed here
     ("vg_admindb", "../shared.db", False),

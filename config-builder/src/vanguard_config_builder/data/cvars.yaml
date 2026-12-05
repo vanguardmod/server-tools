@@ -821,6 +821,27 @@ cvars:
     requires:
       - { cvar: vg_admin, value: 1 }
 
+  # Admin phase 2 (vanguard#54; g_cvars.c "90d", CVAR_ARCHIVE; read at
+  # map start in g_vg_admin.c): retention of the name history behind
+  # !seen / !finger (hashed guid, names, first/last visit, never an IP).
+  # Same duration syntax as vg_admin_warnexpire, "perm"/"0" = forever,
+  # plus "off" (vg_Admin_HistoryOn, case-insensitive) = record nothing
+  # and forget everybody at the next map start. An invalid value makes
+  # the mod keep the history forever without a word, hence
+  # format: duration_or_off.
+  # No since_version yet: the mod release that ships admin phase 2 has
+  # no number yet; add it when that release is tagged.
+  vg_admin_historyexpire:
+    type: string
+    default: "90d"
+    format: duration_or_off
+    category: admin
+    description: "How long the name history (for !seen / !finger) of a player is kept after the last visit, e.g. 30d, 12w; perm = forever, off = no history"
+    archive: false
+    secret: false
+    requires:
+      - { cvar: vg_admin, value: 1 }
+
   # ---------------------------------------------------------------------------
   # Warmup & Match
   # Warmup, timelimits, intermission, stopwatch and Last Man Standing
@@ -1908,6 +1929,9 @@ cvars:
     description: "Skill rating system (latched, needs the database)"
     archive: false
     secret: false
+    # Release builds (mod v0.10.0, manual reference.json; synced
+    # snapshot: tests/data/release_status.json).
+    release: { status: unavailable, reason: "FEATURE_RATING" }
 
   g_prestige:
     type: bool
@@ -1916,6 +1940,9 @@ cvars:
     description: "Prestige system (latched, needs the database)"
     archive: false
     secret: false
+    # Release builds (mod v0.10.0, manual reference.json; synced
+    # snapshot: tests/data/release_status.json).
+    release: { status: unavailable, reason: "FEATURE_PRESTIGE" }
 
   g_xpSaver:
     type: bitmask
@@ -1931,6 +1958,9 @@ cvars:
     description: "Keep players' XP across reconnects (needs the database)"
     archive: false
     secret: false
+    # Release builds (mod v0.10.0, manual reference.json; synced
+    # snapshot: tests/data/release_status.json).
+    release: { status: no_effect, reason: "g_xp_saver_stub.c" }
 
   g_xpSaverMaxAge:
     type: int
@@ -1940,6 +1970,9 @@ cvars:
     description: "Seconds saved XP is kept"
     archive: false
     secret: false
+    # Release builds (mod v0.10.0, manual reference.json; synced
+    # snapshot: tests/data/release_status.json).
+    release: { status: no_effect, reason: "g_xp_saver_stub.c" }
 
   g_countryflags:
     type: bitmask
@@ -1963,6 +1996,9 @@ cvars:
     description: "SQLite database for rating, prestige and XP save (latched)"
     archive: false
     secret: false
+    # Release builds (mod v0.10.0, manual reference.json; synced
+    # snapshot: tests/data/release_status.json).
+    release: { status: no_effect, reason: "FEATURE_DBMS=OFF" }
 
   db_uri:
     type: string
@@ -1971,6 +2007,9 @@ cvars:
     description: "Database file name below fs_homepath; must end in .db (latched)"
     archive: false
     secret: false
+    # Release builds (mod v0.10.0, manual reference.json; synced
+    # snapshot: tests/data/release_status.json).
+    release: { status: no_effect, reason: "FEATURE_DBMS=OFF" }
 
   # ---------------------------------------------------------------------------
   # Logging, Demos & IRC
@@ -2259,7 +2298,12 @@ cvars:
     type: bool
     default: 0
     category: bots
-    description: "Load Omni-bot (bots are then added with the bot commands)"
+    # Hint only (0.8): the cvar itself is engine-side and exists on
+    # every build, but the game module of the linux-armv7 release build
+    # has no Omni-Bot support (FEATURE_OMNIBOT off), so bots never load
+    # there. No `release:` mark, hence no validator warning: on every
+    # other platform omnibot_enable 1 works.
+    description: "Load Omni-bot (bots are then added with the bot commands); bots are not available in the VanguardMod release build for linux-armv7"
     archive: false
     secret: false
 
@@ -2270,6 +2314,9 @@ cvars:
     description: "Folder of the Omni-bot library and data"
     archive: false
     secret: false
+    # Release builds (mod v0.10.0, manual reference.json; synced
+    # snapshot: tests/data/release_status.json).
+    release: { status: partial, missing_on: [linux-armv7], reason: "FEATURE_OMNIBOT" }
 
   omnibot_flags:
     type: bitmask
@@ -2286,6 +2333,9 @@ cvars:
     description: "Omni-bot behaviour"
     archive: false
     secret: false
+    # Release builds (mod v0.10.0, manual reference.json; synced
+    # snapshot: tests/data/release_status.json).
+    release: { status: partial, missing_on: [linux-armv7], reason: "FEATURE_OMNIBOT" }
 
   g_allowBotSwap:
     type: bool
@@ -2294,6 +2344,9 @@ cvars:
     description: "Players may take over a bot they spectate on their team"
     archive: false
     secret: false
+    # Release builds (mod v0.10.0, manual reference.json; synced
+    # snapshot: tests/data/release_status.json).
+    release: { status: unavailable, reason: "ETLEGACY_DEBUG, FEATURE_OMNIBOT" }
 
   # ---------------------------------------------------------------------------
   # Engine, Lua & Debug
@@ -2349,6 +2402,9 @@ cvars:
     description: "Lua modules to load, space-separated (paths relative to fs_game)"
     archive: false
     secret: false
+    # Release builds (mod v0.10.0, manual reference.json; synced
+    # snapshot: tests/data/release_status.json).
+    release: { status: unavailable, reason: "FEATURE_LUA" }
 
   lua_allowedModules:
     type: string
@@ -2357,6 +2413,9 @@ cvars:
     description: "SHA-1 checksums of the Lua modules allowed to load; empty = all"
     archive: false
     secret: false
+    # Release builds (mod v0.10.0, manual reference.json; synced
+    # snapshot: tests/data/release_status.json).
+    release: { status: unavailable, reason: "FEATURE_LUA" }
 
   sv_serverTimeReset:
     type: bool
@@ -2728,6 +2787,26 @@ cvars:
     archive: true
     secret: false
     since_version: "v0.7.0"
+
+  # Fun-mode map settings switch (vanguard#58; g_cvars.c "1",
+  # CVAR_ARCHIVE, not latched; g_vg_funmap.c): 1 = settings a map ships
+  # (worldspawn keys "vg_fun_*" or maps/<mapname>.vgfun) apply as
+  # temporary overrides for that map, 0 = only the operator's cvars
+  # count. A map can never set it itself. Without effect in cup mode
+  # (map settings are ignored with vg_fun 0 anyway), hence the usual
+  # vg_fun=1 requirement; its default 1 is the inactive value, so only
+  # an explicit 0 on a cup server warns.
+  # No since_version yet: the mod release that ships the map settings
+  # has no number yet; add it when that release is tagged.
+  vg_fun_mapsettings:
+    type: bool
+    default: 1
+    category: fun
+    description: "Apply the fun settings a map ships (worldspawn keys or maps/<mapname>.vgfun) for that map; 0 = ignore them, only your own vg_fun_* values count"
+    archive: false
+    secret: false
+    requires:
+      - { cvar: vg_fun, value: 1 }
 
   vg_fun_falldmg_dmg_10:
     type: int
@@ -3172,6 +3251,10 @@ cvars:
   # is caught here instead of silently disabling the war. The mod also
   # accepts other upper/lower case; the builder writes the lowercase
   # spelling. The empty value is the default, so it is never written.
+  # "off" / "none" (vanguard#58, vg_FM_ParseWeaponWar): explicit
+  # spellings of "no weapon war", accepted silently without the typo
+  # warning. Made for map settings, which cannot be empty, but legal in
+  # server.cfg too, so a config that uses them must not be refused.
   vg_fun_weaponwar:
     type: enum
     default: ""
@@ -3181,6 +3264,9 @@ cvars:
       - { value: "sniper", label: "Scoped K43 / Garand" }
       - { value: "rifle",  label: "Kar98 / M1 Carbine (no rifle grenades)" }
       - { value: "knife",  label: "Knife only" }
+      # Last, so the dropdown opens with the real choices first.
+      - { value: "off",    label: "Off (written as \"off\")" }
+      - { value: "none",   label: "Off (written as \"none\")" }
     category: fun
     description: "Weapon war: everyone spawns with only this weapon plus the knife and the class tools"
     archive: false
@@ -3268,6 +3354,27 @@ cvars:
     archive: false
     secret: false
     since_version: "v0.10.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  # Free player gravity (vanguard#58; registered in vg_Fun_Init with "0",
+  # CVAR_ARCHIVE; clamped in vg_FunMods_Refresh): 0 or less = off
+  # (g_gravity applies), anything else is clamped to 100..1600 (below
+  # 100 players float for seconds, above 1600 a jump barely leaves the
+  # ground; ps.gravity is a 16-bit network field). allow_zero keeps 0
+  # legal while 1..99 and > 1600 are reported, because the mod would
+  # silently change them. vg_fun_lowgrav scales this base.
+  # No since_version yet: the mod release that ships it has no number
+  # yet; add it when that release is tagged.
+  vg_fun_gravity:
+    type: int
+    default: 0
+    range: [100, 1600]
+    allow_zero: true
+    category: fun
+    description: "Player gravity in units/s² instead of g_gravity (stock 800; 0 = off); vg_fun_lowgrav still scales it, grenades and items keep the map's gravity"
+    archive: false
+    secret: false
     requires:
       - { cvar: vg_fun, value: 1 }
 

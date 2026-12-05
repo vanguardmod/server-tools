@@ -30,6 +30,15 @@ language: de
 
 messages:
 
+  # --- release-build availability (0.8, core/rules.py, gui/tooltip.py) --
+  "Not available in VanguardMod release builds": "In VanguardMod-Release-Builds nicht verfügbar"
+  "No effect in VanguardMod release builds": "In VanguardMod-Release-Builds ohne Wirkung"
+  "Not available in the VanguardMod release build for {platforms}": "Im VanguardMod-Release-Build für {platforms} nicht verfügbar"
+  "{cvar} is set, but VanguardMod release builds do not have it (the server ignores it)": "{cvar} ist gesetzt, aber VanguardMod-Release-Builds kennen diese Cvar nicht (der Server ignoriert sie)"
+  "{cvar} is set, but it has no effect in VanguardMod release builds": "{cvar} ist gesetzt, hat in VanguardMod-Release-Builds aber keine Wirkung"
+  "{cvar} is set, but the VanguardMod release build for {platforms} does not have it": "{cvar} ist gesetzt, aber der VanguardMod-Release-Build für {platforms} kennt diese Cvar nicht"
+  "Build detail: {reason}": "Build-Detail: {reason}"
+
   # --- UI: cli.py ------------------------------------------------------
   "(no differences)": "(keine Unterschiede)"
   "Language of messages and help: en or de (default: VGM_LANG, the saved GUI choice, then the OS locale)": "Sprache der Meldungen und der Hilfe: en oder de (Standard: VGM_LANG, die in der GUI gespeicherte Wahl, dann die Systemsprache)"
@@ -163,6 +172,7 @@ messages:
   "Requires: {requirements} (ignored otherwise)": "Benötigt: {requirements} (sonst ignoriert)"
   "Since:   VanguardMod {version}": "Seit:    VanguardMod {version}"
   "Range:   {low} .. {high}": "Bereich: {low} .. {high}"
+  "Range:   0 (off) or {low} .. {high}": "Bereich: 0 (aus) oder {low} .. {high}"
   "Options:": "Optionen:"
   "Options: {values}": "Optionen: {values}"
 
@@ -208,6 +218,11 @@ messages:
   "!cancelvote": "!cancelvote"
   "!passvote": "!passvote"
   "!rename a player": "!rename: Spieler umbenennen"
+  # admin phase 2 rights (0.8)
+  "!finger: level, aliases, warnings, mute and ban of a player": "!finger: Level, Aliase, Verwarnungen, Mute und Bann eines Spielers"
+  "!seen: when a name was last on the server": "!seen: wann ein Name zuletzt auf dem Server war"
+  "!ac / /ac admin chat; also receives player reports": "!ac / /ac Admin-Chat; empfängt auch Spieler-Meldungen"
+  "!report a player to the online admins": "!report: Spieler an die anwesenden Admins melden"
   "immune: only the console can target this level": "immune: nur die Konsole kann dieses Level treffen"
   "line longer than {max} characters; the server cuts it": "Zeile länger als {max} Zeichen; der Server schneidet sie ab"
   "line without '=' is ignored": "Zeile ohne '=' wird ignoriert"
@@ -233,6 +248,8 @@ messages:
 
   # --- UI: core/validator.py (0.7 string formats) ---------------------
   "{cvar}: '{value}' is not a duration like 30m, 1h30m, 1d or perm": "{cvar}: '{value}' ist keine Dauer wie 30m, 1h30m, 1d oder perm"
+  "{cvar}: '{value}' is not a duration like 30m, 12h, 90d, perm or off": "{cvar}: '{value}' ist keine Dauer wie 30m, 12h, 90d, perm oder off"
+  "{cvar}: value {value} is neither 0 (off) nor in [{low}..{high}]": "{cvar}: Wert {value} ist weder 0 (aus) noch in [{low}..{high}]"
   "{cvar}: '{value}' is not a file name the server accepts (1-63 characters A-Z a-z 0-9 _ . / -, relative, no '..', no .pk3/.so/.dll/.dylib/.exe)": "{cvar}: '{value}' ist kein Dateiname, den der Server akzeptiert (1-63 Zeichen A-Z a-z 0-9 _ . / -, relativ, kein '..', kein .pk3/.so/.dll/.dylib/.exe)"
 
   # --- UI: gui/admin_levels_page.py + main_window.py (0.7) -------------
@@ -387,6 +404,7 @@ messages:
   "Admin database (admins, local bans, mutes, warnings), written by the server; two servers on one host need different names": "Admin-Datenbank (Admins, lokale Bans, Mutes, Verwarnungen), wird vom Server geschrieben; zwei Server auf einem Host brauchen verschiedene Namen"
   "Admin action log, one line per command incl. refused ones; empty = off": "Log der Admin-Aktionen, eine Zeile pro Befehl inkl. abgelehnter; leer = aus"
   "How long a !warn counts towards the limit, e.g. 30m, 12h, 1d, 1w; perm = never expires": "Wie lange ein !warn zum Limit zählt, z. B. 30m, 12h, 1d, 1w; perm = verfällt nie"
+  "How long the name history (for !seen / !finger) of a player is kept after the last visit, e.g. 30d, 12w; perm = forever, off = no history": "Wie lange der Namensverlauf (für !seen / !finger) eines Spielers nach dem letzten Besuch aufbewahrt wird, z. B. 30d, 12w; perm = für immer, off = kein Verlauf"
   "Active warnings that kick a player automatically; 0 = never": "Aktive Verwarnungen, ab denen ein Spieler automatisch gekickt wird; 0 = nie"
 
   # --- cvars.yaml: Warmup & Match (match) ----------------------------
@@ -607,7 +625,7 @@ messages:
   "Clients disconnect while downloading over HTTP (frees the slot)": "Clients trennen die Verbindung während des HTTP-Downloads (gibt den Slot frei)"
 
   # --- cvars.yaml: Bots (Omni-bot) (bots) ----------------------------
-  "Load Omni-bot (bots are then added with the bot commands)": "Omni-bot laden (Bots werden dann mit den Bot-Befehlen hinzugefügt)"
+  "Load Omni-bot (bots are then added with the bot commands); bots are not available in the VanguardMod release build for linux-armv7": "Omni-bot laden (Bots werden dann mit den Bot-Befehlen hinzugefügt); im VanguardMod-Release-Build für linux-armv7 gibt es keine Bots"
   "Folder of the Omni-bot library and data": "Ordner der Omni-bot-Bibliothek und -Daten"
   "Omni-bot behaviour": "Omni-bot-Verhalten"
   "No XP save for bots": "Keine XP-Speicherung für Bots"
@@ -718,6 +736,8 @@ messages:
   "Scoped K43 / Garand": "K43 / Garand mit Zielfernrohr"
   "Kar98 / M1 Carbine (no rifle grenades)": "Kar98 / M1 Carbine (ohne Gewehrgranaten)"
   "Knife only": "Nur Messer"
+  "Off (written as \"off\")": "Aus (geschrieben als \"off\")"
+  "Off (written as \"none\")": "Aus (geschrieben als \"none\")"
   "Weapon war: everyone spawns with only this weapon plus the knife and the class tools": "Waffenkrieg: Alle spawnen nur mit dieser Waffe plus Messer und den Klassenwerkzeugen"
   "Weapon war: seconds between free clips of the war weapon (0 = off; overrides vg_fun_regen_ammo while a war runs)": "Waffenkrieg: Sekunden zwischen zwei Gratis-Magazinen für die Kriegswaffe (0 = aus; ersetzt vg_fun_regen_ammo, solange ein Waffenkrieg läuft)"
   "Weapon war: damage multiplier for the war weapon": "Waffenkrieg: Schadensmultiplikator für die Kriegswaffe"
@@ -726,6 +746,8 @@ messages:
   "Instagib: every damaging hit on an enemy kills": "Instagib: Jeder Treffer mit Schaden an einem Gegner tötet"
   "Sprinting never drains stamina": "Sprinten verbraucht nie Ausdauer"
   "Gravity multiplier for players (0.5 = half gravity, 1.0 = off); g_gravity itself is not changed": "Schwerkraft-Multiplikator für Spieler (0.5 = halbe Schwerkraft, 1.0 = aus); g_gravity selbst bleibt unverändert"
+  "Player gravity in units/s² instead of g_gravity (stock 800; 0 = off); vg_fun_lowgrav still scales it, grenades and items keep the map's gravity": "Schwerkraft der Spieler in Einheiten/s² statt g_gravity (Standard 800; 0 = aus); vg_fun_lowgrav skaliert sie weiterhin, Granaten und Items behalten die Schwerkraft der Map"
+  "Apply the fun settings a map ships (worldspawn keys or maps/<mapname>.vgfun) for that map; 0 = ignore them, only your own vg_fun_* values count": "Fun-Einstellungen, die eine Map mitbringt (Worldspawn-Keys oder maps/<mapname>.vgfun), für diese Map anwenden; 0 = ignorieren, nur deine eigenen vg_fun_*-Werte zählen"
   "Health regenerated per second, up to max health (0 = off)": "Regenerierte Lebenspunkte pro Sekunde, bis zur maximalen Gesundheit (0 = aus)"
   "Seconds after the last damage taken before health regeneration starts": "Sekunden nach dem letzten erlittenen Schaden, bis die Regeneration beginnt"
   "Every N seconds one free clip for every firearm the player carries (0 = off)": "Alle N Sekunden ein Gratis-Magazin für jede Schusswaffe, die der Spieler trägt (0 = aus)"

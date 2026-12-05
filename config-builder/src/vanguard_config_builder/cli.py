@@ -266,6 +266,9 @@ def cmd_list_cvars(args: argparse.Namespace, db: CvarDatabase) -> int:
                 # deployed mod release.
                 "since_version": cvar.since_version,
                 "deprecated": cvar.deprecated,
+                # 0.8: availability in VanguardMod release builds
+                # ({"status", "missing_on", "reason"} or None).
+                "release": cvar.release.model_dump() if cvar.release else None,
                 "requires": [
                     {"cvar": r.cvar, "value": r.value} for r in cvar.requires
                 ],
@@ -294,6 +297,13 @@ def cmd_list_cvars(args: argparse.Namespace, db: CvarDatabase) -> int:
                 markers += f"  since={cvar.since_version}"
             if cvar.deprecated:
                 markers += " [DEPRECATED]"
+            if cvar.release:
+                # 0.8: machine-friendly tag like [DEPRECATED]; the
+                # human sentence is in the GUI and the tooltip.
+                tag = cvar.release.status.upper()
+                if cvar.release.missing_on:
+                    tag += ":" + ",".join(cvar.release.missing_on)
+                markers += f" [RELEASE:{tag}]"
             secret_marker = " [SECRET]" if cvar.secret else ""
             print(
                 f"{name:30s}  {cvar.type:8s}  {cvar.category:10s}  "

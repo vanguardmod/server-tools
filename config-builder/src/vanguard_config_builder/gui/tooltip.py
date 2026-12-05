@@ -24,7 +24,7 @@ from __future__ import annotations
 import tkinter as tk
 from typing import Any
 
-from ..core.rules import format_requirement
+from ..core.rules import format_requirement, release_note_text
 
 # Tooltip texts are built when a page is (re)built, so a language switch
 # (which rebuilds the editor) picks up the new language. Each line is
@@ -78,6 +78,13 @@ def format_cvar_tooltip(name: str, meta: dict[str, Any]) -> str:
     # important fact about such a cvar, more than its default.
     if meta.get("deprecated"):
         lines[2:2] = [_("DEPRECATED — scheduled for removal; avoid in new configs.")]
+    # 0.8: release-build availability, equally important; the build
+    # switch behind it is for admins who compile the mod themselves.
+    note = release_note_text(meta.get("release"))
+    if note:
+        reason = (meta.get("release") or {}).get("reason")
+        extra = [note] + ([_("Build detail: {reason}").format(reason=reason)] if reason else [])
+        lines[2:2] = extra
 
     # Secret cvars (rcon / join passwords) default to "" anyway, but
     # never echo a default for them: the tooltip must not become a
@@ -94,7 +101,12 @@ def format_cvar_tooltip(name: str, meta: dict[str, Any]) -> str:
         lines.append(_("Values:  0 = off, 1 = on"))
     elif cvar_type in ("int", "float"):
         rng = meta.get("range")
-        if rng:
+        if rng and meta.get("allow_zero"):
+            # 0.8 (vg_fun_gravity): 0 = off is legal outside the range.
+            lines.append(_("Range:   0 (off) or {low} .. {high}").format(
+                low=_fmt_value(rng[0]), high=_fmt_value(rng[1]),
+            ))
+        elif rng:
             lines.append(_("Range:   {low} .. {high}").format(
                 low=_fmt_value(rng[0]), high=_fmt_value(rng[1]),
             ))

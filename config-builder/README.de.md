@@ -26,11 +26,16 @@ Kommentaren (cfg-Dateien werden zwischen Communities geteilt), die
 
 Der Bereich **Server-Admin** enthält die Cvars des VanguardMod-Adminsystems
 (ab Mod v0.10.0): Hauptschalter `vg_admin`, die Dateinamen von Level-Datei,
-Datenbank und Log, Verfallszeit und Limit der Verwarnungen. Darunter
+Datenbank und Log, Verfallszeit und Limit der Verwarnungen, ab 0.8 auch die
+Aufbewahrung des Namensverlaufs `vg_admin_historyexpire` (`90d`, `perm` oder
+`off`; Admin-Phase 2). Darunter
 bearbeitet **Admin-Level-Datei** die `vg_adminlevels.cfg`: Level-Liste,
 Name, Begrüßung (`[n]` = Spielername, `[l]` = Level-Name, mit Vorschau) und
 ein Haken pro Recht (`kick (k)`, `ban (b)`, ... `immune (!)`; der Tooltip
-sagt, was es erlaubt). Start sind die sechs Standard-Level des Mods; doppelte
+sagt, was es erlaubt), ab 0.8 mit den Rechten der Admin-Phase 2 `finger (F)`,
+`seen (E)`, `adminchat (A)` und `report (T)`. Start sind die sechs
+Standard-Level des Mods (ab 0.8 die Vorlage der Phase 2: Guest zusätzlich
+`report`, Regular `seen`, Moderator `finger` und `adminchat`); doppelte
 Nummern, unbekannte Rechte und zu lange Texte werden sofort gemeldet. Die
 Datei lässt sich importieren/exportieren und wird beim Export der
 `server.cfg` standardmäßig daneben geschrieben (unter dem Namen aus
@@ -44,6 +49,27 @@ vanguard-config-builder admin-levels generate -o vg_adminlevels.cfg   # Standard
 vanguard-config-builder admin-levels generate --from alt.cfg -o vg_adminlevels.cfg
 vanguard-config-builder admin-levels validate vg_adminlevels.cfg      # Exit 2 bei Fehlern
 ```
+
+## Fun-Modus: Schwerkraft und Map-Einstellungen (ab 0.8)
+
+`vg_fun_gravity` setzt die Schwerkraft der Spieler (0 = aus, sonst 100–1600;
+Werte dazwischen meldet der Validator, weil der Mod sie still anpasst),
+`vg_fun_mapsettings` (Standard 1) entscheidet, ob Fun-Einstellungen, die eine
+Map mitbringt, gelten. `vg_fun_weaponwar` akzeptiert zusätzlich `off` und
+`none`. Wie alle `vg_fun_*`-Cvars wirken sie nur mit `vg_fun 1`.
+
+## Cvars, die Release-Builds nicht haben (ab 0.8)
+
+Einige ETLegacy-Cvars schalten die VanguardMod-Release-Builds ab oder
+ersetzen sie durch Platzhalter: Lua (`lua_modules`, `lua_allowedModules`),
+Skill-Rating, Prestige, `g_allowBotSwap` (nur Debug-Builds), XP-Speicher und
+Datenbank (`g_xpSaver*`, `db_*`: ohne Wirkung) sowie Omni-Bot unter
+linux-armv7. Sie sind ausgegraut mit einem orangen Hinweis („In
+VanguardMod-Release-Builds nicht verfügbar“), werden mit ihrem Standardwert
+nie in die `server.cfg` geschrieben, und der Validator warnt, wenn eine davon
+gesetzt ist. Quelle ist die `reference.json` des Handbuchs;
+`tools/sync_release_status.py` aktualisiert den Schnappschuss, gegen den die
+Tests prüfen.
 
 ## Download und Start
 
