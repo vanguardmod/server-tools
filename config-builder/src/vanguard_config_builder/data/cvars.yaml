@@ -829,8 +829,7 @@ cvars:
   # and forget everybody at the next map start. An invalid value makes
   # the mod keep the history forever without a word, hence
   # format: duration_or_off.
-  # No since_version yet: the mod release that ships admin phase 2 has
-  # no number yet; add it when that release is tagged.
+  # since_version v0.11.0: the mod release that shipped admin phase 2.
   vg_admin_historyexpire:
     type: string
     default: "90d"
@@ -839,6 +838,7 @@ cvars:
     description: "How long the name history (for !seen / !finger) of a player is kept after the last visit, e.g. 30d, 12w; perm = forever, off = no history"
     archive: false
     secret: false
+    since_version: "v0.11.0"
     requires:
       - { cvar: vg_admin, value: 1 }
 
@@ -2796,8 +2796,7 @@ cvars:
   # (map settings are ignored with vg_fun 0 anyway), hence the usual
   # vg_fun=1 requirement; its default 1 is the inactive value, so only
   # an explicit 0 on a cup server warns.
-  # No since_version yet: the mod release that ships the map settings
-  # has no number yet; add it when that release is tagged.
+  # since_version v0.11.0: the mod release that shipped the map settings.
   vg_fun_mapsettings:
     type: bool
     default: 1
@@ -2805,6 +2804,7 @@ cvars:
     description: "Apply the fun settings a map ships (worldspawn keys or maps/<mapname>.vgfun) for that map; 0 = ignore them, only your own vg_fun_* values count"
     archive: false
     secret: false
+    since_version: "v0.11.0"
     requires:
       - { cvar: vg_fun, value: 1 }
 
@@ -3251,7 +3251,7 @@ cvars:
   # is caught here instead of silently disabling the war. The mod also
   # accepts other upper/lower case; the builder writes the lowercase
   # spelling. The empty value is the default, so it is never written.
-  # "off" / "none" (vanguard#58, vg_FM_ParseWeaponWar): explicit
+  # "off" / "none" (vanguard#58, mod v0.11.0; vg_FM_ParseWeaponWar): explicit
   # spellings of "no weapon war", accepted silently without the typo
   # warning. Made for map settings, which cannot be empty, but legal in
   # server.cfg too, so a config that uses them must not be refused.
@@ -3264,9 +3264,11 @@ cvars:
       - { value: "sniper", label: "Scoped K43 / Garand" }
       - { value: "rifle",  label: "Kar98 / M1 Carbine (no rifle grenades)" }
       - { value: "knife",  label: "Knife only" }
-      # Last, so the dropdown opens with the real choices first.
-      - { value: "off",    label: "Off (written as \"off\")" }
-      - { value: "none",   label: "Off (written as \"none\")" }
+      # Last, so the dropdown opens with the real choices first. Only
+      # mod v0.11.0+ accepts them silently; v0.10.0 also treats them
+      # as "off", but with a typo warning in the console.
+      - { value: "off",    label: "Off (written as \"off\", mod v0.11.0+)" }
+      - { value: "none",   label: "Off (written as \"none\", mod v0.11.0+)" }
     category: fun
     description: "Weapon war: everyone spawns with only this weapon plus the knife and the class tools"
     archive: false
@@ -3364,8 +3366,7 @@ cvars:
   # ground; ps.gravity is a 16-bit network field). allow_zero keeps 0
   # legal while 1..99 and > 1600 are reported, because the mod would
   # silently change them. vg_fun_lowgrav scales this base.
-  # No since_version yet: the mod release that ships it has no number
-  # yet; add it when that release is tagged.
+  # since_version v0.11.0: the mod release that shipped it.
   vg_fun_gravity:
     type: int
     default: 0
@@ -3375,6 +3376,7 @@ cvars:
     description: "Player gravity in units/s² instead of g_gravity (stock 800; 0 = off); vg_fun_lowgrav still scales it, grenades and items keep the map's gravity"
     archive: false
     secret: false
+    since_version: "v0.11.0"
     requires:
       - { cvar: vg_fun, value: 1 }
 

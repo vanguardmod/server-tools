@@ -312,8 +312,8 @@ class TestFunMapSettings:
             assert m.CVARS[name]["category"] == "fun"
             # Cup lock like every vg_fun_* cvar.
             assert {"cvar": "vg_fun", "value": 1, "message": None} in m.CVARS[name]["requires"]
-            # Released after mod v0.10.0; no number yet.
-            assert m.CVARS[name]["since_version"] is None
+            # Shipped in mod v0.11.0.
+            assert m.CVARS[name]["since_version"] == "v0.11.0"
 
     def test_gravity_zero_or_range(self) -> None:
         import vanguard_config_builder as m

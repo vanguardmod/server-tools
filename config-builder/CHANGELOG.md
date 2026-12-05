@@ -9,6 +9,15 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+### Changed
+
+- `since_version` "v0.11.0" (the mod release that ships admin phase 2
+  and the fun-mode map settings) for `vg_admin_historyexpire`,
+  `vg_fun_gravity` and `vg_fun_mapsettings`; tooltips and `list-cvars`
+  now show "since v0.11.0". The `vg_fun_weaponwar` options `off` /
+  `none` are labelled "mod v0.11.0+" (v0.10.0 also treats them as off,
+  but logs a typo warning).
+
 ## [0.8.0] — 2026-12-05
 
 ### Added
