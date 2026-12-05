@@ -228,8 +228,8 @@ cvars:
   # VanguardMod (vanguard#42, after v0.9.0; g_cvars.c, g_vg_link.c):
   # master switch of the /vg_link account-linking command. In this tab
   # because it is about how the server presents itself to the website.
-  # No since_version yet: the mod release that ships it has no number
-  # yet; add it when that release is tagged. CVAR_ARCHIVE in the mod,
+  # since_version v0.10.0: the mod release that shipped it (tagged
+  # 2026-12-05). CVAR_ARCHIVE in the mod,
   # emitted with `set` like every other entry (see the section notes).
   vg_link_enable:
     type: bool
@@ -238,6 +238,7 @@ cvars:
     description: "Allow players to link their game identity to a vanguardmod.com account with /vg_link (0 = off, pending links are withdrawn at once)"
     archive: false
     secret: false
+    since_version: "v0.10.0"
 
   # ---------------------------------------------------------------------------
   # Network & Netcode
@@ -3094,9 +3095,8 @@ cvars:
   # The mod clamps out-of-range values where it reads them; the ranges
   # here are exactly those clamps, so the validator flags a value the
   # mod would silently change.
-  # No since_version yet, like vg_link_enable: the mod release that ships
-  # the pack has no number yet; add it to all 18 entries when it is
-  # tagged. The mod registers the cvars CVAR_ARCHIVE (vg_Fun_GetInt);
+  # since_version v0.10.0 on all 18 entries: the mod release that
+  # shipped the pack (tagged 2026-12-05). The mod registers the cvars CVAR_ARCHIVE (vg_Fun_GetInt);
   # emitted with `set` like the throwing-knife and ETLegacy entries,
   # because server.cfg runs on every start anyway.
   # Every entry requires vg_fun=1 (cup lock). A sub-cvar of a toggle also
@@ -3113,6 +3113,7 @@ cvars:
     description: "Shove players with +activate (also works with g_shove 0); speed and cooldown from the two sub-cvars"
     archive: false
     secret: false
+    since_version: "v0.10.0"
     requires:
       - { cvar: vg_fun, value: 1 }
 
@@ -3124,6 +3125,7 @@ cvars:
     description: "Shove push speed in units per second (stock: g_shove x 5 = 300)"
     archive: false
     secret: false
+    since_version: "v0.10.0"
     requires:
       - { cvar: vg_fun, value: 1 }
       - { cvar: vg_fun_shove, value: 1 }
@@ -3136,6 +3138,7 @@ cvars:
     description: "Milliseconds between two shoves of the same player (stock: 500)"
     archive: false
     secret: false
+    since_version: "v0.10.0"
     requires:
       - { cvar: vg_fun, value: 1 }
       - { cvar: vg_fun_shove, value: 1 }
@@ -3147,6 +3150,7 @@ cvars:
     description: "Goomba stomp: landing on an enemy's head hurts him (damage = fall speed / 10)"
     archive: false
     secret: false
+    since_version: "v0.10.0"
     requires:
       - { cvar: vg_fun, value: 1 }
 
@@ -3158,6 +3162,7 @@ cvars:
     description: "Goomba stomp damage multiplier"
     archive: false
     secret: false
+    since_version: "v0.10.0"
     requires:
       - { cvar: vg_fun, value: 1 }
       - { cvar: vg_fun_goomba, value: 1 }
@@ -3180,6 +3185,7 @@ cvars:
     description: "Weapon war: everyone spawns with only this weapon plus the knife and the class tools"
     archive: false
     secret: false
+    since_version: "v0.10.0"
     requires:
       - { cvar: vg_fun, value: 1 }
 
@@ -3191,6 +3197,7 @@ cvars:
     description: "Weapon war: seconds between free clips of the war weapon (0 = off; overrides vg_fun_regen_ammo while a war runs)"
     archive: false
     secret: false
+    since_version: "v0.10.0"
     requires:
       - { cvar: vg_fun, value: 1 }
 
@@ -3202,6 +3209,7 @@ cvars:
     description: "Weapon war: damage multiplier for the war weapon"
     archive: false
     secret: false
+    since_version: "v0.10.0"
     requires:
       - { cvar: vg_fun, value: 1 }
 
@@ -3213,6 +3221,7 @@ cvars:
     description: "Weapon war: reload time multiplier for the war weapon (< 1 = faster, > 1 = slower)"
     archive: false
     secret: false
+    since_version: "v0.10.0"
     requires:
       - { cvar: vg_fun, value: 1 }
 
@@ -3223,6 +3232,7 @@ cvars:
     description: "Only headshots hurt players (explosives then do not hurt players; world damage unchanged)"
     archive: false
     secret: false
+    since_version: "v0.10.0"
     requires:
       - { cvar: vg_fun, value: 1 }
 
@@ -3233,6 +3243,7 @@ cvars:
     description: "Instagib: every damaging hit on an enemy kills"
     archive: false
     secret: false
+    since_version: "v0.10.0"
     requires:
       - { cvar: vg_fun, value: 1 }
 
@@ -3243,6 +3254,7 @@ cvars:
     description: "Sprinting never drains stamina"
     archive: false
     secret: false
+    since_version: "v0.10.0"
     requires:
       - { cvar: vg_fun, value: 1 }
 
@@ -3255,6 +3267,7 @@ cvars:
     description: "Gravity multiplier for players (0.5 = half gravity, 1.0 = off); g_gravity itself is not changed"
     archive: false
     secret: false
+    since_version: "v0.10.0"
     requires:
       - { cvar: vg_fun, value: 1 }
 
@@ -3266,6 +3279,7 @@ cvars:
     description: "Health regenerated per second, up to max health (0 = off)"
     archive: false
     secret: false
+    since_version: "v0.10.0"
     requires:
       - { cvar: vg_fun, value: 1 }
 
@@ -3277,6 +3291,7 @@ cvars:
     description: "Seconds after the last damage taken before health regeneration starts"
     archive: false
     secret: false
+    since_version: "v0.10.0"
     requires:
       - { cvar: vg_fun, value: 1 }
 
@@ -3288,6 +3303,7 @@ cvars:
     description: "Every N seconds one free clip for every firearm the player carries (0 = off)"
     archive: false
     secret: false
+    since_version: "v0.10.0"
     requires:
       - { cvar: vg_fun, value: 1 }
 
@@ -3299,6 +3315,7 @@ cvars:
     description: "Knockback multiplier on every damage event (0 = none, 1.0 = stock)"
     archive: false
     secret: false
+    since_version: "v0.10.0"
     requires:
       - { cvar: vg_fun, value: 1 }
 
@@ -3309,6 +3326,7 @@ cvars:
     description: "Medics drag wounded teammates by holding +activate"
     archive: false
     secret: false
+    since_version: "v0.10.0"
     requires:
       - { cvar: vg_fun, value: 1 }
 

@@ -9,6 +9,15 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+### Changed
+
+- `since_version` "v0.10.0" (the mod release tagged 2026-12-05) for
+  `vg_link_enable` and the 18 cvars of the fun-mode feature pack
+  (`vg_fun_shove*`, `vg_fun_goomba*`, `vg_fun_weaponwar*`,
+  `vg_fun_headshotonly`, `vg_fun_instagib`, `vg_fun_infinitesprint`,
+  `vg_fun_lowgrav`, `vg_fun_regen_*`, `vg_fun_knockback`,
+  `vg_fun_dragbodies`); tooltips and `list-cvars` now show "since v0.10.0".
+
 ## [0.7.0] — 2026-12-05
 
 ### Added
