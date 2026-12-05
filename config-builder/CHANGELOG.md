@@ -11,6 +11,15 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ### Added
 
+- **Fun mode, group B** (mod v0.13.0, `since_version` "v0.13.0", Fun
+  tab, English + German): 43 cvars for grenade kicking
+  (`vg_fun_kick*`), party panzer (`vg_fun_partypanzer*`), medpack
+  panzer (`vg_fun_panzer_*`), rocket speed / gravity / guided / homing
+  (`vg_fun_rocket_*`), shootable projectiles (`vg_fun_vulnerable*`) and
+  dynamite fuse and chains (`vg_fun_dynamite_*`). Ranges equal the
+  mod's clamps (with "0 = off" where the mod allows it); bitmasks for
+  projectile types and classes; all require `vg_fun 1`, the party-panzer
+  settings also `vg_fun_partypanzer 1`.
 - **Fun mode, group D** (mod v0.13.0, `since_version` "v0.13.0", Fun
   tab, English + German): 31 cvars for play dead (`vg_fun_playdead*`),
   poison syringes (`vg_fun_poison*`), dog tags (`vg_fun_dogtags*`) and

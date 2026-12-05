@@ -81,9 +81,11 @@ class TestBundledDatabase:
         # vg_fun_mapsettings + vg_fun_gravity (vanguard#58) = 334 (0.8),
         # plus the 35 fun-mode group-C cvars (mod v0.13.0) = 369, plus
         # the 31 fun group D cvars (play dead, poison, dog tags, hurt
-        # speed; mod v0.13.0) = 400.
+        # speed; mod v0.13.0) = 400, plus the 43 fun group B cvars
+        # (kick, party/medpack panzer, rockets, shootable projectiles,
+        # dynamite; mod v0.13.0) = 443.
         # Pinned on purpose: a lost entry must fail loudly.
-        assert len(db) == 400
+        assert len(db) == 443
 
     def test_bundled_database_categories(self) -> None:
         # The seven original ids (still used by scripts via
