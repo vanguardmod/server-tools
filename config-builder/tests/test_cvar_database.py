@@ -79,9 +79,11 @@ class TestBundledDatabase:
         # plus the 6 admin system cvars (0.7, mod v0.10.0) = 331, plus
         # vg_admin_historyexpire (admin phase 2, vanguard#54) and
         # vg_fun_mapsettings + vg_fun_gravity (vanguard#58) = 334 (0.8),
-        # plus the 35 fun-mode group-C cvars (mod v0.13.0) = 369.
+        # plus the 35 fun-mode group-C cvars (mod v0.13.0) = 369, plus
+        # the 31 fun group D cvars (play dead, poison, dog tags, hurt
+        # speed; mod v0.13.0) = 400.
         # Pinned on purpose: a lost entry must fail loudly.
-        assert len(db) == 369
+        assert len(db) == 400
 
     def test_bundled_database_categories(self) -> None:
         # The seven original ids (still used by scripts via
