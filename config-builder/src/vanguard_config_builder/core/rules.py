@@ -67,7 +67,8 @@ def normalize(value: Any, cvar_type: str) -> Any:
         about the same typo would only be noise.
     """
     try:
-        if cvar_type in ("bool", "int"):
+        # Bitmasks are plain integers to the engine; compare them so.
+        if cvar_type in ("bool", "int", "bitmask"):
             # ``float()`` first so "1.0" from a hand-edited cfg counts
             # as 1; ``int(float(...))`` rejects "abc" with ValueError.
             as_float = float(value)

@@ -144,17 +144,18 @@ class TestListProfiles:
 # list-cvars
 # ---------------------------------------------------------------------------
 class TestListCvars:
-    def test_lists_all_48_in_text_mode(
+    def test_lists_all_305_in_text_mode(
         self, capsys: pytest.CaptureFixture[str],
     ) -> None:
         rc = cli.main(["list-cvars"])
         assert rc == cli.EXIT_SUCCESS
         out = capsys.readouterr().out
-        # 24 v0.1.0 cvars + vanguard_cup_cvarrules (v0.8.1) + 21 vg_fun
-        # cvars + 2 WolfGuard cvars; each non-empty line starts with the
+        # 48 cvars up to 0.5 (24 v0.1.0 + vanguard_cup_cvarrules + 21
+        # vg_fun + 2 WolfGuard) plus the 257 ETLegacy/VanguardMod cvars
+        # of the 0.6 import = 305; each non-empty line starts with the
         # cvar name.
         cvar_lines = [ln for ln in out.splitlines() if ln and not ln.startswith(" ")]
-        assert len(cvar_lines) == 48
+        assert len(cvar_lines) == 305
 
     def test_category_filter(
         self, capsys: pytest.CaptureFixture[str],
@@ -182,7 +183,7 @@ class TestListCvars:
         assert rc == cli.EXIT_SUCCESS
         data = json.loads(capsys.readouterr().out)
         assert isinstance(data, list)
-        assert len(data) == 48  # incl. 2 WolfGuard cvars + vanguard_cup_cvarrules
+        assert len(data) == 305  # 48 up to 0.5 + 257 from the 0.6 ETLegacy import
         names = {entry["name"] for entry in data}
         assert "sv_fps" in names
 

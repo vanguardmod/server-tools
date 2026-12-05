@@ -134,6 +134,13 @@ class IntCvar(_CvarBase):
     default: int
     range: tuple[int, int] | None = None
     common_values: list[int] | None = None
+    # ETLegacy's team_max* limits also accept a percentage of the team
+    # ("25%" rounds up, "25%-" rounds down; see G_IsWeaponDisabled in
+    # the game source). With ``allow_percent: true`` the validator
+    # accepts those strings next to plain integers and the GUI uses a
+    # free-text field instead of a spinbox. The default stays a plain
+    # int, so the flag changes nothing for configs that use numbers.
+    allow_percent: bool = False
 
     @model_validator(mode="after")
     def _check_range(self) -> IntCvar:
@@ -204,11 +211,84 @@ class EnumCvar(_CvarBase):
         return self
 
 
+class BitFlag(BaseModel):
+    """One bit of a bitmask cvar: its numeric value and a label."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    # The bit's value as the engine sees it (1, 2, 4, 8, ...). Stored
+    # as the value rather than the bit index because that is what
+    # admins add up in a cfg and what the ETLegacy docs list.
+    value: int
+    label: str
+
+
+class BitmaskCvar(_CvarBase):
+    """An integer cvar whose value is a sum of independent flags.
+
+    ETLegacy uses these for many server switches (g_misc, g_protect,
+    sv_protect, omnibot_flags, ...). Modelling them as a plain int
+    would leave the admin to add up powers of two by hand; with the
+    flag list the GUI renders one checkbox per bit and the validator
+    rejects bits the engine does not know.
+    """
+
+    type: Literal["bitmask"]
+    default: int
+    flags: list[BitFlag]
+    # Optional meaning of the value 0 when it is not simply "nothing
+    # selected" — e.g. vg_fun_*_classes, where 0 means "all classes".
+    # Shown in the tooltip and next to the checkboxes.
+    zero_label: str | None = None
+
+    @property
+    def mask(self) -> int:
+        """All declared bits OR-ed together (the largest legal value)."""
+        out = 0
+        for flag in self.flags:
+            out |= flag.value
+        return out
+
+    @model_validator(mode="after")
+    def _check_flags(self) -> BitmaskCvar:
+        if not self.flags:
+            raise ValueError("bitmask cvar must declare at least one flag")
+        seen: set[int] = set()
+        for flag in self.flags:
+            # A flag must be a single bit; 3 would overlap 1 and 2 and
+            # make the checkbox state ambiguous.
+            if flag.value <= 0 or flag.value & (flag.value - 1):
+                raise ValueError(f"flag value {flag.value} is not a power of two")
+            if flag.value in seen:
+                raise ValueError(f"duplicate flag value {flag.value}")
+            seen.add(flag.value)
+        if self.default < 0 or self.default & ~self.mask:
+            raise ValueError(
+                f"default {self.default} uses bits outside the declared flags "
+                f"(mask {self.mask})"
+            )
+        return self
+
+
 # Discriminated union — pydantic dispatches on the ``type`` field.
 Cvar = Annotated[
-    BoolCvar | IntCvar | FloatCvar | StringCvar | EnumCvar,
+    BoolCvar | IntCvar | FloatCvar | StringCvar | EnumCvar | BitmaskCvar,
     Field(discriminator="type"),
 ]
+
+
+def bitmask_problem(value: int, mask: int) -> str | None:
+    """Describe why *value* is not a legal bitmask for *mask*, or None.
+
+    Shared by the loader (``value_problem``) and the validator so both
+    word the error the same way.
+    """
+    if value < 0:
+        return f"bitmask value must not be negative, got {value}"
+    unknown = value & ~mask
+    if unknown:
+        return f"value {value} sets unknown bit(s) {unknown} (known bits: mask {mask})"
+    return None
 
 
 def value_problem(cvar: _CvarBase, value: Any) -> str | None:
@@ -235,6 +315,11 @@ def value_problem(cvar: _CvarBase, value: Any) -> str | None:
         valid = [o.value for o in cvar.options]
         if value not in valid:
             return f"value {value!r} is not in options {valid}"
+    elif isinstance(cvar, BitmaskCvar):
+        # Same "no YAML true" rule as int, then the bit check.
+        if isinstance(value, bool) or not isinstance(value, int):
+            return f"bitmask value expected, got {value!r}"
+        return bitmask_problem(value, cvar.mask)
     elif isinstance(cvar, StringCvar) and not isinstance(value, str):
         return f"string value expected, got {value!r}"
     return None
@@ -381,6 +466,15 @@ class CvarsFileV1(BaseModel):
     # Phase 3, optional: cross-cvar rules. Additive, so files without
     # the key stay valid and ``schema_version`` stays 1.
     rules: list[Rule] = Field(default_factory=list)
+    # Optional, additive: cvars that exist in ETLegacy / VanguardMod but
+    # cannot (or must not) be set from a server.cfg, mapped to the
+    # reason — read-only status cvars (CVAR_ROM), command-line-only
+    # ones (CVAR_INIT registered by the engine before any cfg runs),
+    # cheat-protected debug cvars and per-server secrets. They are not
+    # editable in the GUI; the validator turns the generic "unknown
+    # cvar" warning for them into a specific "has no effect" warning
+    # so an admin understands why the line does nothing.
+    not_configurable: dict[str, str] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def _check_consistency(self) -> CvarsFileV1:
@@ -396,6 +490,13 @@ class CvarsFileV1(BaseModel):
         # Category ids must be unique.
         if len(cat_ids) != len(self.categories):
             raise ValueError("duplicate category id in `categories` list")
+        # A cvar is either configurable (in ``cvars``) or not; listing
+        # it in both would make the validator contradict the GUI.
+        both = sorted(set(self.not_configurable) & set(self.cvars))
+        if both:
+            raise ValueError(
+                f"cvar(s) listed in both `cvars` and `not_configurable`: {both}"
+            )
         self._check_requirements()
         self._check_rules()
         return self
@@ -528,6 +629,11 @@ class CvarDatabase:
         """Cross-cvar rules in YAML order (Phase 3)."""
         return self._model.rules
 
+    @property
+    def not_configurable(self) -> dict[str, str]:
+        """Name -> reason for cvars that cannot be set from a cfg."""
+        return dict(self._model.not_configurable)
+
     def as_legacy_rules(self) -> list[dict[str, Any]]:
         """Rules as plain dicts, the shape ``core.rules`` evaluates.
 
@@ -556,7 +662,8 @@ class CvarDatabase:
 
         The shape per cvar:
             {
-                "type":        "bool" | "int" | "float" | "string" | "enum",
+                "type":        "bool" | "int" | "float" | "string" | "enum"
+                               | "bitmask",
                 "default":     <typed default>,
                 "range":       (lo, hi) for int/float / list[str] for enum / None,
                 "category":    str,
@@ -568,11 +675,17 @@ class CvarDatabase:
                 "options":     [{"value", "label"}, ...] for enum / None,
                 "requires":    [{"cvar", "value", "message"}, ...],
                 "inactive_value": value | None,
+                "flags":       [{"value", "label"}, ...] for bitmask / None,
+                "zero_label":  str | None (bitmask only),
+                "allow_percent": bool (int only, else False),
             }
 
         ``since_version``, ``deprecated``, ``options``, ``requires`` and
         ``inactive_value`` were added in Phase 3 (tooltips, requirement
-        checks); older consumers ignore them.
+        checks); older consumers ignore them. ``flags``, ``zero_label``
+        and ``allow_percent`` came with the ETLegacy cvar import (0.6):
+        for a bitmask ``range`` is ``(0, mask)`` so range-aware callers
+        keep working, ``flags`` carries the labelled bits.
         """
         out: dict[str, dict[str, Any]] = {}
         for name, cvar in self._model.cvars.items():
@@ -592,9 +705,27 @@ class CvarDatabase:
                 # ``core.rules`` (validator) and the GUI hint.
                 "requires": [req.model_dump() for req in cvar.requires],
                 "inactive_value": cvar.inactive_value,
+                # Bitmask / percent extras (0.6); neutral values for
+                # every other type so consumers can read them blindly.
+                "flags": None,
+                "zero_label": None,
+                "allow_percent": False,
             }
-            if isinstance(cvar, (IntCvar, FloatCvar)):
+            if isinstance(cvar, IntCvar):
                 entry["range"] = cvar.range
+                entry["allow_percent"] = cvar.allow_percent
+            elif isinstance(cvar, FloatCvar):
+                entry["range"] = cvar.range
+            elif isinstance(cvar, BitmaskCvar):
+                # (0, mask): every legal value lies in it, so code that
+                # only knows "int with range" still checks something
+                # sensible; the exact bit check uses ``flags``.
+                entry["range"] = (0, cvar.mask)
+                entry["flags"] = [
+                    {"value": flag.value, "label": flag.label}
+                    for flag in cvar.flags
+                ]
+                entry["zero_label"] = cvar.zero_label
             elif isinstance(cvar, EnumCvar):
                 # Legacy shape: `range` is the flat list of valid values
                 # (no labels). Labels are richer info that v0.1.0 didn't

@@ -35,13 +35,23 @@ categories:
 cvars:
   sv_hostname:
     type: string
-    default: "VanguardMod Server"
+    default: "ETLHost"
     category: identity
     description: "Server name shown in the server browser"
     archive: true
     secret: false
   # ...
 ```
+
+**Defaults must be the real engine / mod defaults** (the value the
+server uses when the cfg does not mention the cvar). Since 0.6 the GUI
+only writes cvars whose value differs from `default` (unless "Write
+all cvars" is ticked), so a wrong default silently drops a setting from
+the generated cfg. Take them from the source: ETLegacy's
+`src/game/g_cvars.c`, `src/server/sv_init.c`, `src/qcommon/*`, and
+VanguardMod's `trap_Cvar_Register` / `vg_Fun_RegisterCvar` calls. When
+the engine and the game register the same cvar with different defaults,
+the engine's wins (it registers first; e.g. `g_complaintlimit` 6).
 
 Three required top-level keys and one optional key:
 
@@ -51,6 +61,7 @@ Three required top-level keys and one optional key:
 | `categories` | Ordered list of category descriptors. The GUI renders one tab per category in `order`. |
 | `cvars` | Mapping of cvar name to its declaration. Order is preserved; the GUI renders rows in YAML order within each category. |
 | `rules` | *Optional.* Cross-cvar rules evaluated by the validator — see [Cross-cvar rules](#cross-cvar-rules-rules). Added in Phase 3 without a schema version bump: files without it stay valid. |
+| `not_configurable` | *Optional (0.6).* Mapping of cvar name to a reason for cvars that exist in ETLegacy / VanguardMod but cannot be set from a cfg — see [Not configurable cvars](#not-configurable-cvars-not_configurable). Additive, no schema version bump. |
 
 The loader rejects any other top-level key. Typos like `cars:` instead
 of `cvars:` will fail at startup with a clear message.
@@ -72,7 +83,7 @@ Each entry has three fields:
 Category IDs must be unique. Every cvar must point at a declared
 category — the loader cross-checks this and rejects orphan references.
 
-## Cvars — the five types
+## Cvars — the six types
 
 Every cvar declaration shares a baseline of fields and adds type-
 specific keys. Unknown fields are rejected.
@@ -81,7 +92,7 @@ specific keys. Unknown fields are rejected.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `type` | enum | required | One of `bool`, `int`, `float`, `string`, `enum` |
+| `type` | enum | required | One of `bool`, `int`, `float`, `string`, `enum`, `bitmask` (0.6) |
 | `default` | type-dependent | required | Initial value used when no profile sets it |
 | `category` | string | required | Must match a declared category `id` |
 | `description` | string | required | Help text shown next to the field in the GUI (truncated by the pane width) and in full in the field's tooltip |
@@ -122,6 +133,7 @@ sv_fps:
 |---|---|---|
 | `range` | optional | Two-element list `[min, max]`. The validator rejects values outside this range; the GUI renders a Spinbox bounded by it. Omit for unbounded ints. |
 | `common_values` | optional | List of integers shown as quick-select hints in the GUI. Purely cosmetic. |
+| `allow_percent` | optional (0.6) | `true` = the value may also be a share of the team, `"25%"` (rounded up) or `"25%-"` (rounded down), as ETLegacy's `team_max*` limits accept. The validator accepts those strings (and rejects shares above 100 %); the GUI renders a free-text field instead of a Spinbox. `default` stays a plain integer. |
 
 The loader checks that `range[0] <= default <= range[1]` and that
 `range[0] <= range[1]`.
@@ -176,6 +188,51 @@ vanguard_netcode_profile:
 | `options` | yes | List of `{ value, label }` pairs. `value` is what's written to `server.cfg`; `label` is what the GUI's dropdown displays. |
 
 `default` must equal one of the `options[*].value` entries.
+
+### `bitmask` (since config-builder 0.6)
+
+```yaml
+sv_protect:
+  type: bitmask
+  default: 0
+  flags:
+    - { value: 1, label: "Rate-limit status/info queries (ioquake3 style)" }
+    - { value: 2, label: "Drop reflected DRDoS traffic (OpenWolf style)" }
+    - { value: 4, label: "Print attack warnings to the console" }
+  category: security
+  description: "Engine-side protection against query floods and reflection attacks"
+  archive: false
+```
+
+| Field | Required | Description |
+|---|---|---|
+| `flags` | yes | List of `{ value, label }`. `value` is the bit as the engine sees it (1, 2, 4, 8, ...), not the bit index; each must be a distinct power of two. |
+| `zero_label` | optional | Meaning of `0` when it is not simply "nothing selected" — e.g. `"all classes"` for `vg_fun_doublejump_classes`. Shown in the tooltip and under the checkboxes. |
+
+The value in the cfg is the sum of the selected flags. The GUI renders
+one checkbox per flag (kept in sync with the number in both
+directions); the validator rejects negative values and bits that no
+flag declares (error); the loader checks that `default` only uses
+declared bits. In the legacy dict (`CVARS`) `range` is `(0, mask)` and
+`flags` holds the labelled bits.
+
+## Not configurable cvars (`not_configurable`)
+
+```yaml
+not_configurable:
+  mod_version: "read-only status cvar (CVAR_ROM), set by the server itself"
+  dedicated: "CVAR_INIT: only settable on the server command line (+set ...)"
+  g_userAim: "cheat-protected (CVAR_CHEAT): only works with sv_cheats 1 (devmap)"
+```
+
+Cvars that exist but do nothing in a server.cfg: read-only status
+cvars (`CVAR_ROM`), cvars the engine creates with `CVAR_INIT` before
+any cfg runs (command line only), cheat-protected debug cvars, and
+per-server secrets such as `wg_telemetry_salt`. They are not editable
+in the GUI. When a cfg sets one, the validator reports
+`<name> cannot be set from a cfg: <reason>` as a **warning** instead of
+the generic `unknown cvar`. Names are matched case-insensitively. A
+name must not appear both here and under `cvars` (load error).
 
 ## Cross-cvar requirements (`requires`)
 

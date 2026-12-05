@@ -92,6 +92,16 @@ def format_cvar_tooltip(name: str, meta: dict[str, Any]) -> str:
             lines.append(f"Range:   {_fmt_value(rng[0])} .. {_fmt_value(rng[1])}")
         else:
             lines.append("Range:   unbounded")
+        if meta.get("allow_percent"):
+            # Team limits: ETLegacy also takes a share of the team.
+            lines.append("Also:    N% of the team (rounded up), N%- (rounded down)")
+    elif cvar_type == "bitmask":
+        # Bitmasks: list every flag so the tooltip explains the number
+        # a cfg contains ("g_misc 1" = which switch?).
+        lines.append("Flags (add up the values):")
+        lines.extend(f"  {flag['value']} = {flag['label']}" for flag in meta.get("flags") or [])
+        if meta.get("zero_label"):
+            lines.append(f"  0 = {meta['zero_label']}")
     elif cvar_type == "enum":
         # Prefer the labelled options (value + human label); fall back
         # to the flat value list that the legacy ``range`` key holds.

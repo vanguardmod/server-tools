@@ -60,6 +60,10 @@ class PreviewWidgets:
     # Optional (default ``None``) so code that builds PreviewWidgets by
     # hand without a frame keeps working.
     status_frame: ttk.LabelFrame | None = None
+    # "Write all cvars" toggle (0.6). Off = only cvars that differ from
+    # their default are rendered/exported. Optional for the same
+    # reason as ``status_frame``.
+    write_all: tk.BooleanVar | None = None
 
 
 def build_preview_panel(
@@ -106,11 +110,21 @@ def build_preview_panel(
     button_row.pack(fill=tk.X, pady=(8, 0))
     ttk.Button(button_row, text="Refresh", command=on_refresh) \
         .pack(side=tk.LEFT)
+    # Off by default: with ~300 known cvars a full dump would bury the
+    # few the admin changed and pin engine defaults into the cfg. Ticking
+    # it re-renders immediately (same callback as Refresh) and also
+    # applies to Export, so preview and file never disagree.
+    write_all = tk.BooleanVar(value=False)
+    ttk.Checkbutton(
+        button_row, text="Write all cvars (incl. defaults)",
+        variable=write_all, command=on_refresh,
+    ).pack(side=tk.LEFT, padx=(8, 0))
     ttk.Button(button_row, text="Export...", command=on_export) \
         .pack(side=tk.RIGHT)
 
     return PreviewWidgets(
         preview_text=preview, status_text=status, status_frame=status_frame,
+        write_all=write_all,
     )
 
 

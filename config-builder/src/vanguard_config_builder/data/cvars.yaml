@@ -13,22 +13,46 @@
 schema_version: 1
 
 categories:
-  - { id: identity,  label: "Server Identity",  order: 1 }
-  - { id: network,   label: "Network Settings", order: 2 }
-  - { id: match,     label: "Match Rules",      order: 3 }
-  - { id: hitbox,    label: "Hitbox / Combat",  order: 4 }
-  - { id: anticheat, label: "Anti-Cheat & Dev", order: 5 }
-  - { id: fun,       label: "Fun Mode (vg_fun)", order: 6 }
-  - { id: wolfguard, label: "WolfGuard",        order: 7 }
+  # Tabs in display order. 0.6 added the ETLegacy server cvar tabs
+  # (security .. system) between the original VanguardMod tabs; the ids
+  # of the original seven are unchanged because `list-cvars --category`
+  # and existing scripts use them. The GUI stacks the tabs vertically,
+  # so the number of tabs does not overflow the window width.
+  - { id: identity,  label: "Server Identity", order: 1 }
+  - { id: network,   label: "Network & Netcode", order: 2 }
+  - { id: security,  label: "Security & Moderation", order: 3 }
+  - { id: match,     label: "Warmup & Match", order: 4 }
+  - { id: gameplay,  label: "Gameplay", order: 5 }
+  - { id: teams,     label: "Teams & Limits", order: 6 }
+  - { id: voting,    label: "Voting", order: 7 }
+  - { id: maps,      label: "Maps & Campaign", order: 8 }
+  - { id: progress,  label: "XP, Skills & Ratings", order: 9 }
+  - { id: logging,   label: "Logging, Demos & IRC", order: 10 }
+  - { id: downloads, label: "Downloads", order: 11 }
+  - { id: bots,      label: "Bots (Omni-bot)", order: 12 }
+  - { id: system,    label: "Engine, Lua & Debug", order: 13 }
+  - { id: hitbox,    label: "Hitbox / Combat", order: 14 }
+  - { id: anticheat, label: "Anti-Cheat & Dev", order: 15 }
+  - { id: fun,       label: "Fun Mode (vg_fun)", order: 16 }
+  - { id: wolfguard, label: "WolfGuard", order: 17 }
 
 cvars:
 
   # ---------------------------------------------------------------------------
   # Server Identity
+  # Server identity: what players see in the server browser and on connect
+  # ETLegacy 2.83 server cvars, imported in config-builder 0.6.
+  # Defaults and flags come from the VanguardMod source (ETLegacy 2.83.2
+  # base): src/game/g_cvars.c, src/server/sv_init.c, src/qcommon. All are
+  # emitted with `set` (archive: false): server.cfg runs on every start,
+  # so `seta` would only leave a second, persisted copy behind.
   # ---------------------------------------------------------------------------
+  # Default = engine default from sv_init.c (was "VanguardMod Server"
+  # before 0.6). The catalogue's defaults must be the real engine/mod
+  # defaults: the GUI only writes values that differ from them.
   sv_hostname:
     type: string
-    default: "VanguardMod Server"
+    default: "ETLHost"
     category: identity
     description: "Server name shown in the server browser"
     archive: true
@@ -50,16 +74,145 @@ cvars:
     archive: false
     secret: true
 
+  # ETLegacy registers "none" (g_cvars.c); "none" and "" both mean
+  # "no password" to the game.
   g_password:
     type: string
-    default: ""
+    default: "none"
     category: identity
-    description: "Server join password (leave empty for public server)"
+    description: "Server join password; \"none\" or empty = public server"
     archive: false
     secret: true
 
+  server_motd0:
+    type: string
+    default: " ^NEnemy Territory ^7MOTD "
+    category: identity
+    description: "Line 1 of the MOTD box on the connect/limbo screen (colour codes allowed)"
+    archive: false
+    secret: false
+
+  server_motd1:
+    type: string
+    default: ""
+    category: identity
+    description: "Line 2 of the MOTD box on the connect/limbo screen"
+    archive: false
+    secret: false
+
+  server_motd2:
+    type: string
+    default: ""
+    category: identity
+    description: "Line 3 of the MOTD box on the connect/limbo screen"
+    archive: false
+    secret: false
+
+  server_motd3:
+    type: string
+    default: ""
+    category: identity
+    description: "Line 4 of the MOTD box on the connect/limbo screen"
+    archive: false
+    secret: false
+
+  server_motd4:
+    type: string
+    default: ""
+    category: identity
+    description: "Line 5 of the MOTD box on the connect/limbo screen"
+    archive: false
+    secret: false
+
+  server_motd5:
+    type: string
+    default: ""
+    category: identity
+    description: "Line 6 of the MOTD box on the connect/limbo screen"
+    archive: false
+    secret: false
+
+  URL:
+    type: string
+    default: ""
+    category: identity
+    description: "Website of the server or clan, published in the serverinfo for server browsers"
+    archive: false
+    secret: false
+
+  sv_fullmsg:
+    type: string
+    default: "Server is full."
+    category: identity
+    description: "Message a player gets when trying to join a full server"
+    archive: false
+    secret: false
+
+  sv_hidden:
+    type: bool
+    default: 0
+    category: identity
+    description: "Hide the server from status queries and from the master servers"
+    archive: false
+    secret: false
+
+  sv_advert:
+    type: bitmask
+    default: 1
+    flags:
+      - { value: 1, label: "Announce to the master servers" }
+      - { value: 2, label: "Send statistics to the tracker (sv_tracker)" }
+    zero_label: "not advertised at all"
+    category: identity
+    description: "Where the server announces itself"
+    archive: false
+    secret: false
+
+  sv_master1:
+    type: string
+    default: "etmaster.idsoftware.com"
+    category: identity
+    description: "Master server 1 the server registers with (heartbeat); empty = none"
+    archive: false
+    secret: false
+
+  sv_master3:
+    type: string
+    default: ""
+    category: identity
+    description: "Additional master server 3; empty = none (sv_master2 is fixed to the ETLegacy master)"
+    archive: false
+    secret: false
+
+  sv_master4:
+    type: string
+    default: ""
+    category: identity
+    description: "Additional master server 4; empty = none"
+    archive: false
+    secret: false
+
+  sv_master5:
+    type: string
+    default: ""
+    category: identity
+    description: "Additional master server 5; empty = none"
+    archive: false
+    secret: false
+
+  # Only used while sv_advert has bit 2 (tracker) set. CVAR_PROTECTED
+  # in the engine, which only blocks remote/VM writes, not server.cfg.
+  sv_tracker:
+    type: string
+    default: "et-tracker.trackbase.net:4444"
+    category: identity
+    description: "Tracker server (host:port) that receives server statistics when sv_advert includes 2"
+    archive: false
+    secret: false
+
   # ---------------------------------------------------------------------------
-  # Network
+  # Network & Netcode
+  # Rates, pings, timeouts, sockets and netcode
   # ---------------------------------------------------------------------------
   sv_fps:
     type: int
@@ -70,10 +223,11 @@ cvars:
     archive: true
     secret: false
 
+  # Engine default 20 (sv_init.c); 64 = MAX_CLIENTS. Latched.
   sv_maxclients:
     type: int
-    default: 32
-    range: [2, 64]
+    default: 20
+    range: [1, 64]
     category: network
     description: "Maximum number of player slots"
     archive: true
@@ -130,17 +284,429 @@ cvars:
     secret: false
     since_version: "v0.8.1"
 
-  # ---------------------------------------------------------------------------
-  # Match Rules
-  # ---------------------------------------------------------------------------
-  g_friendlyFire:
-    type: bool
-    default: 1
-    category: match
-    description: "Allow players to damage their own teammates"
-    archive: true
+  sv_minRate:
+    type: int
+    default: 0
+    range: [0, 1000000]
+    category: network
+    description: "Lowest client rate (bytes/s) the server enforces; 0 = no minimum"
+    archive: false
     secret: false
 
+  sv_maxRate:
+    type: int
+    default: 0
+    range: [0, 1000000]
+    category: network
+    description: "Highest client rate (bytes/s) the server allows; 0 = no cap"
+    archive: false
+    secret: false
+
+  sv_minPing:
+    type: int
+    default: 0
+    range: [0, 999]
+    category: network
+    description: "Refuse players whose ping is below this (ms); 0 = off"
+    archive: false
+    secret: false
+
+  sv_maxPing:
+    type: int
+    default: 0
+    range: [0, 999]
+    category: network
+    description: "Refuse players whose ping is above this (ms); 0 = off"
+    archive: false
+    secret: false
+
+  sv_timeout:
+    type: int
+    default: 60
+    range: [1, 3600]
+    category: network
+    description: "Seconds without packets before a connected client is dropped"
+    archive: false
+    secret: false
+
+  sv_zombietime:
+    type: int
+    default: 2
+    range: [1, 60]
+    category: network
+    description: "Seconds a dropped client slot stays reserved before it is freed"
+    archive: false
+    secret: false
+
+  sv_lanForceRate:
+    type: bool
+    default: 1
+    category: network
+    description: "Give LAN clients the maximum rate regardless of their own setting"
+    archive: false
+    secret: false
+
+  g_maxWarp:
+    type: int
+    default: 4
+    range: [0, 100]
+    category: network
+    description: "Frames a lagging client may skip before the server holds it back (less warping, but too low sticks high-ping players)"
+    archive: false
+    secret: false
+
+  g_skipCorrection:
+    type: bool
+    default: 1
+    category: network
+    description: "Do not extrapolate a client's movement when it missed several frames (smoother for others)"
+    archive: false
+    secret: false
+
+  g_fixedphysics:
+    type: bool
+    default: 1
+    category: network
+    description: "Run fps-dependent movement physics at a fixed rate for every client (fairness)"
+    archive: false
+    secret: false
+
+  g_fixedphysicsfps:
+    type: int
+    default: 125
+    range: [1, 1000]
+    category: network
+    description: "Frame rate the fixed physics simulate (125 = classic jump behaviour)"
+    archive: false
+    secret: false
+    requires:
+      - { cvar: g_fixedphysics, value: 1 }
+
+  pmove_fixed:
+    type: bool
+    default: 0
+    category: network
+    description: "Force fixed-interval player movement for all clients"
+    archive: false
+    secret: false
+
+  pmove_msec:
+    type: int
+    default: 8
+    range: [8, 33]
+    category: network
+    description: "Movement step in ms used with pmove_fixed (the game clamps it to 8..33)"
+    archive: false
+    secret: false
+
+  g_teamInfoUpdateRate:
+    type: int
+    default: 1000
+    range: [0, 10000]
+    category: network
+    description: "How often (ms) team mates' positions/health are sent to clients"
+    archive: false
+    secret: false
+
+  net_ip:
+    type: string
+    default: "0.0.0.0"
+    category: network
+    description: "IPv4 address to bind to (latched: put it on the command line with +set)"
+    archive: false
+    secret: false
+
+  net_port:
+    type: int
+    default: 27960
+    range: [1, 65535]
+    category: network
+    description: "UDP port for IPv4 (latched: put it on the command line with +set)"
+    archive: false
+    secret: false
+
+  net_ip6:
+    type: string
+    default: "::"
+    category: network
+    description: "IPv6 address to bind to (latched: command line)"
+    archive: false
+    secret: false
+
+  net_port6:
+    type: int
+    default: 27960
+    range: [1, 65535]
+    category: network
+    description: "UDP port for IPv6 (latched: command line)"
+    archive: false
+    secret: false
+
+  net_enabled:
+    type: bitmask
+    default: 1
+    flags:
+      - { value: 1, label: "IPv4" }
+      - { value: 2, label: "IPv6" }
+      - { value: 4, label: "Prefer IPv6" }
+      - { value: 8, label: "Disable IPv6 multicast" }
+    zero_label: "networking off"
+    category: network
+    description: "Network protocols the server uses (latched: command line). Dedicated default: IPv4 only"
+    archive: false
+    secret: false
+
+  # ---------------------------------------------------------------------------
+  # Security & Moderation
+  # Passwords, bans, flood and attack protection, moderation
+  # ---------------------------------------------------------------------------
+  refereePassword:
+    type: string
+    default: "none"
+    category: security
+    description: "Password for /ref referee login; \"none\" = referee login disabled"
+    archive: false
+    secret: true
+
+  shoutcastPassword:
+    type: string
+    default: "none"
+    category: security
+    description: "Password for shoutcaster login; \"none\" = disabled"
+    archive: false
+    secret: true
+
+  sv_privatePassword:
+    type: string
+    default: ""
+    category: security
+    description: "Password for the reserved private slots (sv_privateClients)"
+    archive: false
+    secret: true
+
+  sv_privateClients:
+    type: int
+    default: 0
+    range: [0, 64]
+    category: security
+    description: "Number of slots reserved for players who know sv_privatePassword"
+    archive: false
+    secret: false
+
+  g_banIPs:
+    type: string
+    default: ""
+    category: security
+    description: "Space-separated IP ban list (managed with addip/removeip/listip)"
+    archive: false
+    secret: false
+
+  g_filterBan:
+    type: bool
+    default: 1
+    category: security
+    description: "1 = IPs in g_banIPs are banned; 0 = only those IPs may join (whitelist)"
+    archive: false
+    secret: false
+
+  g_guidCheck:
+    type: bool
+    default: 1
+    category: security
+    description: "Reject clients with an invalid or missing GUID"
+    archive: false
+    secret: false
+
+  g_protect:
+    type: bitmask
+    default: 0
+    flags:
+      - { value: 1, label: "No automatic referee for clients on localhost" }
+      - { value: 2, label: "Enforce the max-lives ban by GUID instead of IP" }
+    category: security
+    description: "Extra game-side protections"
+    archive: false
+    secret: false
+
+  sv_protect:
+    type: bitmask
+    default: 0
+    flags:
+      - { value: 1, label: "Rate-limit status/info queries (ioquake3 style)" }
+      - { value: 2, label: "Drop reflected DRDoS traffic (OpenWolf style)" }
+      - { value: 4, label: "Print attack warnings to the console" }
+    category: security
+    description: "Engine-side protection against query floods and reflection attacks"
+    archive: false
+    secret: false
+
+  sv_protectLog:
+    type: string
+    default: ""
+    category: security
+    description: "File to log detected attacks to; empty = no log file"
+    archive: false
+    secret: false
+
+  sv_protectLogInterval:
+    type: int
+    default: 1000
+    range: [0, 600000]
+    category: security
+    description: "Minimum time (ms) between two attack log entries"
+    archive: false
+    secret: false
+
+  sv_ipMaxClients:
+    type: int
+    default: 0
+    range: [0, 64]
+    category: security
+    description: "Maximum players from one IP address; 0 = unlimited"
+    archive: false
+    secret: false
+
+  sv_reconnectlimit:
+    type: int
+    default: 3
+    range: [0, 60]
+    category: security
+    description: "Seconds a client must wait before reconnecting"
+    archive: false
+    secret: false
+
+  sv_tempbanmessage:
+    type: string
+    default: "You have been kicked and are temporarily banned from joining this server."
+    category: security
+    description: "Message shown to a temporarily banned player"
+    archive: false
+    secret: false
+
+  sv_floodProtect:
+    type: bool
+    default: 1
+    category: security
+    description: "Engine flood protection for client commands"
+    archive: false
+    secret: false
+
+  sv_userInfoFloodProtect:
+    type: bool
+    default: 1
+    category: security
+    description: "Throttle clients that change their userinfo (name, etc.) too often"
+    archive: false
+    secret: false
+
+  g_floodProtection:
+    type: bool
+    default: 1
+    category: security
+    description: "Game-side chat/command flood protection"
+    archive: false
+    secret: false
+
+  g_floodLimit:
+    type: int
+    default: 5
+    range: [1, 100]
+    category: security
+    description: "Commands a client may send in a burst before flood protection kicks in"
+    archive: false
+    secret: false
+    requires:
+      - { cvar: g_floodProtection, value: 1 }
+
+  g_floodWait:
+    type: int
+    default: 1000
+    range: [0, 60000]
+    category: security
+    description: "Minimum time (ms) between commands once the flood limit is reached"
+    archive: false
+    secret: false
+    requires:
+      - { cvar: g_floodProtection, value: 1 }
+
+  g_complaintlimit:
+    type: int
+    default: 6
+    range: [0, 100]
+    category: security
+    description: "Team-kill complaints after which a player is kicked; 0 = off (engine registers 6 before the game's 0)"
+    archive: false
+    secret: false
+
+  g_ipcomplaintlimit:
+    type: int
+    default: 3
+    range: [0, 100]
+    category: security
+    description: "Complaints from different IPs needed before a kick; 0 = off"
+    archive: false
+    secret: false
+
+  g_teambleedComplaint:
+    type: int
+    default: 50
+    range: [-1, 100]
+    category: security
+    description: "Team damage before a team-kill death, in % of max health, that also allows a complaint; -1 = off"
+    archive: false
+    secret: false
+
+  g_disableComplaints:
+    type: bitmask
+    default: 0
+    flags:
+      - { value: 1, label: "No complaints for landmine team kills" }
+      - { value: 2, label: "No complaints for airstrike/artillery team kills" }
+      - { value: 4, label: "No complaints for mortar team kills" }
+    category: security
+    description: "Team kills that never allow a complaint"
+    archive: false
+    secret: false
+
+  g_inactivity:
+    type: int
+    default: 0
+    range: [0, 3600]
+    category: security
+    description: "Seconds an idle player may stay in a team before being kicked; 0 = off"
+    archive: false
+    secret: false
+
+  g_spectatorInactivity:
+    type: int
+    default: 0
+    range: [0, 3600]
+    category: security
+    description: "Seconds an idle spectator may stay before being kicked; 0 = off"
+    archive: false
+    secret: false
+
+  g_voiceChatsAllowed:
+    type: int
+    default: 5
+    range: [0, 100]
+    category: security
+    description: "Voice chats a player may send per 30 seconds; 0 = unlimited"
+    archive: false
+    secret: false
+
+  g_extendedNames:
+    type: bool
+    default: 1
+    category: security
+    description: "Allow extended ASCII characters in player names"
+    archive: false
+    secret: false
+
+  # ---------------------------------------------------------------------------
+  # Warmup & Match
+  # Warmup, timelimits, intermission, stopwatch and Last Man Standing
+  # ---------------------------------------------------------------------------
   g_doWarmup:
     type: bool
     default: 0
@@ -149,9 +715,10 @@ cvars:
     archive: true
     secret: false
 
+  # ETLegacy default 60 s (g_cvars.c); was 30 here before 0.6.
   g_warmup:
     type: int
-    default: 30
+    default: 60
     range: [0, 300]
     category: match
     description: "Warmup duration in seconds (only if g_doWarmup=1)"
@@ -167,11 +734,188 @@ cvars:
     # must be spelled out: only g_warmup 0 is harmless with warmup off.
     inactive_value: 0
 
+  timelimit:
+    type: float
+    default: 0.0
+    range: [0.0, 1000.0]
+    category: match
+    description: "Map time limit in minutes; 0 = map script decides"
+    archive: false
+    secret: false
+
+  match_latejoin:
+    type: bool
+    default: 1
+    category: match
+    description: "Allow players to join a team after the match has started"
+    archive: false
+    secret: false
+
+  match_minplayers:
+    type: int
+    default: 4
+    range: [0, 64]
+    category: match
+    description: "Players needed before the warmup ready-check can start the match"
+    archive: false
+    secret: false
+
+  match_mutespecs:
+    type: bool
+    default: 0
+    category: match
+    description: "Mute spectators for players during the match"
+    archive: false
+    secret: false
+
+  match_readypercent:
+    type: int
+    default: 100
+    range: [0, 100]
+    category: match
+    description: "Percentage of players that must be ready to start the match"
+    archive: false
+    secret: false
+
+  match_timeoutcount:
+    type: int
+    default: 3
+    range: [0, 100]
+    category: match
+    description: "Timeouts (pauses) each team may call per match"
+    archive: false
+    secret: false
+
+  match_timeoutlength:
+    type: int
+    default: 180
+    range: [0, 3600]
+    category: match
+    description: "Length of a timeout in seconds"
+    archive: false
+    secret: false
+
+  match_warmupDamage:
+    type: enum
+    default: "1"
+    options:
+      - { value: "0", label: "No damage to players" }
+      - { value: "1", label: "Damage enemies only" }
+      - { value: "2", label: "Full damage (friendly fire rules apply)" }
+    category: match
+    description: "Damage during warmup"
+    archive: false
+    secret: false
+
+  g_altStopwatchMode:
+    type: bool
+    default: 0
+    category: match
+    description: "Stopwatch order A-B-A-B instead of A-B-B-A"
+    archive: false
+    secret: false
+
+  g_suddenDeath:
+    type: bool
+    default: 0
+    category: match
+    description: "Keep the map running past the time limit while the last objective is being carried/planted"
+    archive: false
+    secret: false
+
+  g_intermissionTime:
+    type: int
+    default: 60
+    range: [0, 600]
+    category: match
+    description: "Length of the end-of-map intermission in seconds"
+    archive: false
+    secret: false
+
+  g_intermissionReadyPercent:
+    type: int
+    default: 100
+    range: [0, 100]
+    category: match
+    description: "Percentage of ready players that ends the intermission early"
+    archive: false
+    secret: false
+
+  g_customConfig:
+    type: string
+    default: "defaultpublic"
+    category: match
+    description: "ETLegacy server config (configs/<name>.config) loaded at start, e.g. defaultpublic, legacy3, legacy6"
+    archive: false
+    secret: false
+
+  g_multiview:
+    type: bool
+    default: 0
+    category: match
+    description: "Allow spectators the multiview (several players at once) feature (latched)"
+    archive: false
+    secret: false
+
+  g_lms_roundlimit:
+    type: int
+    default: 3
+    range: [1, 100]
+    category: match
+    description: "LMS: rounds per match"
+    archive: false
+    secret: false
+
+  g_lms_matchlimit:
+    type: int
+    default: 2
+    range: [1, 100]
+    category: match
+    description: "LMS: matches per map before the map changes"
+    archive: false
+    secret: false
+
+  g_lms_lockTeams:
+    type: bool
+    default: 0
+    category: match
+    description: "LMS: lock both teams once the round starts"
+    archive: false
+    secret: false
+
+  g_lms_followTeamOnly:
+    type: bool
+    default: 1
+    category: match
+    description: "LMS: dead players may only spectate their own team"
+    archive: false
+    secret: false
+
+  g_lms_teamForceBalance:
+    type: bool
+    default: 1
+    category: match
+    description: "LMS: force balanced teams"
+    archive: false
+    secret: false
+
+  # ---------------------------------------------------------------------------
+  # Gameplay
+  # Respawn, class charge times, lives, revives, shove and other game rules
+  # ---------------------------------------------------------------------------
+  g_friendlyFire:
+    type: bool
+    default: 1
+    category: gameplay
+    description: "Allow players to damage their own teammates"
+    archive: true
+    secret: false
+
   g_speed:
     type: int
     default: 320
     range: [100, 999]
-    category: match
+    category: gameplay
     description: "Player movement speed (320 = vanilla)"
     archive: true
     secret: false
@@ -180,7 +924,7 @@ cvars:
     type: int
     default: 800
     range: [1, 9999]
-    category: match
+    category: gameplay
     description: "World gravity (800 = vanilla)"
     archive: true
     secret: false
@@ -189,17 +933,281 @@ cvars:
     type: int
     default: 1000
     range: [0, 9999]
-    category: match
+    category: gameplay
     description: "Damage knockback multiplier (1000 = vanilla)"
     archive: true
     secret: false
 
+  g_redlimbotime:
+    type: int
+    default: 30000
+    range: [1000, 600000]
+    category: gameplay
+    description: "Axis respawn wave interval in ms (latched)"
+    archive: false
+    secret: false
+
+  g_bluelimbotime:
+    type: int
+    default: 30000
+    range: [1000, 600000]
+    category: gameplay
+    description: "Allied respawn wave interval in ms (latched)"
+    archive: false
+    secret: false
+
+  g_soldierChargeTime:
+    type: int
+    default: 20000
+    range: [0, 600000]
+    category: gameplay
+    description: "Soldier charge bar recharge time in ms (latched)"
+    archive: false
+    secret: false
+
+  g_medicChargeTime:
+    type: int
+    default: 45000
+    range: [0, 600000]
+    category: gameplay
+    description: "Medic charge bar recharge time in ms (latched)"
+    archive: false
+    secret: false
+
+  g_engineerChargeTime:
+    type: int
+    default: 30000
+    range: [0, 600000]
+    category: gameplay
+    description: "Engineer charge bar recharge time in ms (latched)"
+    archive: false
+    secret: false
+
+  g_fieldopsChargeTime:
+    type: int
+    default: 40000
+    range: [0, 600000]
+    category: gameplay
+    description: "Field ops charge bar recharge time in ms (latched)"
+    archive: false
+    secret: false
+
+  g_covertopsChargeTime:
+    type: int
+    default: 30000
+    range: [0, 600000]
+    category: gameplay
+    description: "Covert ops charge bar recharge time in ms (latched)"
+    archive: false
+    secret: false
+
+  g_maxlives:
+    type: int
+    default: 0
+    range: [0, 100]
+    category: gameplay
+    description: "Lives per player per round; 0 = unlimited (latched)"
+    archive: false
+    secret: false
+
+  g_alliedmaxlives:
+    type: int
+    default: 0
+    range: [0, 100]
+    category: gameplay
+    description: "Lives per Allied player; overrides g_maxlives for Allies, 0 = off (latched)"
+    archive: false
+    secret: false
+
+  g_axismaxlives:
+    type: int
+    default: 0
+    range: [0, 100]
+    category: gameplay
+    description: "Lives per Axis player; overrides g_maxlives for Axis, 0 = off (latched)"
+    archive: false
+    secret: false
+
+  g_maxlivesRespawnPenalty:
+    type: int
+    default: 0
+    range: [0, 100]
+    category: gameplay
+    description: "Respawn waves a player sits out after each death (latched)"
+    archive: false
+    secret: false
+
+  g_enforcemaxlives:
+    type: bool
+    default: 1
+    category: gameplay
+    description: "Temporarily ban players who reconnect to get new lives in a max-lives round"
+    archive: false
+    secret: false
+
+  g_forcerespawn:
+    type: int
+    default: 0
+    range: [0, 600]
+    category: gameplay
+    description: "Seconds before a wounded player is forced into limbo; 0 = never"
+    archive: false
+    secret: false
+
+  g_fastres:
+    type: bool
+    default: 0
+    category: gameplay
+    description: "Instant revives without the stand-up animation"
+    archive: false
+    secret: false
+
+  g_syringeHealing:
+    type: bool
+    default: 0
+    category: gameplay
+    description: "Medics can heal living team mates with the syringe"
+    archive: false
+    secret: false
+
+  g_legacyRevives:
+    type: bool
+    default: 1
+    category: gameplay
+    description: "ETLegacy revive behaviour: a revived player keeps the view direction he went down with"
+    archive: false
+    secret: false
+
+  g_dropHealth:
+    type: int
+    default: 0
+    range: [-1, 5]
+    category: gameplay
+    description: "Health packs a medic drops on death; -1 = as many as the charge bar allows"
+    archive: false
+    secret: false
+
+  g_dropAmmo:
+    type: int
+    default: 0
+    range: [-1, 5]
+    category: gameplay
+    description: "Ammo packs a field ops drops on death; -1 = as many as the charge bar allows"
+    archive: false
+    secret: false
+
+  g_landminetimeout:
+    type: bool
+    default: 1
+    category: gameplay
+    description: "Remove a player's landmines when they switch team or disconnect"
+    archive: false
+    secret: false
+
+  g_stickyCharge:
+    type: enum
+    default: "0"
+    options:
+      - { value: "0", label: "Reset the charge bar on death" }
+      - { value: "1", label: "Keep it after self kills" }
+      - { value: "2", label: "Keep it after any death" }
+    category: gameplay
+    description: "Whether the charge bar survives a death"
+    archive: false
+    secret: false
+
+  g_pronedelay:
+    type: bitmask
+    default: 0
+    flags:
+      - { value: 1, label: "Longer prone delay (1750 ms instead of 750 ms)" }
+      - { value: 2, label: "No going prone while jumping" }
+    category: gameplay
+    description: "Restrictions on going prone"
+    archive: false
+    secret: false
+
+  g_shove:
+    type: int
+    default: 60
+    range: [0, 1000]
+    category: gameplay
+    description: "Strength of the shove (activate key on a team mate); 0 = shoving off"
+    archive: false
+    secret: false
+
+  g_shoveNoZ:
+    type: bool
+    default: 0
+    category: gameplay
+    description: "Shove only horizontally, never up or down"
+    archive: false
+    secret: false
+
+  g_misc:
+    type: bitmask
+    default: 0
+    flags:
+      - { value: 1, label: "Shoving a player upwards boosts them (ETPro style)" }
+    category: gameplay
+    description: "Miscellaneous gameplay switches"
+    archive: false
+    secret: false
+
+  g_dropObjDelay:
+    type: int
+    default: 3000
+    range: [0, 60000]
+    category: gameplay
+    description: "Time (ms) a dropped objective cannot be picked up again"
+    archive: false
+    secret: false
+
+  g_corpses:
+    type: bool
+    default: 0
+    category: gameplay
+    description: "Dynamic body queue instead of the fixed 8 corpses (latched)"
+    archive: false
+    secret: false
+
+  g_realHead:
+    type: bool
+    default: 1
+    category: gameplay
+    description: "Head hitbox follows the player animation (ETLegacy hitbox fix)"
+    archive: false
+    secret: false
+
+  g_filtercams:
+    type: bool
+    default: 0
+    category: gameplay
+    description: "Hide players from the objective cameras in the limbo menu"
+    archive: false
+    secret: false
+
+  g_moverScale:
+    type: float
+    default: 1.0
+    range: [0.1, 10.0]
+    category: gameplay
+    description: "Speed multiplier for movers such as tanks and trains"
+    archive: false
+    secret: false
+
+  # ---------------------------------------------------------------------------
+  # Teams & Limits
+  # Class and weapon limits, team size, balancing, fireteams
+  # Class and heavy-weapon limits accept N% (allow_percent).
+  # ---------------------------------------------------------------------------
   team_maxSoldiers:
     type: int
     default: -1
     range: [-1, 32]
-    category: match
-    description: "Max soldiers per team (-1 = unlimited)"
+    allow_percent: true
+    category: teams
+    description: "Max soldiers per team (-1 = unlimited, N% = percentage of the team)"
     archive: true
     secret: false
 
@@ -207,8 +1215,9 @@ cvars:
     type: int
     default: -1
     range: [-1, 32]
-    category: match
-    description: "Max medics per team (-1 = unlimited)"
+    allow_percent: true
+    category: teams
+    description: "Max medics per team (-1 = unlimited, N% = percentage of the team)"
     archive: true
     secret: false
 
@@ -216,8 +1225,9 @@ cvars:
     type: int
     default: -1
     range: [-1, 32]
-    category: match
-    description: "Max engineers per team (-1 = unlimited)"
+    allow_percent: true
+    category: teams
+    description: "Max engineers per team (-1 = unlimited, N% = percentage of the team)"
     archive: true
     secret: false
 
@@ -225,8 +1235,9 @@ cvars:
     type: int
     default: -1
     range: [-1, 32]
-    category: match
-    description: "Max field ops per team (-1 = unlimited)"
+    allow_percent: true
+    category: teams
+    description: "Max field ops per team (-1 = unlimited, N% = percentage of the team)"
     archive: true
     secret: false
 
@@ -234,14 +1245,1126 @@ cvars:
     type: int
     default: -1
     range: [-1, 32]
-    category: match
-    description: "Max covert ops per team (-1 = unlimited)"
+    allow_percent: true
+    category: teams
+    description: "Max covert ops per team (-1 = unlimited, N% = percentage of the team)"
     archive: true
+    secret: false
+
+  team_maxMortars:
+    type: int
+    default: -1
+    range: [-1, 64]
+    allow_percent: true
+    category: teams
+    description: "Mortars per team; -1 = unlimited, N% = percentage of the team"
+    archive: false
+    secret: false
+
+  team_maxFlamers:
+    type: int
+    default: -1
+    range: [-1, 64]
+    allow_percent: true
+    category: teams
+    description: "Flamethrowers per team; -1 = unlimited, N% = percentage of the team"
+    archive: false
+    secret: false
+
+  team_maxMachineguns:
+    type: int
+    default: -1
+    range: [-1, 64]
+    allow_percent: true
+    category: teams
+    description: "MG42s per team; -1 = unlimited, N% = percentage of the team"
+    archive: false
+    secret: false
+
+  team_maxRockets:
+    type: int
+    default: -1
+    range: [-1, 64]
+    allow_percent: true
+    category: teams
+    description: "Panzerfausts/bazookas per team; -1 = unlimited, N% = percentage of the team"
+    archive: false
+    secret: false
+
+  team_maxRiflegrenades:
+    type: int
+    default: -1
+    range: [-1, 64]
+    allow_percent: true
+    category: teams
+    description: "Rifle grenade launchers per team; -1 = unlimited, N% = percentage of the team"
+    archive: false
+    secret: false
+
+  team_maxLandmines:
+    type: int
+    default: 10
+    range: [0, 100]
+    category: teams
+    description: "Landmines a team may have on the map at once"
+    archive: false
+    secret: false
+
+  team_riflegrenades:
+    type: bool
+    default: 1
+    category: teams
+    description: "Allow rifle grenades at all"
+    archive: false
+    secret: false
+
+  team_maxAirstrikes:
+    type: float
+    default: 0.0
+    range: [0.0, 60.0]
+    category: teams
+    description: "Airstrikes per team per minute; 0 = no limit"
+    archive: false
+    secret: false
+
+  team_maxArtillery:
+    type: float
+    default: 0.0
+    range: [0.0, 60.0]
+    category: teams
+    description: "Artillery strikes per team per minute; 0 = no limit"
+    archive: false
+    secret: false
+
+  g_heavyWeaponRestriction:
+    type: int
+    default: 100
+    range: [0, 100]
+    category: teams
+    description: "Percentage of a team that may carry heavy weapons"
+    archive: false
+    secret: false
+
+  team_maxplayers:
+    type: int
+    default: 0
+    range: [0, 64]
+    category: teams
+    description: "Maximum players per team; 0 = unlimited"
+    archive: false
+    secret: false
+
+  team_nocontrols:
+    type: bool
+    default: 1
+    category: teams
+    description: "Disable team captain controls (lock, invite, ready for the team)"
+    archive: false
+    secret: false
+
+  g_maxGameClients:
+    type: int
+    default: 0
+    range: [0, 64]
+    category: teams
+    description: "Maximum players in teams (rest must spectate); 0 = no limit (latched)"
+    archive: false
+    secret: false
+
+  g_teamForceBalance:
+    type: bool
+    default: 0
+    category: teams
+    description: "Only allow joining the team with fewer players"
+    archive: false
+    secret: false
+
+  g_noTeamSwitching:
+    type: bool
+    default: 0
+    category: teams
+    description: "Players cannot switch team once they joined one"
+    archive: false
+    secret: false
+
+  g_autoFireteams:
+    type: enum
+    default: "1"
+    options:
+      - { value: "0", label: "Off" }
+      - { value: "1", label: "Offer to join a fireteam" }
+      - { value: "2", label: "Join a fireteam automatically" }
+    category: teams
+    description: "Automatic fireteam assignment"
+    archive: false
+    secret: false
+
+  # ---------------------------------------------------------------------------
+  # Voting
+  # Callvote permissions and vote rules
+  # ---------------------------------------------------------------------------
+  vote_limit:
+    type: int
+    default: 5
+    range: [0, 100]
+    category: voting
+    description: "Votes a player may call per map"
+    archive: false
+    secret: false
+
+  vote_percent:
+    type: int
+    default: 50
+    range: [1, 100]
+    category: voting
+    description: "Percentage of yes votes needed to pass"
+    archive: false
+    secret: false
+
+  g_voting:
+    type: bitmask
+    default: 0
+    flags:
+      - { value: 1, label: "Count only players who voted, not all players" }
+      - { value: 2, label: "Passed votes do not count against vote_limit" }
+      - { value: 4, label: "Show who called the vote" }
+    category: voting
+    description: "Vote counting behaviour"
+    archive: false
+    secret: false
+
+  vote_allow_antilag:
+    type: bool
+    default: 1
+    category: voting
+    description: "Allow votes for turning antilag on/off"
+    archive: false
+    secret: false
+
+  vote_allow_balancedteams:
+    type: bool
+    default: 1
+    category: voting
+    description: "Allow votes for toggling balanced teams"
+    archive: false
+    secret: false
+
+  vote_allow_cointoss:
+    type: bool
+    default: 1
+    category: voting
+    description: "Allow votes for a coin toss"
+    archive: false
+    secret: false
+
+  vote_allow_config:
+    type: bool
+    default: 1
+    category: voting
+    description: "Allow votes for loading a server config"
+    archive: false
+    secret: false
+
+  vote_allow_friendlyfire:
+    type: bool
+    default: 1
+    category: voting
+    description: "Allow votes for toggling friendly fire"
+    archive: false
+    secret: false
+
+  vote_allow_gametype:
+    type: bool
+    default: 1
+    category: voting
+    description: "Allow votes for changing the game type"
+    archive: false
+    secret: false
+
+  vote_allow_kick:
+    type: bool
+    default: 1
+    category: voting
+    description: "Allow votes for kicking a player"
+    archive: false
+    secret: false
+
+  vote_allow_map:
+    type: bool
+    default: 1
+    category: voting
+    description: "Allow votes for changing the map"
+    archive: false
+    secret: false
+
+  vote_allow_maprestart:
+    type: bool
+    default: 1
+    category: voting
+    description: "Allow votes for restarting the map"
+    archive: false
+    secret: false
+
+  vote_allow_matchreset:
+    type: bool
+    default: 1
+    category: voting
+    description: "Allow votes for resetting the match"
+    archive: false
+    secret: false
+
+  vote_allow_mutespecs:
+    type: bool
+    default: 1
+    category: voting
+    description: "Allow votes for muting spectators"
+    archive: false
+    secret: false
+
+  vote_allow_muting:
+    type: bool
+    default: 1
+    category: voting
+    description: "Allow votes for muting a player"
+    archive: false
+    secret: false
+
+  vote_allow_nextcampaign:
+    type: bool
+    default: 1
+    category: voting
+    description: "Allow votes for skipping to the next campaign"
+    archive: false
+    secret: false
+
+  vote_allow_nextmap:
+    type: bool
+    default: 1
+    category: voting
+    description: "Allow votes for skipping to the next map"
+    archive: false
+    secret: false
+
+  vote_allow_poll:
+    type: bool
+    default: 1
+    category: voting
+    description: "Allow votes for free-text polls"
+    archive: false
+    secret: false
+
+  vote_allow_referee:
+    type: bool
+    default: 0
+    category: voting
+    description: "Allow votes for making a player referee"
+    archive: false
+    secret: false
+
+  vote_allow_restartcampaign:
+    type: bool
+    default: 1
+    category: voting
+    description: "Allow votes for restarting the campaign"
+    archive: false
+    secret: false
+
+  vote_allow_shuffleteams:
+    type: bool
+    default: 1
+    category: voting
+    description: "Allow votes for shuffling teams (with restart)"
+    archive: false
+    secret: false
+
+  vote_allow_shuffleteams_norestart:
+    type: bool
+    default: 1
+    category: voting
+    description: "Allow votes for shuffling teams without restart"
+    archive: false
+    secret: false
+
+  vote_allow_surrender:
+    type: bool
+    default: 1
+    category: voting
+    description: "Allow votes for surrendering"
+    archive: false
+    secret: false
+
+  vote_allow_swapteams:
+    type: bool
+    default: 1
+    category: voting
+    description: "Allow votes for swapping teams"
+    archive: false
+    secret: false
+
+  vote_allow_timelimit:
+    type: bool
+    default: 0
+    category: voting
+    description: "Allow votes for changing the time limit"
+    archive: false
+    secret: false
+
+  vote_allow_warmupdamage:
+    type: bool
+    default: 1
+    category: voting
+    description: "Allow votes for changing warmup damage"
+    archive: false
+    secret: false
+
+  # ---------------------------------------------------------------------------
+  # Maps & Campaign
+  # Game type, campaigns, map configs and map voting
+  # ---------------------------------------------------------------------------
+  g_gametype:
+    type: enum
+    default: "4"
+    options:
+      - { value: "2", label: "Objective (single map)" }
+      - { value: "3", label: "Stopwatch" }
+      - { value: "4", label: "Campaign" }
+      - { value: "5", label: "Last Man Standing" }
+      - { value: "6", label: "Map voting" }
+    category: maps
+    description: "Game type (latched: applies at next map load)"
+    archive: false
+    secret: false
+
+  g_campaignFile:
+    type: string
+    default: ""
+    category: maps
+    description: "Campaign file to load; empty = the bundled campaigns"
+    archive: false
+    secret: false
+
+  g_mapConfigs:
+    type: string
+    default: ""
+    category: maps
+    description: "Folder with per-map configs (<mapname>.cfg run at map load); empty = off"
+    archive: false
+    secret: false
+
+  g_mapScriptDirectory:
+    type: string
+    default: "mapscripts"
+    category: maps
+    description: "Folder with replacement map scripts"
+    archive: false
+    secret: false
+
+  g_mapVoteFlags:
+    type: bitmask
+    default: 0
+    flags:
+      - { value: 1, label: "Tie: the less-played map wins" }
+      - { value: 4, label: "Players may vote for several maps" }
+      - { value: 16, label: "Allow a nextmap vote in map-voting mode" }
+    category: maps
+    description: "Map voting behaviour (game type 6)"
+    archive: false
+    secret: false
+
+  g_maxMapsVotedFor:
+    type: int
+    default: 6
+    range: [1, 32]
+    category: maps
+    description: "Maps offered in the end-of-map vote"
+    archive: false
+    secret: false
+
+  g_minMapAge:
+    type: int
+    default: 3
+    range: [0, 100]
+    category: maps
+    description: "Maps that must be played before a map can be offered again"
+    archive: false
+    secret: false
+
+  g_excludedMaps:
+    type: string
+    default: ""
+    category: maps
+    description: "Maps never offered in the map vote, colon-separated (e.g. :map1:map2:)"
+    archive: false
+    secret: false
+
+  # A rotation helper rather than a setting: map cycles in server.cfg
+  # chain `set dN "map x; set nextmap vstr dN+1"`. Offered so a cfg
+  # with a plain `set nextmap ...` is not flagged as unknown; the
+  # builder cannot model the vstr chain itself.
+  nextmap:
+    type: string
+    default: ""
+    category: maps
+    description: "Command run when the map ends (map rotation, e.g. \"vstr d2\"); campaigns and map voting set it themselves"
+    archive: false
+    secret: false
+
+  # ---------------------------------------------------------------------------
+  # XP, Skills & Ratings
+  # XP, skill levels, skill rating, prestige, XP save and the database
+  # ---------------------------------------------------------------------------
+  skill_soldier:
+    type: string
+    default: "20 50 90 140"
+    category: progress
+    description: "XP needed for soldier skill levels 1-4 (four numbers)"
+    archive: false
+    secret: false
+
+  skill_medic:
+    type: string
+    default: "20 50 90 140"
+    category: progress
+    description: "XP needed for medic skill levels 1-4"
+    archive: false
+    secret: false
+
+  skill_engineer:
+    type: string
+    default: "20 50 90 140"
+    category: progress
+    description: "XP needed for engineer skill levels 1-4"
+    archive: false
+    secret: false
+
+  skill_fieldops:
+    type: string
+    default: "20 50 90 140"
+    category: progress
+    description: "XP needed for field ops skill levels 1-4"
+    archive: false
+    secret: false
+
+  skill_covertops:
+    type: string
+    default: "20 50 90 140"
+    category: progress
+    description: "XP needed for covert ops skill levels 1-4"
+    archive: false
+    secret: false
+
+  skill_battlesense:
+    type: string
+    default: "20 50 90 140"
+    category: progress
+    description: "XP needed for battle sense levels 1-4"
+    archive: false
+    secret: false
+
+  skill_lightweapons:
+    type: string
+    default: "20 50 90 140"
+    category: progress
+    description: "XP needed for light weapons levels 1-4"
+    archive: false
+    secret: false
+
+  g_resetXPMapCount:
+    type: int
+    default: 0
+    range: [0, 100]
+    category: progress
+    description: "Reset XP after this many maps (with g_mapConfigs); 0 = never"
+    archive: false
+    secret: false
+
+  g_skillRating:
+    type: enum
+    default: "2"
+    options:
+      - { value: "0", label: "Off" }
+      - { value: "1", label: "On" }
+      - { value: "2", label: "On, map side bias taken into account" }
+    category: progress
+    description: "Skill rating system (latched, needs the database)"
+    archive: false
+    secret: false
+
+  g_prestige:
+    type: bool
+    default: 1
+    category: progress
+    description: "Prestige system (latched, needs the database)"
+    archive: false
+    secret: false
+
+  g_xpSaver:
+    type: bitmask
+    default: 0
+    flags:
+      - { value: 1, label: "Save XP on disconnect" }
+      - { value: 2, label: "Do not reset on map restart" }
+      - { value: 4, label: "Never reset" }
+      - { value: 8, label: "Disconnect a duplicate GUID" }
+      - { value: 16, label: "Not in stopwatch" }
+      - { value: 32, label: "Import old .xp files" }
+    category: progress
+    description: "Keep players' XP across reconnects (needs the database)"
+    archive: false
+    secret: false
+
+  g_xpSaverMaxAge:
+    type: int
+    default: 86400
+    range: [0, 31536000]
+    category: progress
+    description: "Seconds saved XP is kept"
+    archive: false
+    secret: false
+
+  g_countryflags:
+    type: bitmask
+    default: 1
+    flags:
+      - { value: 1, label: "Show country flags (GeoIP)" }
+      - { value: 2, label: "Name the country in the connect message" }
+    category: progress
+    description: "GeoIP country flags (latched)"
+    archive: false
+    secret: false
+
+  db_mode:
+    type: enum
+    default: "2"
+    options:
+      - { value: "0", label: "Off" }
+      - { value: "1", label: "In memory" }
+      - { value: "2", label: "File" }
+    category: progress
+    description: "SQLite database for rating, prestige and XP save (latched)"
+    archive: false
+    secret: false
+
+  db_uri:
+    type: string
+    default: "etl.db"
+    category: progress
+    description: "Database file name below fs_homepath; must end in .db (latched)"
+    archive: false
+    secret: false
+
+  # ---------------------------------------------------------------------------
+  # Logging, Demos & IRC
+  # Game log, console log, server demos, ETLTV and IRC
+  # ---------------------------------------------------------------------------
+  g_log:
+    type: string
+    default: ""
+    category: logging
+    description: "Game log file (kills, chat, events); empty = no game log"
+    archive: false
+    secret: false
+
+  g_logSync:
+    type: bool
+    default: 0
+    category: logging
+    description: "Write the game log unbuffered (needed for live log readers)"
+    archive: false
+    secret: false
+
+  g_logTimestamp:
+    type: bool
+    default: 1
+    category: logging
+    description: "Prefix game log lines with a timestamp"
+    archive: false
+    secret: false
+
+  logfile:
+    type: enum
+    default: "0"
+    options:
+      - { value: "0", label: "Off" }
+      - { value: "1", label: "Buffered" }
+      - { value: "2", label: "Flush every line" }
+    category: logging
+    description: "Console log etconsole.log"
+    archive: false
+    secret: false
+
+  sv_autoDemo:
+    type: enum
+    default: "0"
+    options:
+      - { value: "0", label: "Off" }
+      - { value: "1", label: "Always record" }
+      - { value: "2", label: "Record only while players are on" }
+    category: logging
+    description: "Automatic server-side demo recording"
+    archive: false
+    secret: false
+
+  sv_demopath:
+    type: string
+    default: ""
+    category: logging
+    description: "Folder for server demos; empty = demos/"
+    archive: false
+    secret: false
+
+  sv_demoTolerant:
+    type: bool
+    default: 0
+    category: logging
+    description: "Keep playing a server demo after recoverable errors"
+    archive: false
+    secret: false
+
+  sv_etltv_maxslaves:
+    type: int
+    default: 0
+    range: [0, 64]
+    category: logging
+    description: "ETLTV slave servers allowed to connect; 0 = none"
+    archive: false
+    secret: false
+
+  sv_etltv_password:
+    type: string
+    default: ""
+    category: logging
+    description: "Password ETLTV slaves need; without one no slave can connect"
+    archive: false
+    secret: true
+
+  sv_etltv_clientname:
+    type: string
+    default: "ETLTV"
+    category: logging
+    description: "Name of the ETLTV client"
+    archive: false
+    secret: false
+
+  sv_etltv_delay:
+    type: int
+    default: 0
+    range: [0, 3600]
+    category: logging
+    description: "Delay of the ETLTV feed in seconds (startup only)"
+    archive: false
+    secret: false
+
+  sv_etltv_zoneMegs:
+    type: int
+    default: 24
+    range: [1, 1024]
+    category: logging
+    description: "Memory (MB) for the delayed ETLTV feed (startup only)"
+    archive: false
+    secret: false
+
+  sv_etltv_autorecord:
+    type: bool
+    default: 0
+    category: logging
+    description: "ETLTV slave: record the feed automatically"
+    archive: false
+    secret: false
+
+  sv_etltv_autoplay:
+    type: bool
+    default: 0
+    category: logging
+    description: "ETLTV: play recorded demos automatically"
+    archive: false
+    secret: false
+
+  sv_etltv_netblast:
+    type: bool
+    default: 1
+    category: logging
+    description: "Send all ETLTV message fragments at once"
+    archive: false
+    secret: false
+
+  g_etltv_flags:
+    type: bitmask
+    default: 3
+    flags:
+      - { value: 1, label: "ETLTV clients cannot join a team" }
+      - { value: 2, label: "ETLTV clients become shoutcasters" }
+    category: logging
+    description: "How ETLTV clients are treated"
+    archive: false
+    secret: false
+
+  irc_mode:
+    type: bitmask
+    default: 0
+    flags:
+      - { value: 1, label: "Connect automatically" }
+      - { value: 2, label: "Override the nickname automatically when taken" }
+      - { value: 4, label: "Mute the channel" }
+      - { value: 8, label: "Relay channel messages to the in-game chat" }
+    category: logging
+    description: "Built-in IRC client of the server"
+    archive: false
+    secret: false
+
+  irc_server:
+    type: string
+    default: "irc.libera.chat"
+    category: logging
+    description: "IRC server"
+    archive: false
+    secret: false
+
+  irc_port:
+    type: int
+    default: 6667
+    range: [1, 65535]
+    category: logging
+    description: "IRC server port"
+    archive: false
+    secret: false
+
+  irc_channel:
+    type: string
+    default: "etlegacy"
+    category: logging
+    description: "IRC channel (without #)"
+    archive: false
+    secret: false
+
+  irc_nickname:
+    type: string
+    default: "ETLClient"
+    category: logging
+    description: "IRC nickname"
+    archive: false
+    secret: false
+
+  irc_kick_rejoin:
+    type: bool
+    default: 0
+    category: logging
+    description: "Rejoin the channel after being kicked"
+    archive: false
+    secret: false
+
+  irc_reconnect_delay:
+    type: int
+    default: 100
+    range: [5, 3600]
+    category: logging
+    description: "Seconds before reconnecting to IRC (at least 5)"
+    archive: false
+    secret: false
+
+  # ---------------------------------------------------------------------------
+  # Downloads
+  # Pure server check and client downloads
+  # ---------------------------------------------------------------------------
+  sv_pure:
+    type: bool
+    default: 1
+    category: downloads
+    description: "Pure server: clients may only use pk3 files the server has"
+    archive: false
+    secret: false
+
+  sv_allowDownload:
+    type: bool
+    default: 1
+    category: downloads
+    description: "Let clients download missing pk3 files from the server"
+    archive: false
+    secret: false
+
+  sv_dlRate:
+    type: int
+    default: 100
+    range: [0, 100000]
+    category: downloads
+    description: "Upper limit for in-game downloads in kB/s across all clients; 0 = unlimited"
+    archive: false
+    secret: false
+
+  sv_dl_timeout:
+    type: int
+    default: 300
+    range: [10, 3600]
+    category: downloads
+    description: "Seconds a client has to download its files"
+    archive: false
+    secret: false
+
+  sv_wwwDownload:
+    type: bool
+    default: 0
+    category: downloads
+    description: "Redirect downloads to a web server (sv_wwwBaseURL)"
+    archive: false
+    secret: false
+
+  sv_wwwBaseURL:
+    type: string
+    default: ""
+    category: downloads
+    description: "Base URL of the HTTP download mirror (without fs_game folder)"
+    archive: false
+    secret: false
+
+  sv_wwwFallbackURL:
+    type: string
+    default: ""
+    category: downloads
+    description: "URL clients are sent to when the HTTP download fails"
+    archive: false
+    secret: false
+
+  sv_wwwDlDisconnected:
+    type: bool
+    default: 0
+    category: downloads
+    description: "Clients disconnect while downloading over HTTP (frees the slot)"
+    archive: false
+    secret: false
+
+  # ---------------------------------------------------------------------------
+  # Bots (Omni-bot)
+  # Omni-bot
+  # ---------------------------------------------------------------------------
+  omnibot_enable:
+    type: bool
+    default: 0
+    category: bots
+    description: "Load Omni-bot (bots are then added with the bot commands)"
+    archive: false
+    secret: false
+
+  omnibot_path:
+    type: string
+    default: "legacy/omni-bot"
+    category: bots
+    description: "Folder of the Omni-bot library and data"
+    archive: false
+    secret: false
+
+  omnibot_flags:
+    type: bitmask
+    default: 0
+    flags:
+      - { value: 1, label: "No XP save for bots" }
+      - { value: 2, label: "Bots do not mount tanks" }
+      - { value: 4, label: "Bots do not mount emplaced guns" }
+      - { value: 8, label: "Do not count bots in the server browser" }
+      - { value: 16, label: "Bots gib wounded enemies" }
+      - { value: 32, label: "Bots trigger team and spotted mines" }
+      - { value: 64, label: "Bots may shove" }
+    category: bots
+    description: "Omni-bot behaviour"
+    archive: false
+    secret: false
+
+  g_allowBotSwap:
+    type: bool
+    default: 0
+    category: bots
+    description: "Players may take over a bot they spectate on their team"
+    archive: false
+    secret: false
+
+  # ---------------------------------------------------------------------------
+  # Engine, Lua & Debug
+  # Memory, watchdog, Lua, server time and ETLegacy debug switches
+  # ---------------------------------------------------------------------------
+  com_hunkMegs:
+    type: int
+    default: 128
+    range: [1, 2048]
+    category: system
+    description: "Hunk memory in MB (latched: command line)"
+    archive: false
+    secret: false
+
+  com_zoneMegs:
+    type: int
+    default: 24
+    range: [1, 1024]
+    category: system
+    description: "Zone memory in MB, dedicated default 24 (latched: command line)"
+    archive: false
+    secret: false
+
+  com_watchdog:
+    type: int
+    default: 60
+    range: [0, 3600]
+    category: system
+    description: "Seconds an idle dedicated server may run without a map before the watchdog runs com_watchdog_cmd; 0 = off"
+    archive: false
+    secret: false
+
+  com_watchdog_cmd:
+    type: string
+    default: ""
+    category: system
+    description: "Command the watchdog runs; empty = quit (let your service manager restart the server)"
+    archive: false
+    secret: false
+
+  com_ansiColor:
+    type: bool
+    default: 1
+    category: system
+    description: "Colour codes as ANSI colours in the server console/terminal"
+    archive: false
+    secret: false
+
+  lua_modules:
+    type: string
+    default: ""
+    category: system
+    description: "Lua modules to load, space-separated (paths relative to fs_game)"
+    archive: false
+    secret: false
+
+  lua_allowedModules:
+    type: string
+    default: ""
+    category: system
+    description: "SHA-1 checksums of the Lua modules allowed to load; empty = all"
+    archive: false
+    secret: false
+
+  sv_serverTimeReset:
+    type: bool
+    default: 0
+    category: system
+    description: "Reset the server time on every map change"
+    archive: false
+    secret: false
+
+  developer:
+    type: bool
+    default: 0
+    category: system
+    description: "Developer messages in the console (very verbose)"
+    archive: false
+    secret: false
+
+  g_debugMove:
+    type: enum
+    default: "0"
+    options:
+      - { value: "0", label: "Off" }
+      - { value: "1", label: "Movement details" }
+      - { value: "2", label: "Extra details" }
+    category: system
+    description: "Debug: log player movement"
+    archive: false
+    secret: false
+
+  g_debugAlloc:
+    type: bool
+    default: 0
+    category: system
+    description: "Debug: log game memory allocations"
+    archive: false
+    secret: false
+
+  g_debugBullets:
+    type: int
+    default: 0
+    range: [-2, 3]
+    category: system
+    description: "Debug: draw bullet traces/hitboxes (1 trail, 2 hitbox, 3 both, -2 non-players)"
+    archive: false
+    secret: false
+
+  g_debugPlayerHitboxes:
+    type: bitmask
+    default: 0
+    flags:
+      - { value: 1, label: "Hitbox at end of frame" }
+      - { value: 2, label: "Hitbox at client think" }
+      - { value: 4, label: "Collision box" }
+    category: system
+    description: "Debug: draw player hitboxes"
+    archive: false
+    secret: false
+
+  g_debugForSingleClient:
+    type: int
+    default: -1
+    range: [-1, 63]
+    category: system
+    description: "Debug: restrict debug output to this client slot; -1 = all"
+    archive: false
+    secret: false
+
+  g_debugevents:
+    type: bool
+    default: 0
+    category: system
+    description: "Debug: log entity events"
+    archive: false
+    secret: false
+
+  g_debugSkills:
+    type: enum
+    default: "0"
+    options:
+      - { value: "0", label: "Off" }
+      - { value: "1", label: "Skill XP to console" }
+      - { value: "2", label: "Skill XP to console and log" }
+    category: system
+    description: "Debug: log skill XP gains"
+    archive: false
+    secret: false
+
+  sv_padPackets:
+    type: int
+    default: 0
+    range: [0, 1000]
+    category: system
+    description: "Debug: pad every snapshot with this many bytes"
+    archive: false
+    secret: false
+
+  sv_showAverageBPS:
+    type: bool
+    default: 0
+    category: system
+    description: "Debug: print average bandwidth per client"
+    archive: false
+    secret: false
+
+  sv_etltv_shownet:
+    type: bool
+    default: 0
+    category: system
+    description: "Debug: print ETLTV network traffic"
+    archive: false
     secret: false
 
   # ---------------------------------------------------------------------------
   # Hitbox / Combat (VanguardMod-specific)
+  # vanguard_hitbox_mode and the vanguard_dmg_* multipliers were added in 0.6
+  # (mod v0.3.3, src/game/g_vanguard.c). The multipliers only apply while
+  # vanguard_hitbox_mode is 1, hence their `requires`.
   # ---------------------------------------------------------------------------
+  vanguard_hitbox_mode:
+    type: bool
+    default: 1
+    category: hitbox
+    description: "Multi-region hit detection; 0 = stock ETLegacy hit detection (latched: next map)"
+    archive: false
+    secret: false
+    since_version: "v0.3.3"
+
   vanguard_hitbox_strict:
     type: bool
     default: 1
@@ -266,8 +2389,130 @@ cvars:
     archive: false
     secret: false
 
+  vanguard_dmg_head:
+    type: float
+    default: 2.0
+    range: [0.0, 10.0]
+    category: hitbox
+    description: "Damage multiplier for hits on the head"
+    archive: false
+    secret: false
+    since_version: "v0.3.3"
+    requires:
+      - { cvar: vanguard_hitbox_mode, value: 1 }
+
+  vanguard_dmg_chest:
+    type: float
+    default: 1.3
+    range: [0.0, 10.0]
+    category: hitbox
+    description: "Damage multiplier for hits on the chest"
+    archive: false
+    secret: false
+    since_version: "v0.3.3"
+    requires:
+      - { cvar: vanguard_hitbox_mode, value: 1 }
+
+  vanguard_dmg_gut:
+    type: float
+    default: 1.1
+    range: [0.0, 10.0]
+    category: hitbox
+    description: "Damage multiplier for hits on the gut"
+    archive: false
+    secret: false
+    since_version: "v0.3.3"
+    requires:
+      - { cvar: vanguard_hitbox_mode, value: 1 }
+
+  vanguard_dmg_groin:
+    type: float
+    default: 1.2
+    range: [0.0, 10.0]
+    category: hitbox
+    description: "Damage multiplier for hits on the groin"
+    archive: false
+    secret: false
+    since_version: "v0.3.3"
+    requires:
+      - { cvar: vanguard_hitbox_mode, value: 1 }
+
+  vanguard_dmg_shoulder_l:
+    type: float
+    default: 0.8
+    range: [0.0, 10.0]
+    category: hitbox
+    description: "Damage multiplier for hits on the left shoulder/arm"
+    archive: false
+    secret: false
+    since_version: "v0.3.3"
+    requires:
+      - { cvar: vanguard_hitbox_mode, value: 1 }
+
+  vanguard_dmg_shoulder_r:
+    type: float
+    default: 0.8
+    range: [0.0, 10.0]
+    category: hitbox
+    description: "Damage multiplier for hits on the right shoulder/arm"
+    archive: false
+    secret: false
+    since_version: "v0.3.3"
+    requires:
+      - { cvar: vanguard_hitbox_mode, value: 1 }
+
+  vanguard_dmg_knee_l:
+    type: float
+    default: 0.6
+    range: [0.0, 10.0]
+    category: hitbox
+    description: "Damage multiplier for hits on the left knee"
+    archive: false
+    secret: false
+    since_version: "v0.3.3"
+    requires:
+      - { cvar: vanguard_hitbox_mode, value: 1 }
+
+  vanguard_dmg_knee_r:
+    type: float
+    default: 0.6
+    range: [0.0, 10.0]
+    category: hitbox
+    description: "Damage multiplier for hits on the right knee"
+    archive: false
+    secret: false
+    since_version: "v0.3.3"
+    requires:
+      - { cvar: vanguard_hitbox_mode, value: 1 }
+
+  vanguard_dmg_legs:
+    type: float
+    default: 0.7
+    range: [0.0, 10.0]
+    category: hitbox
+    description: "Damage multiplier for hits on the legs"
+    archive: false
+    secret: false
+    since_version: "v0.3.3"
+    requires:
+      - { cvar: vanguard_hitbox_mode, value: 1 }
+
+  vanguard_dmg_default:
+    type: float
+    default: 1.0
+    range: [0.0, 10.0]
+    category: hitbox
+    description: "Damage multiplier for hits on the region with no specific multiplier"
+    archive: false
+    secret: false
+    since_version: "v0.3.3"
+    requires:
+      - { cvar: vanguard_hitbox_mode, value: 1 }
+
   # ---------------------------------------------------------------------------
   # Anti-Cheat / Dev
+  # ETLegacy anti-wallhack and VanguardMod diagnostics
+  # sv_wh_* need an engine built with FEATURE_ANTICHEAT (ETLegacy default: on).
   # ---------------------------------------------------------------------------
   vanguard_dev:
     type: bool
@@ -277,15 +2522,73 @@ cvars:
     archive: false
     secret: false
 
+  vanguard_perf_stats:
+    type: bool
+    default: 0
+    category: anticheat
+    description: "Print hit-test performance statistics once per second (not saved)"
+    archive: false
+    secret: false
+    since_version: "v0.7.1.1"
+
+  vanguard_diag_movement:
+    type: bool
+    default: 0
+    category: anticheat
+    description: "Reserved movement diagnostics switch (not saved)"
+    archive: false
+    secret: false
+    since_version: "v0.6.1"
+
+  sv_wh_active:
+    type: bool
+    default: 0
+    category: anticheat
+    description: "Engine anti-wallhack: hide players the client cannot see"
+    archive: false
+    secret: false
+
+  sv_wh_bbox_horz:
+    type: int
+    default: 60
+    range: [10, 200]
+    category: anticheat
+    description: "Horizontal size of the box used for the visibility check (player is 36)"
+    archive: false
+    secret: false
+    requires:
+      - { cvar: sv_wh_active, value: 1 }
+
+  sv_wh_bbox_vert:
+    type: int
+    default: 100
+    range: [10, 200]
+    category: anticheat
+    description: "Vertical size of the box used for the visibility check (player is 72)"
+    archive: false
+    secret: false
+    requires:
+      - { cvar: sv_wh_active, value: 1 }
+
+  wh_check_fov:
+    type: bool
+    default: 0
+    category: anticheat
+    description: "Anti-wallhack also hides players outside the field of view"
+    archive: false
+    secret: false
+    requires:
+      - { cvar: sv_wh_active, value: 1 }
+
   # ---------------------------------------------------------------------------
   # Fun Mode (vg_fun) — VanguardMod public-server features.
   # Every vg_fun_* cvar is IGNORED while vg_fun=0 (cup-orthodox): the mod then
   # uses the engine values listed as defaults here. See vanguard
   # docs/VG_FUN_MODE.md. since_version = VanguardMod release.
-# Each vg_fun_* cvar declares `requires: vg_fun=1` so the validator warns
-# about a changed sub-cvar that the mod would silently ignore. Their
-# inactive value is the default (= engine value), so untouched sub-cvars
-# never warn, even in cup mode.
+  # Each vg_fun_* cvar declares `requires: vg_fun=1` so the validator warns
+  # about a changed sub-cvar that the mod would silently ignore. Their
+  # inactive value is the default (= engine value), so untouched sub-cvars
+  # never warn, even in cup mode.
   # ---------------------------------------------------------------------------
   vg_fun:
     type: bool
@@ -517,12 +2820,20 @@ cvars:
       - { cvar: vg_fun, value: 1 }
       - { cvar: vg_fun_doublejump, value: 1 }
 
+  # Bitmask since 0.6 (was int 0..31): one checkbox per class instead
+  # of adding up bit values by hand. Same values in the cfg.
   vg_fun_doublejump_classes:
-    type: int
+    type: bitmask
     default: 0
-    range: [0, 31]
+    flags:
+      - { value: 1, label: "Soldier" }
+      - { value: 2, label: "Medic" }
+      - { value: 4, label: "Engineer" }
+      - { value: 8, label: "Field ops" }
+      - { value: 16, label: "Covert ops" }
+    zero_label: "all classes"
     category: fun
-    description: "Classes allowed to double-jump: 0=all, else bitmask 1=soldier 2=medic 4=engineer 8=field-ops 16=covert-ops"
+    description: "Classes allowed to double-jump (0 = all classes)"
     archive: true
     secret: false
     since_version: "v0.7.2"
@@ -558,24 +2869,118 @@ cvars:
     requires:
       - { cvar: vg_fun, value: 1 }
 
+  # Throwing knives (mod v0.9.0, g_vg_throwknife.c). The sub-cvars are only
+  # read while fun mode AND vg_fun_throwknives are on; the mod clamps the
+  # values to the ranges given here.
+
+  vg_fun_throwknives:
+    type: bool
+    default: 0
+    category: fun
+    description: "Throwing knives (weapalt with the knife)"
+    archive: false
+    secret: false
+    since_version: "v0.9.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_throwknives_count:
+    type: int
+    default: 3
+    range: [0, 20]
+    category: fun
+    description: "Knives per life (refilled on spawn and revive)"
+    archive: false
+    secret: false
+    since_version: "v0.9.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_throwknives, value: 1 }
+
+  vg_fun_throwknives_damage:
+    type: int
+    default: 50
+    range: [1, 500]
+    category: fun
+    description: "Damage per thrown-knife hit"
+    archive: false
+    secret: false
+    since_version: "v0.9.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_throwknives, value: 1 }
+
+  vg_fun_throwknives_speed:
+    type: int
+    default: 1500
+    range: [300, 3000]
+    category: fun
+    description: "Launch speed in units per second"
+    archive: false
+    secret: false
+    since_version: "v0.9.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_throwknives, value: 1 }
+
+  vg_fun_throwknives_classes:
+    type: bitmask
+    default: 0
+    flags:
+      - { value: 1, label: "Soldier" }
+      - { value: 2, label: "Medic" }
+      - { value: 4, label: "Engineer" }
+      - { value: 8, label: "Field ops" }
+      - { value: 16, label: "Covert ops" }
+    zero_label: "all classes"
+    category: fun
+    description: "Classes that may throw knives"
+    archive: false
+    secret: false
+    since_version: "v0.9.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_throwknives, value: 1 }
+
+  vg_fun_throwknives_lifetime:
+    type: int
+    default: 30
+    range: [5, 300]
+    category: fun
+    description: "Seconds until a thrown knife disappears"
+    archive: false
+    secret: false
+    since_version: "v0.9.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_throwknives, value: 1 }
+
   # ---------------------------------------------------------------------------
-  # WolfGuard (server-side anti-cheat, phase 1 — VanguardMod v0.8.0)
+  # WolfGuard (server-side anti-cheat — VanguardMod v0.8.0+)
+  # v0.9.0 added the enforcement path: wg_announce, wg_appeal_url,
+  # wg_bridge, wg_bridge_secret and wg_cvarrules. wg_bridge,
+  # wg_bridge_secret and wg_appeal_url are CVAR_INIT: they only take
+  # effect from the command line or a cfg that runs before the first
+  # map loads (the usual `+exec server.cfg`), never via rcon later.
+  # wg_agent / wg_proof are ROM serverinfo keys -> not_configurable.
   # ---------------------------------------------------------------------------
-  # Phase 1 only *observes*: it records and logs, it never kicks or bans.
-  # Both cvars are deliberately NOT archived by the mod (no CVAR_ARCHIVE),
+  # Phase 1 (v0.8.0, wg_telemetry + wg_checks) only *observes*: it records
+  # and logs, it never kicks or bans.
+  # Both phase-1 cvars are deliberately NOT archived by the mod (no CVAR_ARCHIVE),
   # so they belong in server.cfg — `archive: false` makes the generator
   # write `set` instead of `seta` to match. No master switch exists
   # (there is no vg_wolfguard), hence no `requires`.
   # The mod's read-only status key `wg_integrity` (SERVERINFO|ROM, set by
-  # the game to "ok" / "weak:<cvars>") is intentionally NOT listed: it is
-  # not a config option and setting it in a cfg has no effect.
-  # `wg_telemetry_salt` is ALSO deliberately absent: it is a per-server
-  # secret the server generates on first start and stores itself (key
-  # for the GUID hashes in telemetry). A builder-generated cfg or profile
-  # would hand the same salt to many servers and defeat its purpose. An
-  # imported cfg that sets it gets an "unknown cvar" warning; the GUI
-  # drops unknown cvars on import and profiles reject them, so it can
-  # never end up in a generated cfg or preset.
+  # the game to "ok" / "weak:<cvars>") is intentionally NOT a cvar entry:
+  # it is not a config option and setting it in a cfg has no effect.
+  # `wg_telemetry_salt` is ALSO deliberately not an entry: it is a
+  # per-server secret the server generates on first start and stores
+  # itself (key for the GUID hashes in telemetry). A builder-generated
+  # cfg or profile would hand the same salt to many servers and defeat
+  # its purpose. Since 0.6 both are listed under `not_configurable` at
+  # the end of this file, so an imported cfg that sets them gets a
+  # "cannot be set from a cfg" warning; the GUI drops them on import and
+  # profiles reject them, so they never end up in a generated cfg.
 
   # Enum rather than int so the validator rejects e.g. 3 and the tooltip
   # shows what each level records. Values are strings ("0"/"1"/"2")
@@ -602,6 +3007,150 @@ cvars:
     archive: false
     secret: false
     since_version: "v0.8.0"
+
+  wg_announce:
+    type: enum
+    default: "1"
+    options:
+      - { value: "0", label: "Never" }
+      - { value: "1", label: "Temporary and global bans" }
+      - { value: "2", label: "Bans and kicks" }
+    category: wolfguard
+    description: "Chat line when WolfGuard removes a player"
+    archive: false
+    secret: false
+    since_version: "v0.9.0"
+
+  wg_appeal_url:
+    type: string
+    default: "https://vanguardmod.com/bans/"
+    category: wolfguard
+    description: "Start of the appeal link in ban messages (http(s), max 64 chars; startup only)"
+    archive: false
+    secret: false
+    since_version: "v0.9.0"
+
+  wg_bridge:
+    type: string
+    default: ""
+    category: wolfguard
+    description: "Socket/pipe of the local WolfGuard agent; empty = bridge off (startup only)"
+    archive: false
+    secret: false
+    since_version: "v0.9.0"
+
+  wg_bridge_secret:
+    type: string
+    default: ""
+    category: wolfguard
+    description: "Path of the bridge secret file; empty = bridge.secret next to the socket (startup only)"
+    archive: false
+    secret: false
+    since_version: "v0.9.0"
+
+  wg_cvarrules:
+    type: string
+    default: ""
+    category: wolfguard
+    description: "Client cvar rule set applied per map: empty = cup set on cup servers, <name> = configs/vanguard_cvarrules_<name>.cfg, off = none"
+    archive: false
+    secret: false
+    since_version: "v0.9.0"
+
+
+# =============================================================================
+# Cvars that exist but cannot be set from a server.cfg (0.6)
+# -----------------------------------------------------------------------------
+# Not editable in the GUI. The validator reports a line that sets one
+# of them as "cannot be set from a cfg: <reason>" (warning) instead of
+# the generic "unknown cvar", so the admin knows why it does nothing.
+# Sources: CVAR_ROM / CVAR_INIT / CVAR_CHEAT flags in the VanguardMod
+# source (ETLegacy 2.83.2 base). wg_telemetry_salt: see the WolfGuard
+# section above.
+# =============================================================================
+not_configurable:
+  # Read-only status / bookkeeping (CVAR_ROM)
+  gamename: "read-only status cvar (CVAR_ROM), set by the server itself"
+  gamedate: "read-only status cvar (CVAR_ROM), set by the server itself"
+  g_restarted: "read-only status cvar (CVAR_ROM), set by the server itself"
+  sv_mapname: "read-only status cvar (CVAR_ROM), set by the server itself"
+  mapname: "read-only status cvar (CVAR_ROM), set by the server itself"
+  g_oss: "read-only status cvar (CVAR_ROM), set by the server itself"
+  gamestate: "read-only status cvar (CVAR_ROM), set by the server itself"
+  g_swapteams: "read-only status cvar (CVAR_ROM), set by the server itself"
+  g_needpass: "read-only status cvar (CVAR_ROM), set by the server itself"
+  g_balancedteams: "read-only status cvar (CVAR_ROM), set by the server itself"
+  voteFlags: "read-only status cvar (CVAR_ROM), set by the server itself"
+  g_voteFlags: "read-only status cvar (CVAR_ROM), set by the server itself"
+  omnibot_playing: "read-only status cvar (CVAR_ROM), set by the server itself"
+  g_lms_currentMatch: "read-only status cvar (CVAR_ROM), set by the server itself"
+  g_axiswins: "read-only status cvar (CVAR_ROM), set by the server itself"
+  g_alliedwins: "read-only status cvar (CVAR_ROM), set by the server itself"
+  g_axismapxp: "read-only status cvar (CVAR_ROM), set by the server itself"
+  g_alliedmapxp: "read-only status cvar (CVAR_ROM), set by the server itself"
+  g_currentCampaign: "read-only status cvar (CVAR_ROM), set by the server itself"
+  g_currentCampaignMap: "read-only status cvar (CVAR_ROM), set by the server itself"
+  mod_version: "read-only status cvar (CVAR_ROM), set by the server itself"
+  mod_url: "read-only status cvar (CVAR_ROM), set by the server itself"
+  protocol: "read-only status cvar (CVAR_ROM), set by the server itself"
+  sv_serverid: "read-only status cvar (CVAR_ROM), set by the server itself"
+  sv_paks: "read-only status cvar (CVAR_ROM), set by the server itself"
+  sv_pakNames: "read-only status cvar (CVAR_ROM), set by the server itself"
+  sv_referencedPaks: "read-only status cvar (CVAR_ROM), set by the server itself"
+  sv_referencedPakNames: "read-only status cvar (CVAR_ROM), set by the server itself"
+  sv_mapChecksum: "read-only status cvar (CVAR_ROM), set by the server itself"
+  sv_demoState: "read-only status cvar (CVAR_ROM), set by the server itself"
+  sv_democlients: "read-only status cvar (CVAR_ROM), set by the server itself"
+  sv_running: "read-only status cvar (CVAR_ROM), set by the server itself"
+  sv_paused: "read-only status cvar (CVAR_ROM), set by the server itself"
+  com_pid: "read-only status cvar (CVAR_ROM), set by the server itself"
+  ettv_queue_ms: "read-only status cvar (CVAR_ROM), set by the server itself"
+  wg_integrity: "read-only status cvar (CVAR_ROM), set by the server itself"
+  wg_agent: "read-only status cvar (CVAR_ROM), set by the server itself"
+  wg_proof: "read-only status cvar (CVAR_ROM), set by the server itself"
+  sv_cheats: "read-only (CVAR_ROM); cheats are enabled by loading the map with devmap"
+  g_minGameClients: "set by the game itself (number of players not ready yet)"
+  # Command line only (CVAR_INIT, created before any cfg runs)
+  dedicated: "CVAR_INIT: only settable on the server command line (+set ...)"
+  fs_game: "CVAR_INIT: only settable on the server command line (+set ...)"
+  fs_basepath: "CVAR_INIT: only settable on the server command line (+set ...)"
+  fs_homepath: "CVAR_INIT: only settable on the server command line (+set ...)"
+  fs_basegame: "CVAR_INIT: only settable on the server command line (+set ...)"
+  sv_master2: "CVAR_INIT: only settable on the server command line (+set ...)"
+  net_qport: "CVAR_INIT: only settable on the server command line (+set ...)"
+  com_pidfile: "CVAR_INIT: only settable on the server command line (+set ...)"
+  com_masterServer: "CVAR_INIT: only settable on the server command line (+set ...)"
+  com_motdServer: "CVAR_INIT: only settable on the server command line (+set ...)"
+  com_updateServer: "CVAR_INIT: only settable on the server command line (+set ...)"
+  com_downloadURL: "CVAR_INIT: only settable on the server command line (+set ...)"
+  # Cheat-protected debug cvars (CVAR_CHEAT)
+  g_synchronousClients: "cheat-protected (CVAR_CHEAT): only works with sv_cheats 1 (devmap)"
+  g_debugDamage: "cheat-protected (CVAR_CHEAT): only works with sv_cheats 1 (devmap)"
+  g_userAim: "cheat-protected (CVAR_CHEAT): only works with sv_cheats 1 (devmap)"
+  g_scriptName: "cheat-protected (CVAR_CHEAT): only works with sv_cheats 1 (devmap)"
+  g_debugConstruct: "cheat-protected (CVAR_CHEAT): only works with sv_cheats 1 (devmap)"
+  g_scriptDebug: "cheat-protected (CVAR_CHEAT): only works with sv_cheats 1 (devmap)"
+  g_scriptDebugLevel: "cheat-protected (CVAR_CHEAT): only works with sv_cheats 1 (devmap)"
+  g_scriptDebugTarget: "cheat-protected (CVAR_CHEAT): only works with sv_cheats 1 (devmap)"
+  g_movespeed: "cheat-protected (CVAR_CHEAT): only works with sv_cheats 1 (devmap)"
+  g_debugHitboxes: "cheat-protected (CVAR_CHEAT): only works with sv_cheats 1 (devmap)"
+  g_debuganim: "cheat-protected (CVAR_CHEAT): only works with sv_cheats 1 (devmap)"
+  net_dropsim: "cheat-protected (CVAR_CHEAT): only works with sv_cheats 1 (devmap)"
+  sv_packetloss: "cheat-protected (CVAR_CHEAT): only works with sv_cheats 1 (devmap)"
+  sv_packetdelay: "cheat-protected (CVAR_CHEAT): only works with sv_cheats 1 (devmap)"
+  # Internal state written by the game, the engine or referee/vote commands
+  g_currentRound: "internal match state, written by the game"
+  g_nextTimeLimit: "internal stopwatch state, written by the game"
+  g_userTimeLimit: "runtime override set by referee/vote commands; use timelimit instead"
+  g_userAlliedRespawnTime: "runtime override set by referee/vote commands; use g_bluelimbotime instead"
+  g_userAxisRespawnTime: "runtime override set by referee/vote commands; use g_redlimbotime instead"
+  g_luaModuleList: "internal: list of loaded Lua modules, written by the game (use lua_modules)"
+  nextcampaign: "internal: written by the campaign code"
+  sv_killserver: "internal engine flag; use the killserver/quit commands"
+  P: "internal: player/team list in the serverinfo, written by the game"
+  g_fastResMsec: "registered by the engine but not used by the game"
+  # Not for a shared config
+  wg_telemetry_salt: "per-server secret the server generates and stores itself; never copy it between servers"
 
 # =============================================================================
 # Cross-cvar rules (Phase 3)

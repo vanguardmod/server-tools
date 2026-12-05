@@ -131,6 +131,10 @@ Parses FILE and reports cvar-schema and cross-cvar issues, each with a
 [severity](#severity-levels):
 
 - Unknown cvars (not in the database) — warning
+- Cvars that exist but cannot be set from a cfg (read-only, command-line
+  only, cheat-protected; the `not_configurable` list in `cvars.yaml`) —
+  warning with the reason (0.6)
+- Invalid bitmask values (negative, or bits no flag declares) — error (0.6)
 - Type mismatches (`sv_fps "abc"`) — error
 - Out-of-range integers / floats — error
 - Invalid enum values — error

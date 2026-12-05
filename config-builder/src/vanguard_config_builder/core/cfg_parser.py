@@ -16,6 +16,22 @@ from __future__ import annotations
 from typing import Any
 
 
+def _strip_inline_comment(line: str) -> str:
+    """Remove a trailing ``// comment`` that is not inside quotes.
+
+    The engine's tokenizer (COM_Parse) also only treats ``//`` as a
+    comment outside a quoted string, so this mirrors how the server
+    reads the same line.
+    """
+    in_quotes = False
+    for index, char in enumerate(line):
+        if char == '"':
+            in_quotes = not in_quotes
+        elif char == "/" and not in_quotes and line.startswith("//", index):
+            return line[:index].strip()
+    return line
+
+
 def parse_cfg(
     text: str,
     cvars: dict[str, dict[str, Any]] | None = None,
@@ -38,15 +54,24 @@ def parse_cfg(
     """
     cvars = cvars or {}
     result: dict[str, Any] = {}
+    # Cvar names are case-insensitive in the engine (Cvar_FindVar uses
+    # Q_stricmp), and real-world cfgs spell them freely —
+    # ``sv_maxClients``, ``g_alliedMaxLives``, ``rconPassword``. Map
+    # every known name by its lower-case form so such lines land on
+    # the catalogue's spelling instead of becoming "unknown cvar"
+    # warnings (and being dropped by the GUI import).
+    canonical = {name.lower(): name for name in cvars}
 
     for raw_line in text.splitlines():
         line = raw_line.strip()
         if not line or line.startswith("//"):
             continue
 
-        # Strip inline comments
-        if "//" in line:
-            line = line.split("//", 1)[0].strip()
+        # Strip inline comments — but only outside double quotes. URLs
+        # such as `set wg_appeal_url "https://..."` or sv_wwwBaseURL
+        # contain "//" and used to be cut to `https:` (found by the 0.6
+        # write-all round-trip test).
+        line = _strip_inline_comment(line)
 
         # Tokenize: `set CVAR "VALUE"` or `seta CVAR "VALUE"` or `cvar VALUE`
         parts = line.split(None, 2)
@@ -65,6 +90,10 @@ def parse_cfg(
             if len(parts) > 2:
                 value = (parts[1] + " " + parts[2]).strip().strip('"')
 
+        # Normalise the spelling to the catalogue's (see ``canonical``).
+        # Unknown names keep the spelling the file used.
+        cvar = canonical.get(cvar.lower(), cvar)
+
         # Type-coerce based on known schema
         meta = cvars.get(cvar)
         if meta:
@@ -73,7 +102,8 @@ def parse_cfg(
                     value = int(value)
                 except ValueError:
                     pass  # leave as string, validator will flag
-            elif meta["type"] == "bool":
+            elif meta["type"] in ("bool", "bitmask"):
+                # Bitmasks are plain integers in the cfg.
                 try:
                     value = int(value)
                 except ValueError:
