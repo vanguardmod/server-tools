@@ -9,6 +9,8 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+## [0.8.0] — 2026-12-05
+
 ### Added
 
 - **Admin system phase 2** (mod vanguard#54, `docs/ADMIN.md` and
