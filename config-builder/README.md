@@ -3,9 +3,11 @@
 Desktop GUI tool for generating and validating VanguardMod `server.cfg`
 files. Save server admins the pain of hand-editing cvars in a text editor.
 
-**Status:** latest release **v0.6.0** (`config-builder-v0.6.0`: all
-ETLegacy 2.83.2 server cvars with explanations, bilingual English/German
-UI, the fun-mode feature-pack cvars and `vg_link_enable`). GUI plus a
+**Status:** latest release **v0.6.1** (`config-builder-v0.6.1`: much
+faster start-up and a snappier GUI, plus a faster-starting Windows x64
+folder version; v0.6.0 brought all ETLegacy 2.83.2 server cvars with
+explanations, the bilingual English/German UI, the fun-mode
+feature-pack cvars and `vg_link_enable`). GUI plus a
 scriptable CLI (`generate`, `validate`,
 `list-profiles`, `list-cvars`, `diff`); cvar database and profiles live
 in YAML — see [CHANGELOG](CHANGELOG.md). Bilingual: English and German
@@ -19,13 +21,14 @@ GitHub Release of this repository — pick the newest
 [Releases page](https://github.com/vanguardmod/server-tools/releases).
 Asset names follow `vanguard-config-builder-<platform>-<version>[.exe]`:
 
-| Platform | Asset (`<version>` e.g. `v0.6.0`) | Notes |
+| Platform | Asset (`<version>` e.g. `v0.6.1`) | Notes |
 |---|---|---|
 | Linux x64 | `vanguard-config-builder-linux-x64-<version>` | always included; glibc 2.35+ (Ubuntu 22.04+, Debian 12+) |
 | Linux ARM64 (aarch64) | `vanguard-config-builder-linux-arm64-<version>` | Raspberry Pi 3/4/5 with 64-bit OS, ARM servers; glibc 2.35+ |
 | Linux x86 (32-bit, i386/i686) | `vanguard-config-builder-linux-x86-<version>` | glibc 2.36+ (Debian 12+) |
 | Linux ARMv7 (32-bit ARM, armhf) | `vanguard-config-builder-linux-armv7-<version>` | Raspberry Pi with 32-bit OS; glibc 2.36+ |
 | Windows x64 | `vanguard-config-builder-windows-x64-<version>.exe` | always included |
+| Windows x64, folder version | `vanguard-config-builder-windows-x64-<version>.zip` | since v0.6.1; **starts faster** — see below |
 | Windows x86 (32-bit) | `vanguard-config-builder-windows-x86-<version>.exe` | 32-bit Windows 10/11 |
 | Windows ARM64 | `vanguard-config-builder-windows-arm64-<version>.exe` | Windows 11 on ARM (Snapdragon etc.) |
 | macOS Apple Silicon | `vanguard-config-builder-macos-arm64-<version>` | M1 and newer |
@@ -48,9 +51,9 @@ Run the binary without arguments for the GUI, or with a subcommand for
 the CLI. On Linux and macOS make it executable first:
 
 ```bash
-chmod +x vanguard-config-builder-linux-x64-v0.6.0
-./vanguard-config-builder-linux-x64-v0.6.0 generate --profile cup -o server.cfg
-./vanguard-config-builder-linux-x64-v0.6.0 validate server.cfg
+chmod +x vanguard-config-builder-linux-x64-v0.6.1
+./vanguard-config-builder-linux-x64-v0.6.1 generate --profile cup -o server.cfg
+./vanguard-config-builder-linux-x64-v0.6.1 validate server.cfg
 ```
 
 The macOS binaries are not notarized by Apple. After downloading,
@@ -58,8 +61,17 @@ clear the quarantine flag once (or allow the binary under System
 Settings → Privacy & Security):
 
 ```bash
-xattr -d com.apple.quarantine vanguard-config-builder-macos-arm64-v0.6.0
+xattr -d com.apple.quarantine vanguard-config-builder-macos-arm64-v0.6.1
 ```
+
+**Windows: slow start?** The single `.exe` unpacks its bundled
+Python, Tcl/Tk and data files into a temporary folder on every start,
+and the virus scanner checks each of those files — that can take a few
+seconds. The folder version (`…-windows-x64-<version>.zip`, from v0.6.1)
+skips this: unzip it anywhere and start
+`vanguard-config-builder\vanguard-config-builder.exe`; keep the
+`_internal` folder next to it. Same program, same features. (v0.6.1 also
+trimmed the single `.exe` from ~1000 to ~270 unpacked files.)
 
 The Windows binaries are built as GUI programs: CLI subcommands work,
 but an interactive `cmd`/PowerShell window does not show their output.
@@ -276,7 +288,7 @@ The images in `assets/` are copies of the website's generated brand set
 (`public/images/brand/` in the website repo, made from the master logo
 `docs/images/logo.png` in the docs repo). Re-copy them from there when
 the logo changes. They ship as package data (`pyproject.toml`) and via
-`--add-data` in the PyInstaller builds; if they are missing the GUI
+the PyInstaller build recipe (`packaging/vanguard-config-builder.spec`); if they are missing the GUI
 still starts, just with the stock Tk icon and no logo.
 
 ### Versioning and releases

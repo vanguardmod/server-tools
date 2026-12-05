@@ -30,6 +30,9 @@ from typing import Annotated, Any, Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
+# 0.6.1: C-accelerated safe loader (libyaml), see _yaml.py.
+from .._yaml import safe_load as _yaml_load
+
 # i18n: the two default message templates below are marked with ``N_``
 # (collected into the German catalogue) and translated where they are
 # rendered (core/rules.py). Schema/load errors elsewhere in this module
@@ -765,7 +768,7 @@ def load_cvar_database(path: Path) -> CvarDatabase:
         raise CvarDatabaseError(f"cvar database not found: {path}")
 
     try:
-        raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+        raw = _yaml_load(path.read_text(encoding="utf-8"))
     except yaml.YAMLError as exc:
         raise CvarDatabaseError(f"cvar database is not valid YAML: {exc}") from exc
 

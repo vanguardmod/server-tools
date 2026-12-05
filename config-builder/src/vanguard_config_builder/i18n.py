@@ -71,6 +71,9 @@ import yaml
 
 from ._resources import locale_dir
 
+# 0.6.1: C-accelerated safe loader (libyaml), see _yaml.py.
+from ._yaml import safe_load as _yaml_load
+
 # Supported language codes. English first: it is the source language
 # and the fallback for everything else.
 SUPPORTED_LANGUAGES: tuple[str, ...] = ("en", "de")
@@ -127,7 +130,7 @@ def load_catalogue(lang: str) -> dict[str, str]:
         return {}
     path = catalogue_path(lang)
     try:
-        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        data = _yaml_load(path.read_text(encoding="utf-8"))
     except (OSError, yaml.YAMLError) as exc:
         raise LocaleError(f"cannot read locale catalogue {path}: {exc}") from exc
     messages = data.get("messages") if isinstance(data, dict) else None

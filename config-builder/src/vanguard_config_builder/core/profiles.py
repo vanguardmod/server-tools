@@ -35,6 +35,9 @@ from typing import Any
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
+# 0.6.1: C-accelerated safe loader (libyaml), see _yaml.py.
+from .._yaml import safe_load as _yaml_load
+
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
@@ -276,7 +279,7 @@ def load_profile_set(directory: Path) -> ProfileSet:
     for path in sorted(directory.glob("*.yaml")):
         stem = path.stem
         try:
-            raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+            raw = _yaml_load(path.read_text(encoding="utf-8"))
         except yaml.YAMLError as exc:
             raise ProfileError(
                 f"profile {path.name} is not valid YAML: {exc}"

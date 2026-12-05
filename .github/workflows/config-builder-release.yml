@@ -2,6 +2,8 @@
 # config-builder — Release
 # ============================================================================
 # Builds standalone single-file executables for every supported platform
+# (recipe: config-builder/packaging/vanguard-config-builder.spec; Windows x64
+# also gets a faster-starting one-folder build as a .zip asset, since 0.6.1)
 # and attaches them to a GitHub Release (draft) whenever a tag matching
 # `config-builder-v*` is pushed.
 #

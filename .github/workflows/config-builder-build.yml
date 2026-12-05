@@ -142,25 +142,24 @@ jobs:
           # requirements.txt resolves to `-e .`, so the runtime deps
           # (PyYAML, pydantic) declared in pyproject.toml come along.
           pip install -r requirements.txt pyinstaller
-          # PyInstaller --add-data uses ':' on Linux + macOS, ';' on Windows.
-          if [[ "${{ runner.os }}" == "Windows" ]]; then SEP=';'; else SEP=':'; fi
-          # The bundled YAML files must travel inside the executable so
-          # vanguard_config_builder/_resources.py finds them at
-          # sys._MEIPASS. Source and in-bundle paths are package-relative
-          # — the bundle layout mirrors the source layout, so
-          # _resources.py needs no special-casing beyond the _MEIPASS check.
-          # assets/ = brand PNGs + favicon.ico for the GUI window icon and
-          # the About dialog logo; missing them is not fatal (the GUI
-          # falls back to the Tk feather) but would look unfinished.
-          # data/locale = the German UI catalogue (de.yaml, see i18n.py);
-          # without it the binary silently shows English only.
-          pyinstaller --noconfirm --onefile --windowed \
-            --name vanguard-config-builder \
-            --add-data "src/vanguard_config_builder/data/cvars.yaml${SEP}vanguard_config_builder/data" \
-            --add-data "src/vanguard_config_builder/data/profiles${SEP}vanguard_config_builder/data/profiles" \
-            --add-data "src/vanguard_config_builder/data/locale${SEP}vanguard_config_builder/data/locale" \
-            --add-data "src/vanguard_config_builder/assets${SEP}vanguard_config_builder/assets" \
-            entrypoint.py
+          # 0.6.1: the build recipe lives in packaging/vanguard-config-builder.spec
+          # (one-file, windowed, bundled cvars.yaml / profiles / German
+          # catalogue / assets as before). A spec file instead of the old
+          # --add-data command line because the start-up fix drops ~740
+          # unused Tcl time-zone / clock-message files and unused stdlib
+          # modules from the bundle, which the CLI cannot filter; see the
+          # spec's docstring for the why.
+          pyinstaller --noconfirm packaging/vanguard-config-builder.spec
+          # Windows x64 additionally gets a one-folder build, shipped as
+          # a zip next to the .exe: a one-file exe unpacks its whole
+          # bundle to %TEMP% on every start and the virus scanner checks
+          # each file, which made the tool slow to START (owner report);
+          # the folder build unpacks nothing. Built into dist-onedir/ so
+          # it cannot clash with the one-file dist/ output.
+          if [[ "${{ inputs.id }}" == "windows-x64" ]]; then
+            VGM_BUNDLE=onedir pyinstaller --noconfirm --distpath dist-onedir \
+              --workpath build-onedir packaging/vanguard-config-builder.spec
+          fi
           # TODO Phase 3: Add --icon assets/icon.ico (Win) / icon.icns (mac)
 
       # ------------------------------------------------------------------
@@ -203,13 +202,8 @@ jobs:
               python -c "import tkinter; tkinter.Tcl(); print(\"tkinter OK, Tk\", tkinter.TkVersion)"
               python -m pip install --root-user-action=ignore -q --upgrade pip
               pip install --root-user-action=ignore -q -r requirements.txt pyinstaller
-              pyinstaller --noconfirm --onefile --windowed \
-                --name vanguard-config-builder \
-                --add-data "src/vanguard_config_builder/data/cvars.yaml:vanguard_config_builder/data" \
-                --add-data "src/vanguard_config_builder/data/profiles:vanguard_config_builder/data/profiles" \
-                --add-data "src/vanguard_config_builder/data/locale:vanguard_config_builder/data/locale" \
-                --add-data "src/vanguard_config_builder/assets:vanguard_config_builder/assets" \
-                entrypoint.py
+              # Same recipe as the native builds (see there / the spec).
+              pyinstaller --noconfirm packaging/vanguard-config-builder.spec
               # Smoke test inside the target userland (see the native
               # smoke-test step below for what is checked and why).
               ./dist/vanguard-config-builder --version
@@ -246,12 +240,27 @@ jobs:
             "$BIN" --lang de list-profiles | grep -q "Cup / Turnier" \
               || { echo "::error::German locale catalogue missing from the bundle"; exit 1; }
           fi
+          # The Windows x64 one-folder build gets the same headless run
+          # (proves its _internal/ folder holds the data files).
+          if [[ -d dist-onedir ]]; then
+            dist-onedir/vanguard-config-builder/vanguard-config-builder.exe \
+              generate --profile cup -o smoke-onedir.cfg
+            test -s smoke-onedir.cfg || { echo "::error::onedir build wrote no config"; exit 1; }
+          fi
           echo "smoke test OK"
 
       - name: Stage artifact under its release name
         run: |
           mkdir -p staging
           cp "dist/vanguard-config-builder${{ inputs.binary_ext }}" "staging/${ASSET}"
+          # One-folder build (Windows x64 only) as a zip with the same
+          # base name, e.g. vanguard-config-builder-windows-x64-v0.6.1.zip.
+          # The zip holds the folder vanguard-config-builder/ with the exe
+          # and _internal/. Python's zipfile instead of `zip`, which the
+          # Windows runner's bash does not have.
+          if [[ -d dist-onedir ]]; then
+            python -m zipfile -c "staging/${ASSET%.exe}.zip" dist-onedir/vanguard-config-builder
+          fi
           ls -l staging
 
       - name: Upload artifact

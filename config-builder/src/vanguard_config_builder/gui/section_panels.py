@@ -35,6 +35,12 @@ every platform. Secret string cvars whose default is the ETLegacy
 "no password" sentinel ``none`` show an empty field instead of four
 stars (see ``display_value`` / ``stored_value``).
 
+0.6.1 performance fix: the description / flag labels are re-wrapped
+only when the page width really changed, and during a window drag only
+once the drag pauses (``WRAP_DELAY_MS``), instead of on every
+``<Configure>`` event. Pages are built lazily by the main window
+(``gui/lazy.LazyPages``).
+
 TODO Phase 3: highlight row red when value is out of range.
 """
 
@@ -51,6 +57,7 @@ from ..core.rules import format_requirement
 # zero_label). The page is rebuilt on a language switch, so translating
 # once at build time is enough.
 from ..i18n import _
+from .lazy import Debouncer
 from .tooltip import Tooltip, format_cvar_tooltip
 
 # Colours of the requirement hint label: neutral grey while the
@@ -72,6 +79,13 @@ DESC_INDENT = 16
 # Smallest wrap width used while the window is still being laid out
 # (the canvas reports width 1 before it is mapped).
 MIN_WRAP = 160
+# Quiet time after the last width change before the labels re-wrap.
+# Re-setting ``wraplength`` on every label re-lays-out the whole page;
+# a window drag sends dozens of <Configure> events per second, and
+# re-wrapping on each one made resizing crawl (especially on Windows,
+# where every label is a native window). The first wrap of a page runs
+# at once so it never shows the placeholder width.
+WRAP_DELAY_MS = 60
 
 
 def uses_password_sentinel(meta: dict[str, Any]) -> bool:
@@ -180,19 +194,49 @@ def build_category_tab(
     # (bitmask flag labels live in column 1).
     wrapped: list[tuple[ttk.Label, int | None]] = []
 
-    def on_canvas_resize(event: Any) -> None:
-        # Make the form exactly as wide as the visible canvas: without
-        # this the inner frame keeps its requested width and either
-        # gets cut off or leaves the stretchable column unused.
-        canvas.itemconfigure(window, width=event.width)
+    # Canvas width the labels were last wrapped for; 0 = never wrapped.
+    wrapped_width = [0]
+
+    def rewrap() -> None:
+        """Fit every wrapped label to the current canvas width."""
+        try:
+            if not canvas.winfo_exists():
+                return  # page destroyed (rebuild) before the timer fired
+            canvas_w = canvas.winfo_width()
+        except tk.TclError:
+            return  # whole window already gone
+        if canvas_w <= 1 or canvas_w == wrapped_width[0]:
+            return
+        wrapped_width[0] = canvas_w
         bbox = inner.grid_bbox(0, 0)
         name_w = bbox[2] if bbox else 150
         for label, offset in wrapped:
             if offset is None:
-                width = event.width - name_w - 60
+                width = canvas_w - name_w - 60
             else:
-                width = event.width - offset
+                width = canvas_w - offset
             label.configure(wraplength=max(MIN_WRAP, width))
+
+    rewrap_later = Debouncer(canvas.after, canvas.after_cancel, WRAP_DELAY_MS, rewrap)
+    # Width the form frame was last stretched to.
+    form_width = [0]
+
+    def on_canvas_resize(event: Any) -> None:
+        # Height-only changes (and repeats of the same width) need no
+        # work at all: neither the form width nor the wrapping depends
+        # on the height.
+        if event.width == form_width[0]:
+            return
+        form_width[0] = event.width
+        # Make the form exactly as wide as the visible canvas: without
+        # this the inner frame keeps its requested width and either
+        # gets cut off or leaves the stretchable column unused. Cheap,
+        # so it follows the drag live.
+        canvas.itemconfigure(window, width=event.width)
+        if wrapped_width[0] == 0:
+            rewrap()  # first layout of the page: wrap right away
+        else:
+            rewrap_later.schedule()
 
     canvas.bind("<Configure>", on_canvas_resize)
 

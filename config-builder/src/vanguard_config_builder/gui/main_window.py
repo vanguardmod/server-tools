@@ -32,6 +32,14 @@ runtime: the editor is torn down and rebuilt like after a data reload
 (values and selected category kept), and the choice is saved to the
 user's settings.json (``i18n.save_language``).
 
+0.6.1 performance fix (owner report: "massive performance problems"
+since 0.6.0's 325 cvars / ~2000 widgets): category pages are built on
+first selection and only the selected one stays mapped
+(``gui/lazy.LazyPages``); the preview / validation refresh after an
+edit is debounced (``gui/lazy.Debouncer``), so a burst of variable
+writes — typing, a profile load, a cfg import — costs one refresh
+instead of one per write.
+
 TODO Phase 3: switch tkinter → customtkinter for a modern look.
 TODO Phase 3: settings dialog, recent-files menu.
 (Hover tooltips landed in Phase 3 — see ``tooltip.py``.)
@@ -62,6 +70,7 @@ from ..i18n import LANGUAGE_NAMES, SUPPORTED_LANGUAGES, _
 from .about import show_about_dialog
 from .branding import apply_window_icon
 from .cfg_preview import PreviewWidgets, build_preview_panel, render_preview
+from .lazy import Debouncer, LazyPages
 from .section_panels import (
     HINT_COLOR_MET,
     HINT_COLOR_UNMET,
@@ -79,6 +88,12 @@ NAV_WIDTH = 190
 # Label of the language menu. Bilingual and never translated, so a user
 # stuck in a language they cannot read still finds the way back.
 LANGUAGE_MENU_LABEL = "Language / Sprache"
+# Quiet time after the last edit before the cfg preview and validation
+# are rebuilt. One refresh regenerates the whole cfg, validates all 325
+# cvars and replaces the preview text; doing that on every keystroke
+# (and 300 times in a row on a profile load) is what made typing lag.
+# 100 ms is below what reads as "delayed" but merges fast typing.
+REFRESH_DELAY_MS = 100
 
 
 class ConfigBuilderApp:
@@ -92,6 +107,12 @@ class ConfigBuilderApp:
         # description under every field and the category list.
         self.root.geometry("1320x860")
         self.root.minsize(900, 600)
+
+        # Coalesces the variable traces into one preview refresh; created
+        # before _build_vars because the traces call it.
+        self._refresh_debounce = Debouncer(
+            root.after, root.after_cancel, REFRESH_DELAY_MS, self._refresh_preview,
+        )
 
         # Live values, keyed by cvar (see ``_build_vars``).
         self.vars: dict[str, tk.Variable] = {}
@@ -112,7 +133,10 @@ class ConfigBuilderApp:
         # can tear the editor down and rebuild it.
         self._paned: ttk.PanedWindow | None = None
         self._nav: ttk.Treeview | None = None
-        self._pages: dict[str, ttk.Frame] = {}
+        # Built lazily, one per category, see _build_layout.
+        self._pages: LazyPages[ttk.Frame] | None = None
+        # Last paned-window width the sash was placed for (_place_sash).
+        self._sash_width = 0
 
         self._build_menu()
         self._build_layout()
@@ -151,7 +175,9 @@ class ConfigBuilderApp:
                     v = tk.IntVar(value=int(meta["default"]))
             else:
                 v = tk.StringVar(value=str(value))
-            v.trace_add("write", lambda *_: self._refresh_preview())
+            # Debounced (0.6.1): a refresh per keystroke / per variable
+            # of a profile load was the main cause of input lag.
+            v.trace_add("write", lambda *_: self._refresh_debounce.schedule())
             self.vars[cvar] = v
 
     # ----------------------------------------------------------------------
@@ -218,7 +244,15 @@ class ConfigBuilderApp:
     # ----------------------------------------------------------------------
     # Main layout: left = section tabs, right = live preview
     # ----------------------------------------------------------------------
-    def _build_layout(self) -> None:
+    def _build_layout(self, select: str | None = None) -> None:
+        """Build the paned editor + preview.
+
+        Args:
+            select: Category to show first (a rebuild keeps the admin's
+                category). Passed in rather than re-selected afterwards
+                so a rebuild does not also build the first page, which
+                the lazy page stack would otherwise do for nothing.
+        """
         paned = ttk.PanedWindow(self.root, orient=tk.HORIZONTAL)
         paned.pack(fill=tk.BOTH, expand=True, padx=8, pady=8)
         self._paned = paned
@@ -256,23 +290,30 @@ class ConfigBuilderApp:
         nav.grid(row=0, column=0, sticky=tk.NS, padx=(0, 6))
         self._nav = nav
 
-        # All pages share one grid cell; the selected one is raised.
+        # All pages share one grid cell. 0.6.1: a page is built the
+        # first time its category is selected and only the selected page
+        # is gridded (the others are grid_remove'd). Building all 17
+        # pages (~2000 widgets) up front and keeping them mapped behind
+        # the raised one made start-up, every window resize and the
+        # language switch pay for all of them.
         pages = ttk.Frame(editor)
         pages.grid(row=0, column=1, sticky=tk.NSEW)
         pages.rowconfigure(0, weight=1)
         pages.columnconfigure(0, weight=1)
-        self._pages = {}
-        for cat_id, cat_label in CATEGORIES:
-            page = build_category_tab(
+        self._pages = LazyPages(
+            build=lambda cat_id: build_category_tab(
                 pages, cat_id, CVARS, self.vars, self._hint_labels,
-            )
-            page.grid(row=0, column=0, sticky=tk.NSEW)
-            self._pages[cat_id] = page
+            ),
+            show=lambda page: page.grid(row=0, column=0, sticky=tk.NSEW),
+            hide=lambda page: page.grid_remove(),
+        )
+        for cat_id, cat_label in CATEGORIES:
             # Item id = category id, so selection maps straight to a page.
             nav.insert("", tk.END, iid=cat_id, text=_(cat_label))
         nav.bind("<<TreeviewSelect>>", lambda _e: self._show_selected_page())
         if CATEGORIES:
-            nav.selection_set(CATEGORIES[0][0])
+            first = select if select and nav.exists(select) else CATEGORIES[0][0]
+            nav.selection_set(first)
             self._show_selected_page()
 
         # ---- Right: live preview + status -------------------------------
@@ -299,7 +340,12 @@ class ConfigBuilderApp:
         if self._paned is None or not self._sash_auto:
             return
         width = self._paned.winfo_width()
-        if width > 1:
+        # Only when the width really changed: moving the sash makes both
+        # panes re-layout and sends the paned window another Configure,
+        # so re-placing it on every (also height-only) event fed a loop
+        # of layout passes during a window drag (0.6.1).
+        if width > 1 and width != self._sash_width:
+            self._sash_width = width
             self._paned.sashpos(0, int(width * FORM_SHARE))
 
     def _stop_auto_sash(self) -> None:
@@ -307,12 +353,22 @@ class ConfigBuilderApp:
         self._sash_auto = False
 
     def _show_selected_page(self) -> None:
-        """Raise the page of the category selected in the list."""
-        if self._nav is None:
+        """Show the page of the category selected in the list.
+
+        Builds the page on its first selection (0.6.1, see
+        ``_build_layout``). A freshly built page brings new requirement
+        hint labels, which start neutral grey; colour them right away
+        instead of waiting for the next edit.
+        """
+        if self._nav is None or self._pages is None:
             return
         selection = self._nav.selection()
-        if selection and selection[0] in self._pages:
-            self._pages[selection[0]].tkraise()
+        if not selection or not self._nav.exists(selection[0]):
+            return
+        new_page = selection[0] not in self._pages
+        self._pages.select(selection[0])
+        if new_page and self._preview is not None:
+            self._update_requirement_hints(self._collect_values())
 
     def _current_category(self) -> str | None:
         """Id of the selected category (kept across a data reload)."""
@@ -393,8 +449,10 @@ class ConfigBuilderApp:
         """
         # Stop the trace-driven refresh from touching widgets that are
         # about to be destroyed.
+        self._refresh_debounce.cancel()
         self._preview = None
         self._hint_labels = {}
+        self._sash_width = 0  # new paned window: place the sash again
         if self._paned is not None:
             self._paned.destroy()
 
@@ -402,12 +460,9 @@ class ConfigBuilderApp:
         # reusing the old ones would pile up traces on every rebuild.
         self._build_vars(previous)
         self._build_menu()  # profile list / language may have changed
-        self._build_layout()
         # Stay on the category the admin was looking at, if it still
         # exists after the rebuild.
-        if self._nav is not None and current_cat in self._pages:
-            self._nav.selection_set(current_cat)
-            self._show_selected_page()
+        self._build_layout(select=current_cat)
         self._refresh_preview()
 
     def _switch_language(self, lang: str) -> None:
@@ -476,6 +531,9 @@ class ConfigBuilderApp:
     # Preview & validation refresh
     # ----------------------------------------------------------------------
     def _refresh_preview(self) -> None:
+        # A direct call (profile load, Refresh button, rebuild) makes a
+        # pending debounced refresh redundant.
+        self._refresh_debounce.cancel()
         # Tk traces fire before __init__ finishes building the preview
         # widget; guard against that.
         if self._preview is None:
