@@ -144,7 +144,7 @@ class TestListProfiles:
 # list-cvars
 # ---------------------------------------------------------------------------
 class TestListCvars:
-    def test_lists_all_400_in_text_mode(
+    def test_lists_all_443_in_text_mode(
         self, capsys: pytest.CaptureFixture[str],
     ) -> None:
         rc = cli.main(["list-cvars"])
@@ -158,9 +158,10 @@ class TestListCvars:
         # vg_fun_gravity (0.8) = 334; + 35 fun-mode group-C cvars (mod
         # v0.13.0: sprees, killer info, fear, insanity, crazy gravity, XP) = 369;
         # + 31 fun group D cvars (play dead, poison, dog tags, hurt speed) = 400;
+        # + 43 fun group B cvars (kick, panzer, rockets, shootable, dynamite) = 443;
         # each non-empty line starts with the cvar name.
         cvar_lines = [ln for ln in out.splitlines() if ln and not ln.startswith(" ")]
-        assert len(cvar_lines) == 400
+        assert len(cvar_lines) == 443
 
     def test_category_filter(
         self, capsys: pytest.CaptureFixture[str],
@@ -189,8 +190,8 @@ class TestListCvars:
         data = json.loads(capsys.readouterr().out)
         assert isinstance(data, list)
         # 48 up to 0.5 + 259 (0.6 import) + 18 fun pack + 6 admin (0.7) + 3 (0.8)
-        # + 35 fun group C + 31 fun group D (mod v0.13.0)
-        assert len(data) == 400
+        # + 35 fun group C + 31 fun group D + 43 fun group B (mod v0.13.0)
+        assert len(data) == 443
         names = {entry["name"] for entry in data}
         assert "sv_fps" in names
 
