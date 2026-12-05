@@ -3440,6 +3440,462 @@ cvars:
       - { cvar: vg_fun, value: 1 }
 
   # ---------------------------------------------------------------------------
+  # Fun mode, group C (VanguardMod v0.13.0, g_vg_fun_sprees.c,
+  # g_vg_fun_insanity.c): kill announcements, killer info, fear,
+  # insanity switches, crazy gravity, XP tweaks. All need vg_fun 1 (cup
+  # mode ignores them); the mod clamps out-of-range values where it
+  # reads them, the ranges here are the same. Bitmask masters
+  # (vg_fun_sprees, ...) cannot be expressed as `requires` (equality
+  # only), so their sub-settings only require vg_fun 1.
+  # ---------------------------------------------------------------------------
+  vg_fun_sprees:
+    type: bitmask
+    default: 0
+    flags:
+      - { value: 1, label: "Killing sprees" }
+      - { value: 2, label: "Multikills" }
+      - { value: 4, label: "First blood" }
+      - { value: 8, label: "Revenge" }
+      - { value: 16, label: "Spree ended" }
+      - { value: 32, label: "Medic revive sprees" }
+    zero_label: "all off"
+    category: fun
+    description: "Kill announcements: which families are announced (sprees, multikills, first blood, revenge, spree ended, revive sprees)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_sprees_step:
+    type: int
+    default: 5
+    range: [2, 50]
+    category: fun
+    description: "A killing-spree line every N kills in one life (5 = at 5, 10, 15, ...)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_sprees_ended_min:
+    type: int
+    default: 5
+    range: [2, 100]
+    category: fun
+    description: "Shortest killing spree whose end is announced"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_sprees_multikill_ms:
+    type: int
+    default: 3000
+    range: [500, 10000]
+    category: fun
+    description: "Multikill window in ms: the next kill within this time continues the chain"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_sprees_revive_step:
+    type: int
+    default: 5
+    range: [2, 50]
+    category: fun
+    description: "A revive-spree line every N revives of a medic in one life"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_sprees_print:
+    type: enum
+    default: "0"
+    options:
+      - { value: "0", label: "Popup (left)" }
+      - { value: "1", label: "Centre of the screen" }
+      - { value: "2", label: "Chat" }
+    category: fun
+    description: "Where kill announcements appear"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_sprees_maxpersec:
+    type: int
+    default: 4
+    range: [1, 20]
+    category: fun
+    description: "Server-wide cap of kill announcements per second (extra lines are dropped)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_sprees_sound_spree:
+    type: string
+    default: ""
+    category: fun
+    description: "Optional sound for killing sprees: a sound/...wav or .ogg file the clients have (\"\" = none)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_sprees_sound_multikill:
+    type: string
+    default: ""
+    category: fun
+    description: "Optional sound for multikills: a sound/...wav or .ogg file the clients have (\"\" = none)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_sprees_sound_firstblood:
+    type: string
+    default: ""
+    category: fun
+    description: "Optional sound for first blood: a sound/...wav or .ogg file the clients have (\"\" = none)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_sprees_sound_revenge:
+    type: string
+    default: ""
+    category: fun
+    description: "Optional sound for revenge: a sound/...wav or .ogg file the clients have (\"\" = none)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_sprees_sound_ended:
+    type: string
+    default: ""
+    category: fun
+    description: "Optional sound for spree ended: a sound/...wav or .ogg file the clients have (\"\" = none)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_sprees_sound_revive:
+    type: string
+    default: ""
+    category: fun
+    description: "Optional sound for revive sprees: a sound/...wav or .ogg file the clients have (\"\" = none)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_killerhp:
+    type: bitmask
+    default: 0
+    flags:
+      - { value: 1, label: "Killer's health" }
+      - { value: 2, label: "Distance" }
+      - { value: 4, label: "Tell the killer the distance" }
+    zero_label: "none"
+    category: fun
+    description: "Killer info on death: \"Killed by X (37 HP, 24 m)\""
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_killerhp_unitspermetre:
+    type: float
+    default: 40.0
+    range: [8.0, 200.0]
+    category: fun
+    description: "Game units per metre for the killer distance (a player is 72 units tall)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_fear:
+    type: int
+    default: 0
+    range: [100, 30000]
+    allow_zero: true
+    category: fun
+    description: "Fear window in ms: a /kill this soon after enemy damage counts as a kill for that enemy (0 = off)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_fear_announce:
+    type: bool
+    default: 1
+    category: fun
+    description: "Announce fear kills (\"X was scared to death by Y\")"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_fear_xp:
+    type: bool
+    default: 1
+    category: fun
+    description: "The enemy gets the normal kill XP for a fear kill"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_instantspawn:
+    type: bool
+    default: 0
+    category: fun
+    description: "Players in limbo respawn at once instead of waiting for the reinforcement wave"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_instantspawn_delay:
+    type: int
+    default: 0
+    range: [0, 30000]
+    category: fun
+    description: "Milliseconds in limbo before the instant spawn"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_instantspawn, value: 1 }
+
+  vg_fun_instantspawn_teams:
+    type: enum
+    default: "0"
+    options:
+      - { value: "0", label: "Both teams" }
+      - { value: "1", label: "Axis only" }
+      - { value: "2", label: "Allies only" }
+    category: fun
+    description: "Which team spawns instantly"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_instantspawn, value: 1 }
+
+  vg_fun_infiniteammo:
+    type: bitmask
+    default: 0
+    flags:
+      - { value: 1, label: "Reserve stays full" }
+      - { value: 2, label: "Clip never empties" }
+    zero_label: "none"
+    category: fun
+    description: "Infinite ammo for firearms and launchers"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_infiniteammo_explosives:
+    type: bool
+    default: 0
+    category: fun
+    description: "Infinite ammo also for hand grenades and rifle grenades"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_nocharge:
+    type: bool
+    default: 0
+    category: fun
+    description: "The charge bar never empties (packs, mines, airstrikes, panzer, ...); team limits stay"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_nocharge_classes:
+    type: bitmask
+    default: 0
+    flags:
+      - { value: 1, label: "Soldier" }
+      - { value: 2, label: "Medic" }
+      - { value: 4, label: "Engineer" }
+      - { value: 8, label: "Field ops" }
+      - { value: 16, label: "Covert ops" }
+    zero_label: "all classes"
+    category: fun
+    description: "Classes without charge cost (0 = all classes)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_nocharge, value: 1 }
+
+  vg_fun_nocharge_reserve:
+    type: int
+    default: 128
+    range: [64, 512]
+    category: fun
+    description: "Free entity slots to keep: below that, no charge cost and infinite grenades pause (anti-crash)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_crazygravity:
+    type: bool
+    default: 0
+    category: fun
+    description: "Crazy gravity: a new random player gravity every interval"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_crazygravity_min:
+    type: int
+    default: 200
+    range: [100, 1600]
+    category: fun
+    description: "Crazy gravity: lowest value (stock gravity is 800)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_crazygravity, value: 1 }
+
+  vg_fun_crazygravity_max:
+    type: int
+    default: 1200
+    range: [100, 1600]
+    category: fun
+    description: "Crazy gravity: highest value"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_crazygravity, value: 1 }
+
+  vg_fun_crazygravity_interval:
+    type: int
+    default: 30
+    range: [5, 600]
+    category: fun
+    description: "Crazy gravity: seconds between two changes"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_crazygravity, value: 1 }
+
+  vg_fun_crazygravity_warn:
+    type: int
+    default: 3
+    range: [0, 10]
+    category: fun
+    description: "Crazy gravity: countdown seconds before a change"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_crazygravity, value: 1 }
+
+  vg_fun_crazygravity_announce:
+    type: bool
+    default: 1
+    category: fun
+    description: "Crazy gravity: announce the new value and the countdown"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_crazygravity, value: 1 }
+
+  vg_fun_crazygravity_mindelta:
+    type: int
+    default: 200
+    range: [0, 1500]
+    category: fun
+    description: "Crazy gravity: a new value differs from the old one by at least this much"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_crazygravity, value: 1 }
+
+  vg_fun_damagexp:
+    type: float
+    default: 0.0
+    range: [0.0, 100.0]
+    category: fun
+    description: "XP per 100 damage dealt to enemies, in the weapon's skill (0 = off)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_classmod_carry:
+    type: bitmask
+    default: 0
+    flags:
+      - { value: 1, label: "Flak jacket" }
+      - { value: 2, label: "Enemy recognition (binoculars)" }
+      - { value: 4, label: "MG overheat cooldown" }
+    zero_label: "none"
+    category: fun
+    description: "Class skill rewards that work for every class with the skill level"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  # ---------------------------------------------------------------------------
   # WolfGuard (server-side anti-cheat — VanguardMod v0.8.0+)
   # v0.9.0 added the enforcement path: wg_announce, wg_appeal_url,
   # wg_bridge, wg_bridge_secret and wg_cvarrules. wg_bridge,

@@ -9,6 +9,18 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+### Added
+
+- **Fun mode, group C** (mod v0.13.0, `since_version` "v0.13.0",
+  Fun tab, English + German): 35 cvars for kill announcements
+  (`vg_fun_sprees*`, including the six optional sound paths), killer
+  info (`vg_fun_killerhp*`), fear (`vg_fun_fear*`), instant spawn
+  (`vg_fun_instantspawn*`), infinite ammo (`vg_fun_infiniteammo*`), no
+  charge cost (`vg_fun_nocharge*`), crazy gravity
+  (`vg_fun_crazygravity*`), damage XP (`vg_fun_damagexp`) and skill
+  carry-over (`vg_fun_classmod_carry`). Ranges equal the mod's clamps;
+  all require `vg_fun 1`, the switch-dependent ones also their switch.
+
 ## [0.8.1] — 2026-12-05
 
 ### Changed
