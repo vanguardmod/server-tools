@@ -33,7 +33,7 @@ section here is renamed to the date.
 ### Changed
 
 - The owner's e-mail address in metadata was replaced by the handle.
-- config-builder releases 0.6.0, 0.6.1, 0.7.0 and 0.8.0 (see its changelog).
+- config-builder releases 0.6.0, 0.6.1, 0.7.0, 0.8.0 and 0.8.1 (see its changelog).
 
 ## 2026-12-04
 

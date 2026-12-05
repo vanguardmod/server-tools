@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vanguard-config-builder"
-version = "0.8.0"
+version = "0.8.1"
 description = "Desktop GUI to generate and validate VanguardMod server.cfg files"
 readme = "README.md"
 license = { text = "GPL-3.0-or-later" }

@@ -9,6 +9,8 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+## [0.8.1] — 2026-12-05
+
 ### Changed
 
 - `since_version` "v0.11.0" (the mod release that ships admin phase 2
