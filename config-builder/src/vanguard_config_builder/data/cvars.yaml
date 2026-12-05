@@ -4988,6 +4988,486 @@ cvars:
       - { cvar: vg_fun, value: 1 }
 
   # ---------------------------------------------------------------------------
+  # Fun mode, group A "items & classes" (VanguardMod v0.13.0, cvars in
+  # g_vg_fun_a.c): drop/give items, any class picks up any weapon, pack
+  # throwing, medics share adrenaline, take over a dead teammate's class,
+  # steal a uniform from a living enemy. All CVAR_ARCHIVE in the mod, all
+  # need vg_fun 1 (cup mode ignores them); ranges equal the mod's clamps
+  # in vg_FunA_Refresh(). Bool masters (pickany, classsteal, livesteal)
+  # are also required by their sub-settings; the bitmask masters
+  # (vg_fun_drop, vg_fun_adrenshare) and the float vg_fun_packthrow cannot
+  # be used in `requires` (equality on a single value only), so their
+  # sub-settings only require vg_fun 1. Settings whose mod range starts at
+  # 1 (vg_fun_drop_weapons, vg_fun_packthrow_packs) are enums, so the
+  # builder cannot offer a 0 the mod would silently clamp.
+  # ---------------------------------------------------------------------------
+  vg_fun_drop:
+    type: bitmask
+    default: 0
+    flags:
+      - { value: 1, label: "Weapon in hand" }
+      - { value: 2, label: "Grenades" }
+      - { value: 4, label: "Clips" }
+    zero_label: "off"
+    category: fun
+    description: "Drop and give items with /vg_drop: what players may drop for teammates"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_drop_weapons:
+    type: enum
+    default: "1"
+    options:
+      - { value: "1", label: "Primary weapon" }
+      - { value: "2", label: "Pistol" }
+      - { value: "3", label: "Primary weapon and pistol" }
+    category: fun
+    description: "/vg_drop weapon: which weapons may be dropped (knife, tools and class items always stay)"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_drop_cooldown:
+    type: int
+    default: 1500
+    range: [250, 60000]
+    category: fun
+    description: "/vg_drop: ms between two drops of one player"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_drop_teamonly:
+    type: int
+    default: 10
+    range: [0, 60]
+    category: fun
+    description: "/vg_drop: seconds only the dropper's team may pick a drop up (0 = everyone at once)"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_drop_lifetime:
+    type: int
+    default: 30
+    range: [5, 120]
+    category: fun
+    description: "/vg_drop: seconds a dropped grenade or clip stays on the ground"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_drop_nades:
+    type: int
+    default: 1
+    range: [1, 5]
+    category: fun
+    description: "Grenades per /vg_drop nade"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_drop_clips:
+    type: int
+    default: 1
+    range: [1, 5]
+    category: fun
+    description: "Magazines per /vg_drop clip"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_drop_max:
+    type: int
+    default: 32
+    range: [1, 128]
+    category: fun
+    description: "/vg_drop: dropped grenades and clips on the whole map at once"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_drop_perplayer:
+    type: int
+    default: 4
+    range: [1, 16]
+    category: fun
+    description: "/vg_drop: dropped grenades and clips of one player at once"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_pickany:
+    type: bool
+    default: 0
+    category: fun
+    description: "Any class picks up any primary weapon (heavy-weapon limits stay; own weapon back at the next spawn)"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_pickany_classes:
+    type: bitmask
+    default: 0
+    flags:
+      - { value: 1, label: "Soldier" }
+      - { value: 2, label: "Medic" }
+      - { value: 4, label: "Engineer" }
+      - { value: 8, label: "Field ops" }
+      - { value: 16, label: "Covert ops" }
+    zero_label: "all classes"
+    category: fun
+    description: "Pick up any weapon: classes that may (0 = all classes)"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_pickany, value: 1 }
+
+  # The mod clamps this one to 1..15: 0 behaves like 1 (SMGs/rifles only),
+  # which the zero label says, because a bitmask has no minimum here.
+  vg_fun_pickany_weapons:
+    type: bitmask
+    default: 15
+    flags:
+      - { value: 1, label: "SMGs and rifles" }
+      - { value: 2, label: "Rifle-grenade rifles" }
+      - { value: 4, label: "Scoped rifles" }
+      - { value: 8, label: "Heavy weapons (panzer, MG, mortar, flamethrower)" }
+    zero_label: "treated as 1 (SMGs and rifles only)"
+    category: fun
+    description: "Pick up any weapon: weapon groups other classes may take"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_pickany, value: 1 }
+
+  # Float in the mod (vg_Fun_GetFloat); 1.0 = stock, the code path is then
+  # not touched at all.
+  vg_fun_packthrow:
+    type: float
+    default: 1.0
+    range: [0.5, 10.0]
+    category: fun
+    description: "Pack throwing: multiplier of the throw speed along the view (1.0 = stock)"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_packthrow_pitch:
+    type: int
+    default: 30
+    range: [30, 89]
+    category: fun
+    description: "Pack throwing: steepest throw angle in degrees (30 = stock, higher = lobs)"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_packthrow_up:
+    type: int
+    default: 0
+    range: [0, 600]
+    category: fun
+    description: "Pack throwing: extra upward speed in units/s (0 = stock)"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_packthrow_packs:
+    type: enum
+    default: "3"
+    options:
+      - { value: "1", label: "Health packs" }
+      - { value: "2", label: "Ammo packs" }
+      - { value: "3", label: "Health and ammo packs" }
+    category: fun
+    description: "Pack throwing: which packs the throw settings apply to"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_adrenshare:
+    type: bitmask
+    default: 0
+    flags:
+      - { value: 1, label: "Fire the adrenaline syringe at a teammate" }
+      - { value: 2, label: "Command /vg_adrenother" }
+      - { value: 4, label: "+activate with the syringe in hand" }
+    zero_label: "off"
+    category: fun
+    description: "Medics share adrenaline with the teammate they aim at: allowed ways (each costs a normal adrenaline charge)"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_adrenshare_range:
+    type: int
+    default: 96
+    range: [32, 512]
+    category: fun
+    description: "Adrenaline sharing: reach in units"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_adrenshare_duration:
+    type: int
+    default: 10000
+    range: [1000, 30000]
+    category: fun
+    description: "Adrenaline sharing: adrenaline time for the teammate in ms (a running dose is extended, not stacked)"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_adrenshare_self:
+    type: bool
+    default: 0
+    category: fun
+    description: "Adrenaline sharing: the medic also gets a dose"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  # Float in the mod (fractional XP is legal).
+  vg_fun_adrenshare_xp:
+    type: float
+    default: 1.0
+    range: [0.0, 10.0]
+    category: fun
+    description: "Adrenaline sharing: first-aid XP per share"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_classsteal:
+    type: bool
+    default: 0
+    category: fun
+    description: "Take over the class of a dead teammate: hold +activate on his body"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_classsteal_ms:
+    type: int
+    default: 2500
+    range: [250, 10000]
+    category: fun
+    description: "Class take-over: hold time in ms"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_classsteal, value: 1 }
+
+  vg_fun_classsteal_classes:
+    type: bitmask
+    default: 0
+    flags:
+      - { value: 1, label: "Soldier" }
+      - { value: 2, label: "Medic" }
+      - { value: 4, label: "Engineer" }
+      - { value: 8, label: "Field ops" }
+      - { value: 16, label: "Covert ops" }
+    zero_label: "all classes"
+    category: fun
+    description: "Class take-over: classes that can be taken over (0 = all classes)"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_classsteal, value: 1 }
+
+  vg_fun_classsteal_ammo:
+    type: enum
+    default: "0"
+    options:
+      - { value: "0", label: "Guns empty" }
+      - { value: "1", label: "One clip per gun" }
+      - { value: "2", label: "Full spawn loadout" }
+    category: fun
+    description: "Class take-over: loadout of the new class"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_classsteal, value: 1 }
+
+  vg_fun_classsteal_keep:
+    type: bool
+    default: 1
+    category: fun
+    description: "Class take-over: respawn as the new class (off = back to your own class)"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_classsteal, value: 1 }
+
+  vg_fun_classsteal_charge:
+    type: bool
+    default: 0
+    category: fun
+    description: "Class take-over: keep your charge bar (off = the new class starts with an empty bar)"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_classsteal, value: 1 }
+
+  vg_fun_classsteal_limits:
+    type: bool
+    default: 1
+    category: fun
+    description: "Class take-over: respect the class limits (team_maxMedics and co.)"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_classsteal, value: 1 }
+
+  vg_fun_livesteal:
+    type: bool
+    default: 0
+    category: fun
+    description: "Covert ops steal a uniform from a living enemy: sneak up behind him and hold +activate (he stays alive)"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_livesteal_ms:
+    type: int
+    default: 3000
+    range: [500, 15000]
+    category: fun
+    description: "Uniform steal from behind: hold time in ms"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_livesteal, value: 1 }
+
+  vg_fun_livesteal_range:
+    type: int
+    default: 64
+    range: [32, 128]
+    category: fun
+    description: "Uniform steal from behind: reach in units"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_livesteal, value: 1 }
+
+  vg_fun_livesteal_cone:
+    type: int
+    default: 90
+    range: [30, 180]
+    category: fun
+    description: "Uniform steal from behind: width of the \"behind\" cone in degrees"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_livesteal, value: 1 }
+
+  vg_fun_livesteal_cooldown:
+    type: int
+    default: 10000
+    range: [0, 120000]
+    category: fun
+    description: "Uniform steal from behind: ms before the same covert op can steal again"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_livesteal, value: 1 }
+
+  vg_fun_livesteal_notify:
+    type: bool
+    default: 1
+    category: fun
+    description: "Uniform steal from behind: tell the victim (without the thief's name)"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_livesteal, value: 1 }
+
+  # Float in the mod (fractional XP is legal).
+  vg_fun_livesteal_xp:
+    type: float
+    default: 5.0
+    range: [0.0, 20.0]
+    category: fun
+    description: "Uniform steal from behind: covert-ops XP per steal"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_livesteal, value: 1 }
+
+  # ---------------------------------------------------------------------------
   # WolfGuard (server-side anti-cheat — VanguardMod v0.8.0+)
   # v0.9.0 added the enforcement path: wg_announce, wg_appeal_url,
   # wg_bridge, wg_bridge_secret and wg_cvarrules. wg_bridge,

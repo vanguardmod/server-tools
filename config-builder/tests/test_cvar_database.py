@@ -84,9 +84,11 @@ class TestBundledDatabase:
         # speed; mod v0.13.0) = 400, plus the 43 fun group B cvars
         # (kick, party/medpack panzer, rockets, shootable projectiles,
         # dynamite; mod v0.13.0) = 443, plus the 8 vg_fun_tyranny* cvars of
-        # the admin fun commands (mod v0.13.0) = 451.
+        # the admin fun commands (mod v0.13.0) = 451, plus the 35 fun
+        # group A cvars (drop, pickany, packthrow, adrenshare, classsteal,
+        # livesteal; mod v0.13.0) = 486.
         # Pinned on purpose: a lost entry must fail loudly.
-        assert len(db) == 451
+        assert len(db) == 486
 
     def test_bundled_database_categories(self) -> None:
         # The seven original ids (still used by scripts via
