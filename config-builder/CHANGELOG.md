@@ -9,6 +9,22 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+### Added
+
+- VanguardMod logo as the window icon of the main window and all
+  dialogs (instead of the Tk feather; `.ico` on Windows). Loaded with
+  Tk's built-in PNG support — no new dependency; if the image cannot be
+  loaded the stock icon stays.
+
+### Changed
+
+- Help → About is now a proper modal window instead of a plain message
+  box: logo, version, clickable links (website, mod, server tools,
+  manual), "Created by wahke", "Built on ET: Legacy" and the license
+  (GPL-3.0-or-later). OK, Esc and Enter close it.
+- Brand images ship in the package (`assets/`) and in the release
+  binaries (extra PyInstaller `--add-data`).
+
 ## [0.5.0] — 2026-12-04
 
 ### Added
