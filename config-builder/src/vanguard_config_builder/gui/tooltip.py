@@ -26,6 +26,12 @@ from typing import Any
 
 from ..core.rules import format_requirement
 
+# Tooltip texts are built when a page is (re)built, so a language switch
+# (which rebuilds the editor) picks up the new language. Each line is
+# one template ("Default: {value}") so German can keep its own label
+# width and word order.
+from ..i18n import _
+
 # Delay before a tooltip appears, in milliseconds. Long enough that
 # sweeping the mouse across the form doesn't flash a dozen popups,
 # short enough to feel responsive when the pointer rests on a field.
@@ -46,7 +52,7 @@ def _fmt_value(value: Any) -> str:
     if isinstance(value, float):
         return f"{value:g}"
     if value == "":
-        return "(empty)"
+        return _("(empty)")
     return str(value)
 
 
@@ -66,62 +72,64 @@ def format_cvar_tooltip(name: str, meta: dict[str, Any]) -> str:
         default, range / options, prerequisites (``requires``) and
         the VanguardMod version that introduced the cvar (when known).
     """
-    lines: list[str] = [f"{name}  ({meta['type']})", meta["description"], ""]
+    lines: list[str] = [f"{name}  ({meta['type']})", _(meta["description"]), ""]
 
     # Deprecation goes right under the description: it is the most
     # important fact about such a cvar, more than its default.
     if meta.get("deprecated"):
-        lines[2:2] = ["DEPRECATED — scheduled for removal; avoid in new configs."]
+        lines[2:2] = [_("DEPRECATED — scheduled for removal; avoid in new configs.")]
 
     # Secret cvars (rcon / join passwords) default to "" anyway, but
     # never echo a default for them: the tooltip must not become a
     # place where a real password could ever be displayed.
     if meta.get("secret"):
-        lines.append("Default: (secret — not shown)")
+        lines.append(_("Default: (secret — not shown)"))
     else:
-        lines.append(f"Default: {_fmt_value(meta['default'])}")
+        lines.append(_("Default: {value}").format(value=_fmt_value(meta["default"])))
 
     cvar_type = meta["type"]
     if cvar_type == "bool":
         # Bools are 0/1 in the engine; spell that out so admins know
         # "true"/"yes" are not accepted.
-        lines.append("Values:  0 = off, 1 = on")
+        lines.append(_("Values:  0 = off, 1 = on"))
     elif cvar_type in ("int", "float"):
         rng = meta.get("range")
         if rng:
-            lines.append(f"Range:   {_fmt_value(rng[0])} .. {_fmt_value(rng[1])}")
+            lines.append(_("Range:   {low} .. {high}").format(
+                low=_fmt_value(rng[0]), high=_fmt_value(rng[1]),
+            ))
         else:
-            lines.append("Range:   unbounded")
+            lines.append(_("Range:   unbounded"))
         if meta.get("allow_percent"):
             # Team limits: ETLegacy also takes a share of the team.
-            lines.append("Also:    N% of the team (rounded up), N%- (rounded down)")
+            lines.append(_("Also:    N% of the team (rounded up), N%- (rounded down)"))
     elif cvar_type == "bitmask":
         # Bitmasks: list every flag so the tooltip explains the number
         # a cfg contains ("g_misc 1" = which switch?).
-        lines.append("Flags (add up the values):")
-        lines.extend(f"  {flag['value']} = {flag['label']}" for flag in meta.get("flags") or [])
+        lines.append(_("Flags (add up the values):"))
+        lines.extend(f"  {flag['value']} = {_(flag['label'])}" for flag in meta.get("flags") or [])
         if meta.get("zero_label"):
-            lines.append(f"  0 = {meta['zero_label']}")
+            lines.append(f"  0 = {_(meta['zero_label'])}")
     elif cvar_type == "enum":
         # Prefer the labelled options (value + human label); fall back
         # to the flat value list that the legacy ``range`` key holds.
         options = meta.get("options")
         if options:
-            lines.append("Options:")
-            lines.extend(f"  {opt['value']} = {opt['label']}" for opt in options)
+            lines.append(_("Options:"))
+            lines.extend(f"  {opt['value']} = {_(opt['label'])}" for opt in options)
         else:
-            lines.append(f"Options: {', '.join(meta.get('range') or [])}")
+            lines.append(_("Options: {values}").format(values=", ".join(meta.get("range") or [])))
 
     # Prerequisites from cvars.yaml ``requires``: without them the
     # value is silently ignored by the mod, so say so explicitly.
     reqs = meta.get("requires") or []
     if reqs:
         needs = ", ".join(format_requirement(r) for r in reqs)
-        lines.append(f"Requires: {needs} (ignored otherwise)")
+        lines.append(_("Requires: {requirements} (ignored otherwise)").format(requirements=needs))
 
     since = meta.get("since_version")
     if since:
-        lines.append(f"Since:   VanguardMod {since}")
+        lines.append(_("Since:   VanguardMod {version}").format(version=since))
 
     return "\n".join(lines)
 

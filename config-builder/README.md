@@ -8,7 +8,8 @@ WolfGuard cvars of VanguardMod v0.8.0 and `vanguard_cup_cvarrules` of
 v0.8.1). Unreleased on `main`: all ETLegacy 2.83.2 server cvars (see
 [CHANGELOG](CHANGELOG.md)). GUI plus a scriptable CLI (`generate`, `validate`,
 `list-profiles`, `list-cvars`, `diff`); cvar database and profiles live
-in YAML — see [CHANGELOG](CHANGELOG.md).
+in YAML — see [CHANGELOG](CHANGELOG.md). Bilingual: English and German
+(**Deutsch: siehe [README.de.md](README.de.md)**).
 
 ## Download
 
@@ -84,6 +85,9 @@ Severity levels exist since v0.4.0. Details: [CLI Usage](docs/CLI_USAGE.md#sever
 
 ## Features (current)
 
+- **English and German UI** — every menu, dialog, validator message,
+  profile name and all ~300 cvar descriptions/labels. See
+  [Language](#language--sprache) below.
 - Editor with one page per section (a section list on the left),
   covering every server-side cvar of ETLegacy 2.83.2 plus VanguardMod's
   own — about 300 cvars. Every field shows a short explanation under
@@ -188,6 +192,33 @@ with the default values pre-filled.
 To round-trip an existing config: **File → Import server.cfg...**,
 edit, then **File → Export server.cfg...**.
 
+## Language / Sprache
+
+The GUI and the CLI speak English and German. The language is picked in
+this order (first match wins):
+
+1. CLI flag `--lang en|de` (before or after the subcommand, e.g.
+   `vanguard-config-builder --lang de validate server.cfg`)
+2. environment variable `VGM_LANG=en|de`
+3. the choice made in the GUI menu **Language / Sprache** — it switches
+   at once (values and the open section are kept) and is saved to
+   `settings.json` in your config directory (`%APPDATA%\vanguard-config-builder`
+   on Windows, `~/Library/Application Support/vanguard-config-builder` on
+   macOS, `$XDG_CONFIG_HOME` or `~/.config/vanguard-config-builder` elsewhere)
+4. the OS language: any German locale (`de*`) → German, else English
+
+What stays English on purpose: cvar names; the generated `server.cfg`
+including its comments (cfg files are shared between communities and
+tools); the CLI's `[error]`/`[warning]` tags and `list-cvars --format json`
+(stable for scripts/grep); argparse's built-in "usage:" phrases.
+
+**Every user-visible string needs EN + DE.** Translations live in
+`src/vanguard_config_builder/data/locale/de.yaml` (English text →
+German text). `tests/test_i18n.py` fails when a new UI string, cvar
+description, enum/bitmask label, rule message or profile text has no
+German entry, so add the German line in the same change. Details:
+[Translations](docs/TRANSLATIONS.md).
+
 ## Documentation
 
 For server admins extending the tool or scripting it from CI / Ansible:
@@ -198,6 +229,8 @@ For server admins extending the tool or scripting it from CI / Ansible:
   works and how to write your own `data/profiles/<name>.yaml`.
 - [CLI Usage](docs/CLI_USAGE.md) — every subcommand, every flag, with
   real-world Ansible / CI examples.
+- [Translations](docs/TRANSLATIONS.md) — how the English/German catalogue
+  works and what to do when you add a string or a cvar.
 
 ## Development
 
@@ -217,6 +250,8 @@ The tests stub tkinter so they run in headless CI environments.
 ```
 src/vanguard_config_builder/
 ├── cli.py            CLI entry point (no subcommand -> GUI)
+├── i18n.py           English/German lookup (_()), language selection,
+│                     settings.json
 ├── core/             pure logic, no tkinter
 │   ├── cvar_database.py   load + schema-check data/cvars.yaml
 │   ├── profiles.py        profile YAML loading / inheritance
@@ -229,7 +264,7 @@ src/vanguard_config_builder/
 │   ├── about.py           Help → About dialog (links, credits)
 │   └── branding.py        window icon / logo loading (Tk PNG, no Pillow)
 ├── assets/           brand images: emblem PNGs + favicon.ico
-└── data/             cvars.yaml + profiles/*.yaml
+└── data/             cvars.yaml + profiles/*.yaml + locale/de.yaml
 ```
 
 The images in `assets/` are copies of the website's generated brand set

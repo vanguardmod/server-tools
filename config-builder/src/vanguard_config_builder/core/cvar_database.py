@@ -30,6 +30,13 @@ from typing import Annotated, Any, Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
+# i18n: the two default message templates below are marked with ``N_``
+# (collected into the German catalogue) and translated where they are
+# rendered (core/rules.py). Schema/load errors elsewhere in this module
+# stay English on purpose: they are aimed at whoever edits cvars.yaml,
+# and the YAML itself is English.
+from ..i18n import N_, _
+
 # Severity vocabulary shared with the validator (rule ``severity:``).
 from .issues import SEVERITY_ERROR, SEVERITY_WARNING, Severity
 
@@ -56,7 +63,7 @@ REQUIREMENT_MESSAGE_FIELDS = (
 )
 
 # Fallback wording when a requirement declares no ``message``.
-DEFAULT_REQUIREMENT_MESSAGE = (
+DEFAULT_REQUIREMENT_MESSAGE = N_(
     "{cvar} is set but {required_cvar}={actual} — {cvar} will be ignored "
     "(requires {required_cvar}={required_value})"
 )
@@ -284,10 +291,13 @@ def bitmask_problem(value: int, mask: int) -> str | None:
     word the error the same way.
     """
     if value < 0:
-        return f"bitmask value must not be negative, got {value}"
+        # Translated: the validator shows this text to the admin too.
+        return _("bitmask value must not be negative, got {value}").format(value=value)
     unknown = value & ~mask
     if unknown:
-        return f"value {value} sets unknown bit(s) {unknown} (known bits: mask {mask})"
+        return _("value {value} sets unknown bit(s) {unknown} (known bits: mask {mask})").format(
+            value=value, unknown=unknown, mask=mask,
+        )
     return None
 
 
@@ -365,7 +375,7 @@ DEFAULT_RULE_SEVERITY: dict[str, Severity] = {
 }
 
 # Fallback wording for an ``increasing`` rule without ``message``.
-DEFAULT_INCREASING_MESSAGE = (
+DEFAULT_INCREASING_MESSAGE = N_(
     "{higher} ({higher_value}) must be greater than {lower} ({lower_value})"
 )
 

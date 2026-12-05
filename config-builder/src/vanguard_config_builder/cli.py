@@ -29,6 +29,17 @@ Exit codes:
      count too
   3  IO / configuration error (file not found, profile not found, …)
 
+Language (0.7): ``--lang en|de`` (before or after the subcommand) or
+the ``VGM_LANG`` environment variable pick the language of all
+messages and of ``--help``; otherwise the GUI's saved choice and then
+the OS locale decide (``i18n.resolve_language``). Machine-oriented
+output stays English on purpose: the ``[error]``/``[warning]`` tags (so
+``grep`` in CI logs works everywhere), ``list-cvars --format json``
+(documentation generators and scripts read the English catalogue), and
+the generated server.cfg including its comments (cfg files are shared
+between communities and with other tools). argparse's own built-in
+phrases ("usage:", "options") come from the stdlib and stay English.
+
 Severities (see ``core.issues``): errors mean the config is broken
 (bad type/range/option, ordering rules); warnings mean it works but is
 probably unintended (unknown cvar, unmet ``requires``, deprecated cvar,
@@ -46,7 +57,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from . import __version__
+from . import __version__, i18n
 from .core.cfg_generator import generate_cfg
 from .core.cfg_parser import parse_cfg
 from .core.cvar_database import (
@@ -70,6 +81,7 @@ from .core.profiles import (
     load_profile_set,
 )
 from .core.validator import validate
+from .i18n import SUPPORTED_LANGUAGES, _
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -94,24 +106,26 @@ def cmd_generate(
     try:
         resolved = ps.resolve(args.profile, valid_cvars=set(legacy_cvars))
     except ProfileError as exc:
-        print(f"error: {exc}", file=sys.stderr)
+        print(_("error: {message}").format(message=exc), file=sys.stderr)
         return EXIT_IO
 
     if args.strict:
         issues = validate(resolved.values, legacy_cvars, rules, not_configurable)
         if is_failure(issues, args.warnings_as_errors):
-            print(f"error: profile {args.profile!r} has validation issues "
-                  f"({summarize(issues)}):", file=sys.stderr)
+            print(_("error: profile {profile} has validation issues ({summary}):").format(
+                profile=repr(args.profile), summary=summarize(issues),
+            ), file=sys.stderr)
             _print_issues(issues, sys.stderr)
-            print("hint: re-run with --no-strict to write anyway",
+            print(_("hint: re-run with --no-strict to write anyway"),
                   file=sys.stderr)
             return EXIT_VALIDATION
         if issues:
             # Warnings only (and not --warnings-as-errors): write the
             # file, but don't hide the hints — they go to stderr so a
             # ``-o /dev/stdout``-style pipeline stays clean.
-            print(f"warning: profile {args.profile!r}: {summarize(issues)}:",
-                  file=sys.stderr)
+            print(_("warning: profile {profile}: {summary}:").format(
+                profile=repr(args.profile), summary=summarize(issues),
+            ), file=sys.stderr)
             _print_issues(issues, sys.stderr)
 
     cfg_text = generate_cfg(
@@ -125,11 +139,14 @@ def cmd_generate(
     try:
         args.output.write_text(cfg_text, encoding="utf-8")
     except OSError as exc:
-        print(f"error: cannot write to {args.output}: {exc}", file=sys.stderr)
+        print(_("error: cannot write to {path}: {message}").format(
+            path=args.output, message=exc,
+        ), file=sys.stderr)
         return EXIT_IO
 
-    print(f"wrote {args.output} ({len(cfg_text.splitlines())} lines)",
-          file=sys.stderr)
+    print(_("wrote {path} ({lines} lines)").format(
+        path=args.output, lines=len(cfg_text.splitlines()),
+    ), file=sys.stderr)
     return EXIT_SUCCESS
 
 
@@ -153,7 +170,9 @@ def cmd_validate(
     try:
         text = args.file.read_text(encoding="utf-8", errors="replace")
     except OSError as exc:
-        print(f"error: cannot read {args.file}: {exc}", file=sys.stderr)
+        print(_("error: cannot read {path}: {message}").format(
+            path=args.file, message=exc,
+        ), file=sys.stderr)
         return EXIT_IO
 
     values = parse_cfg(text, legacy_cvars)
@@ -186,16 +205,17 @@ def cmd_validate(
         sys.stdout.write("\n")
     else:
         if failed:
-            print(f"{args.file}: FAILED ({summarize(issues)}):")
+            print(_("{path}: FAILED ({summary}):").format(path=args.file, summary=summarize(issues)))
             _print_issues(issues, sys.stdout)
         elif issues:
             # Warnings only: still "OK" (exit 0), but list them so the
             # admin sees the hints.
-            print(f"{args.file}: OK with warnings ({len(values)} cvars, "
-                  f"{summarize(issues)}):")
+            print(_("{path}: OK with warnings ({count} cvars, {summary}):").format(
+                path=args.file, count=len(values), summary=summarize(issues),
+            ))
             _print_issues(issues, sys.stdout)
         else:
-            print(f"{args.file}: OK ({len(values)} cvars)")
+            print(_("{path}: OK ({count} cvars)").format(path=args.file, count=len(values)))
 
     return EXIT_VALIDATION if failed else EXIT_SUCCESS
 
@@ -206,13 +226,17 @@ def cmd_list_profiles(ps: ProfileSet) -> int:
         try:
             resolved = ps.resolve(stem)
         except ProfileError as exc:
-            print(f"error: {exc}", file=sys.stderr)
+            print(_("error: {message}").format(message=exc), file=sys.stderr)
             return EXIT_IO
         chain = " <- ".join(resolved.chain)
-        print(f"{stem:10s}  {resolved.profile_name}")
+        # Name and description are translated for display; the stem
+        # (what --profile takes) and the chain are file names.
+        print(f"{stem:10s}  {_(resolved.profile_name)}")
         if resolved.description:
-            print(f"            {resolved.description}")
-        print(f"            (chain: {chain}, {len(resolved.values)} cvars)")
+            print(f"            {_(resolved.description)}")
+        print("            " + _("(chain: {chain}, {count} cvars)").format(
+            chain=chain, count=len(resolved.values),
+        ))
     return EXIT_SUCCESS
 
 
@@ -255,8 +279,9 @@ def cmd_list_cvars(args: argparse.Namespace, db: CvarDatabase) -> int:
         sys.stdout.write("\n")
     else:
         if not rows:
-            print(f"(no cvars matched category {args.category!r})",
-                  file=sys.stderr)
+            print(_("(no cvars matched category {category})").format(
+                category=repr(args.category),
+            ), file=sys.stderr)
             return EXIT_SUCCESS
         for name, cvar in rows:
             # Optional trailing markers; appended after the fixed
@@ -289,7 +314,7 @@ def cmd_diff(
             legacy_cvars,
         )
     except OSError as exc:
-        print(f"error: {exc}", file=sys.stderr)
+        print(_("error: {message}").format(message=exc), file=sys.stderr)
         return EXIT_IO
 
     keys = sorted(set(a_values) | set(b_values))
@@ -305,9 +330,9 @@ def cmd_diff(
             )
 
     if not diffs:
-        print("(no differences)")
+        print(_("(no differences)"))
     else:
-        print(f"# {args.a} vs {args.b} ({len(diffs)} change(s))")
+        print(_("# {a} vs {b} ({count} change(s))").format(a=args.a, b=args.b, count=len(diffs)))
         for line in diffs:
             print(line)
     return EXIT_SUCCESS
@@ -316,14 +341,53 @@ def cmd_diff(
 # ---------------------------------------------------------------------------
 # Argparse setup
 # ---------------------------------------------------------------------------
+def _lang_parent() -> argparse.ArgumentParser:
+    """Parent parser that only defines ``--lang``.
+
+    Added to the top-level parser *and* every subparser, so ``--lang de``
+    works before and after the subcommand. ``default=SUPPRESS`` keeps a
+    subparser from overwriting a value given at the top level with its
+    own default (a known argparse quirk with shared options).
+    """
+    parent = argparse.ArgumentParser(add_help=False)
+    parent.add_argument(
+        "--lang",
+        choices=SUPPORTED_LANGUAGES,
+        default=argparse.SUPPRESS,
+        help=_("Language of messages and help: en or de (default: VGM_LANG, "
+               "the saved GUI choice, then the OS locale)"),
+    )
+    return parent
+
+
+def _pre_parse_lang(argv: Sequence[str] | None) -> str | None:
+    """Find ``--lang`` before the real parser is built.
+
+    The help texts of the real parser are translated when it is built,
+    so the language must be known first. ``parse_known_args`` ignores
+    everything else; an invalid value is left for the real parser to
+    reject with a proper error message.
+    """
+    pre = argparse.ArgumentParser(add_help=False)
+    pre.add_argument("--lang")
+    known, _rest = pre.parse_known_args(argv)
+    return known.lang if known.lang in SUPPORTED_LANGUAGES else None
+
+
 def build_parser() -> argparse.ArgumentParser:
-    """Build the top-level argparse parser with all subcommands."""
+    """Build the top-level argparse parser with all subcommands.
+
+    Every help/description text goes through ``_()``; call
+    ``i18n.set_language`` first (``main`` does) to get them in German.
+    """
+    lang = _lang_parent()
     parser = argparse.ArgumentParser(
         prog="vanguard-config-builder",
-        description=(
+        description=_(
             "Generate and validate VanguardMod server.cfg files. "
             "Run without a subcommand to launch the GUI."
         ),
+        parents=[lang],
     )
     parser.add_argument(
         "--version",
@@ -336,28 +400,29 @@ def build_parser() -> argparse.ArgumentParser:
     # ---- generate -------------------------------------------------------
     g = sub.add_parser(
         "generate",
-        help="Render a profile to a server.cfg file",
-        description=(
+        parents=[lang],
+        help=_("Render a profile to a server.cfg file"),
+        description=_(
             "Resolve PROFILE through its inheritance chain, validate "
             "against the cvar schema (unless --no-strict), and write "
             "the result to OUTPUT."
         ),
     )
     g.add_argument("--profile", required=True, metavar="NAME",
-                   help="Profile filename stem (e.g. cup, public, scrim)")
+                   help=_("Profile filename stem (e.g. cup, public, scrim)"))
     g.add_argument("-o", "--output", required=True, type=Path,
                    metavar="PATH",
-                   help="Where to write the rendered server.cfg")
+                   help=_("Where to write the rendered server.cfg"))
     g.add_argument("--no-header", action="store_true",
-                   help="Skip the metadata header block")
+                   help=_("Skip the metadata header block"))
     g.add_argument(
         "--strict",
         action=argparse.BooleanOptionalAction,
         default=True,
-        help="Validate before writing and fail with exit 2 on errors "
-             "(default: enabled; pass --no-strict to write anyway). "
-             "Warnings are printed but don't block the write unless "
-             "--warnings-as-errors is given",
+        help=_("Validate before writing and fail with exit 2 on errors "
+               "(default: enabled; pass --no-strict to write anyway). "
+               "Warnings are printed but don't block the write unless "
+               "--warnings-as-errors is given"),
     )
     # Named --warnings-as-errors (compiler convention) rather than
     # a second meaning of --strict: generate already uses --strict for
@@ -366,15 +431,16 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument(
         "--warnings-as-errors",
         action="store_true",
-        help="With --strict: treat warnings like errors (exit 2, "
-             "nothing written)",
+        help=_("With --strict: treat warnings like errors (exit 2, "
+               "nothing written)"),
     )
 
     # ---- validate -------------------------------------------------------
     v = sub.add_parser(
         "validate",
-        help="Validate an existing server.cfg file",
-        description=(
+        parents=[lang],
+        help=_("Validate an existing server.cfg file"),
+        description=_(
             "Parse FILE, check every cvar against the schema (type, "
             "range, enum membership) and the cross-cvar sanity rules, "
             "and report issues as errors or warnings. Exits 2 when "
@@ -383,42 +449,45 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
     v.add_argument("file", type=Path, metavar="FILE",
-                   help="Path to a server.cfg file")
+                   help=_("Path to a server.cfg file"))
     v.add_argument("--format", choices=["text", "json"], default="text",
-                   help="Output format (default: text)")
+                   help=_("Output format (default: text)"))
     v.add_argument("--warnings-as-errors", action="store_true",
-                   help="Exit 2 on warnings too, not only on errors")
+                   help=_("Exit 2 on warnings too, not only on errors"))
 
     # ---- list-profiles --------------------------------------------------
     sub.add_parser(
         "list-profiles",
-        help="List bundled profiles",
-        description="Print the user-visible profiles bundled with the tool.",
+        parents=[lang],
+        help=_("List bundled profiles"),
+        description=_("Print the user-visible profiles bundled with the tool."),
     )
 
     # ---- list-cvars -----------------------------------------------------
     lc = sub.add_parser(
         "list-cvars",
-        help="List known cvars",
-        description="Print every cvar known to the tool, with optional "
-                    "filtering by category.",
+        parents=[lang],
+        help=_("List known cvars"),
+        description=_("Print every cvar known to the tool, with optional "
+                      "filtering by category."),
     )
     lc.add_argument("--category", metavar="ID",
-                    help="Restrict to one category (e.g. network)")
+                    help=_("Restrict to one category (e.g. network)"))
     lc.add_argument("--format", choices=["text", "json"], default="text",
-                    help="Output format (default: text)")
+                    help=_("Output format (default: text)"))
 
     # ---- diff -----------------------------------------------------------
     d = sub.add_parser(
         "diff",
-        help="Diff two cfg files cvar-by-cvar",
-        description="Parse two server.cfg files and report cvar-level "
-                    "additions, removals, and value changes.",
+        parents=[lang],
+        help=_("Diff two cfg files cvar-by-cvar"),
+        description=_("Parse two server.cfg files and report cvar-level "
+                      "additions, removals, and value changes."),
     )
     d.add_argument("a", type=Path, metavar="A",
-                   help="First cfg file")
+                   help=_("First cfg file"))
     d.add_argument("b", type=Path, metavar="B",
-                   help="Second cfg file")
+                   help=_("Second cfg file"))
 
     return parser
 
@@ -428,6 +497,10 @@ def build_parser() -> argparse.ArgumentParser:
 # ---------------------------------------------------------------------------
 def main(argv: Sequence[str] | None = None) -> int:
     """CLI entry point. Pass *argv* in tests; falls back to sys.argv."""
+    # Language first (--lang > VGM_LANG > saved GUI choice > OS locale),
+    # so the parser's help texts and every message come out in it.
+    cli_lang = _pre_parse_lang(argv)
+    i18n.set_language(i18n.resolve_language(cli_lang))
     parser = build_parser()
     args = parser.parse_args(argv)
 
@@ -435,13 +508,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     # don't pay the tkinter import cost up front.
     if args.command is None:
         from .gui.main_window import run_gui  # noqa: PLC0415 — intentional lazy
-        return run_gui()
+        return run_gui(cli_lang)
 
     # Headless commands share a single load of the database + profile set.
     try:
         db = load_cvar_database(default_database_path())
     except CvarDatabaseError as exc:
-        print(f"error: {exc}", file=sys.stderr)
+        print(_("error: {message}").format(message=exc), file=sys.stderr)
         return EXIT_IO
 
     legacy_cvars = db.as_legacy_dict()
@@ -456,7 +529,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         ps = load_profile_set(default_profiles_path())
     except ProfileError as exc:
-        print(f"error: {exc}", file=sys.stderr)
+        print(_("error: {message}").format(message=exc), file=sys.stderr)
         return EXIT_IO
 
     version = __version__

@@ -22,6 +22,23 @@ python -m vanguard_config_builder COMMAND [OPTIONS]
 Without a command the GUI launches — same behavior as v0.1.0's
 double-click flow.
 
+### Language (`--lang`, `VGM_LANG`)
+
+Messages and `--help` are available in English and German:
+
+```bash
+vanguard-config-builder --lang de validate server.cfg
+vanguard-config-builder validate server.cfg --lang de   # also fine
+VGM_LANG=de vanguard-config-builder list-profiles
+```
+
+Order: `--lang` > `VGM_LANG` > the language saved in the GUI > the OS
+locale (`de*` → German, else English). For scripts that parse output,
+pass `--lang en` (or set `VGM_LANG=en`) to pin English. These parts stay
+English regardless: the `[error]` / `[warning]` tags, `list-cvars
+--format json`, and the generated cfg (incl. its comments). The
+`message` texts of `validate --format json` follow the chosen language.
+
 ## Subcommand overview
 
 | Command | Purpose |
