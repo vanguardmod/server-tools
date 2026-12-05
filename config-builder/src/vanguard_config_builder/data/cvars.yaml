@@ -2992,6 +2992,234 @@ cvars:
       - { cvar: vg_fun, value: 1 }
       - { cvar: vg_fun_throwknives, value: 1 }
 
+  # Fun-mode feature pack (vanguard#44, merged after mod v0.9.0;
+  # src/game/g_vg_funmods.c, the weapon-war reload multiplier in
+  # bg_pmove.c; admin view: vanguard docs/VG_FUN_MODE.md). Types,
+  # defaults and ranges are copied from the vg_Fun_Get* calls and clamps
+  # in vg_FunMods_Refresh(): the default is the cup default the mod
+  # returns while vg_fun is 0, so every entry is "off" / the stock value
+  # at its default and an untouched entry never warns on a cup server.
+  # The mod clamps out-of-range values where it reads them; the ranges
+  # here are exactly those clamps, so the validator flags a value the
+  # mod would silently change.
+  # No since_version yet, like vg_link_enable: the mod release that ships
+  # the pack has no number yet; add it to all 18 entries when it is
+  # tagged. The mod registers the cvars CVAR_ARCHIVE (vg_Fun_GetInt);
+  # emitted with `set` like the throwing-knife and ETLegacy entries,
+  # because server.cfg runs on every start anyway.
+  # Every entry requires vg_fun=1 (cup lock). A sub-cvar of a toggle also
+  # requires that toggle, the same pattern as the double-jump and
+  # throwing-knife sub-cvars. The weapon-war sub-cvars cannot express
+  # "vg_fun_weaponwar is not empty" (requires takes one exact value), so
+  # they only require vg_fun=1; the same goes for the regeneration delay
+  # (only read while vg_fun_regen_health > 0).
+
+  vg_fun_shove:
+    type: bool
+    default: 0
+    category: fun
+    description: "Shove players with +activate (also works with g_shove 0); speed and cooldown from the two sub-cvars"
+    archive: false
+    secret: false
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_shove_strength:
+    type: int
+    default: 300
+    range: [50, 2000]
+    category: fun
+    description: "Shove push speed in units per second (stock: g_shove x 5 = 300)"
+    archive: false
+    secret: false
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_shove, value: 1 }
+
+  vg_fun_shove_cooldown:
+    type: int
+    default: 500
+    range: [100, 5000]
+    category: fun
+    description: "Milliseconds between two shoves of the same player (stock: 500)"
+    archive: false
+    secret: false
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_shove, value: 1 }
+
+  vg_fun_goomba:
+    type: bool
+    default: 0
+    category: fun
+    description: "Goomba stomp: landing on an enemy's head hurts him (damage = fall speed / 10)"
+    archive: false
+    secret: false
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_goomba_damage:
+    type: float
+    default: 1.0
+    range: [0.1, 10.0]
+    category: fun
+    description: "Goomba stomp damage multiplier"
+    archive: false
+    secret: false
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_goomba, value: 1 }
+
+  # Enum, not free text: the mod knows exactly these four words and
+  # treats anything else as "off" (with one console warning), so a typo
+  # is caught here instead of silently disabling the war. The mod also
+  # accepts other upper/lower case; the builder writes the lowercase
+  # spelling. The empty value is the default, so it is never written.
+  vg_fun_weaponwar:
+    type: enum
+    default: ""
+    options:
+      - { value: "",       label: "Off" }
+      - { value: "panzer", label: "Panzerfaust / Bazooka" }
+      - { value: "sniper", label: "Scoped K43 / Garand" }
+      - { value: "rifle",  label: "Kar98 / M1 Carbine (no rifle grenades)" }
+      - { value: "knife",  label: "Knife only" }
+    category: fun
+    description: "Weapon war: everyone spawns with only this weapon plus the knife and the class tools"
+    archive: false
+    secret: false
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_weaponwar_ammo_regen:
+    type: int
+    default: 0
+    range: [0, 300]
+    category: fun
+    description: "Weapon war: seconds between free clips of the war weapon (0 = off; overrides vg_fun_regen_ammo while a war runs)"
+    archive: false
+    secret: false
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_weaponwar_damage:
+    type: float
+    default: 1.0
+    range: [0.1, 10.0]
+    category: fun
+    description: "Weapon war: damage multiplier for the war weapon"
+    archive: false
+    secret: false
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_weaponwar_reload:
+    type: float
+    default: 1.0
+    range: [0.1, 3.0]
+    category: fun
+    description: "Weapon war: reload time multiplier for the war weapon (< 1 = faster, > 1 = slower)"
+    archive: false
+    secret: false
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_headshotonly:
+    type: bool
+    default: 0
+    category: fun
+    description: "Only headshots hurt players (explosives then do not hurt players; world damage unchanged)"
+    archive: false
+    secret: false
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_instagib:
+    type: bool
+    default: 0
+    category: fun
+    description: "Instagib: every damaging hit on an enemy kills"
+    archive: false
+    secret: false
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_infinitesprint:
+    type: bool
+    default: 0
+    category: fun
+    description: "Sprinting never drains stamina"
+    archive: false
+    secret: false
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  # 1.0 = off: the mod only lowers gravity (values >= 1.0 are clamped).
+  vg_fun_lowgrav:
+    type: float
+    default: 1.0
+    range: [0.1, 1.0]
+    category: fun
+    description: "Gravity multiplier for players (0.5 = half gravity, 1.0 = off); g_gravity itself is not changed"
+    archive: false
+    secret: false
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_regen_health:
+    type: int
+    default: 0
+    range: [0, 100]
+    category: fun
+    description: "Health regenerated per second, up to max health (0 = off)"
+    archive: false
+    secret: false
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_regen_health_delay:
+    type: int
+    default: 5
+    range: [0, 60]
+    category: fun
+    description: "Seconds after the last damage taken before health regeneration starts"
+    archive: false
+    secret: false
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_regen_ammo:
+    type: int
+    default: 0
+    range: [0, 300]
+    category: fun
+    description: "Every N seconds one free clip for every firearm the player carries (0 = off)"
+    archive: false
+    secret: false
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_knockback:
+    type: float
+    default: 1.0
+    range: [0.0, 10.0]
+    category: fun
+    description: "Knockback multiplier on every damage event (0 = none, 1.0 = stock)"
+    archive: false
+    secret: false
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_dragbodies:
+    type: bool
+    default: 0
+    category: fun
+    description: "Medics drag wounded teammates by holding +activate"
+    archive: false
+    secret: false
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
   # ---------------------------------------------------------------------------
   # WolfGuard (server-side anti-cheat — VanguardMod v0.8.0+)
   # v0.9.0 added the enforcement path: wg_announce, wg_appeal_url,

@@ -113,7 +113,12 @@ Severity levels exist since v0.4.0. Details: [CLI Usage](docs/CLI_USAGE.md#sever
   - Bots (Omni-bot)
   - Engine, Lua & Debug — memory, watchdog, Lua modules, debug switches
   - Hitbox / Combat, Anti-Cheat & Dev, Fun Mode (vg_fun), WolfGuard —
-    VanguardMod's own cvars
+    VanguardMod's own cvars. Fun Mode covers falldamage, double-jump,
+    fast reload, throwing knives and the fun-mode feature pack (shove,
+    goomba stomp, weapon wars, headshot-only, instagib, infinite sprint,
+    low gravity, regeneration, knockback, body dragging); every
+    `vg_fun_*` cvar is cup-locked, so the validator warns when one is
+    changed while `vg_fun` is 0
 - Flag cvars (`g_misc`, `g_protect`, `sv_protect`, `omnibot_flags`, ...)
   as one checkbox per flag
 - Clean output: the preview and the exported file only contain cvars

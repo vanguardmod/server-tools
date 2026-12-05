@@ -65,6 +65,13 @@ class TestFormatCvarTooltip:
         assert "  cup = Cup (40fps tight)" in text
         assert "  custom = Custom" in text
 
+    def test_enum_empty_option_value_is_shown_quoted(self) -> None:
+        # vg_fun_weaponwar's "off" option is the empty string; the
+        # tooltip spells it as "" instead of a bare "  = Off" line.
+        text = format_cvar_tooltip("vg_fun_weaponwar", m.CVARS["vg_fun_weaponwar"])
+        assert '  "" = Off' in text
+        assert "  panzer = Panzerfaust / Bazooka" in text
+
     def test_enum_without_labels_falls_back_to_value_list(self) -> None:
         # Hand-built legacy tables (tests, scripts) have no "options".
         meta = {"type": "enum", "default": "a", "range": ["a", "b"],

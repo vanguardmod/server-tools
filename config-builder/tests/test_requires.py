@@ -199,8 +199,9 @@ class TestBundledRequires:
     def test_every_vg_fun_subcvar_requires_master_switch(self) -> None:
         db = load_cvar_database(default_database_path())
         subs = [n for n in db.cvars if n.startswith("vg_fun_")]
-        # 20 up to 0.5 + the 6 throwing-knife cvars (mod v0.9.0).
-        assert len(subs) == 26
+        # 20 up to 0.5 + the 6 throwing-knife cvars (mod v0.9.0) + the
+        # 18 cvars of the fun-mode feature pack (vanguard#44).
+        assert len(subs) == 44
         for name in subs:
             assert ("vg_fun", 1) in [(r.cvar, r.value) for r in db[name].requires], name
 
@@ -255,3 +256,35 @@ class TestBundledRequires:
     def test_fun_on_with_changes_is_clean(self) -> None:
         assert m.validate({"vg_fun": 1, "vg_fun_doublejump": 1,
                            "vg_fun_doublejump_height": 400}) == []
+
+    # -- Fun-mode feature pack (vanguard#44) -------------------------------
+    def test_fun_pack_subcvars_also_require_their_toggle(self) -> None:
+        # Shove and goomba tunables are only read while their own toggle
+        # is on, the same pattern as the double-jump tunables.
+        db = load_cvar_database(default_database_path())
+        for name, toggle in (("vg_fun_shove_strength", "vg_fun_shove"),
+                             ("vg_fun_shove_cooldown", "vg_fun_shove"),
+                             ("vg_fun_goomba_damage", "vg_fun_goomba")):
+            pairs = [(r.cvar, r.value) for r in db[name].requires]
+            assert pairs == [("vg_fun", 1), (toggle, 1)], name
+
+    def test_fun_pack_cvar_on_cup_server_warns(self) -> None:
+        # Cup lock: the mod ignores the pack while vg_fun is 0, so a
+        # cup config that turns a feature on must get a warning.
+        issues = m.validate({"vg_fun": 0, "vg_fun_instagib": 1,
+                             "vg_fun_weaponwar": "panzer"})
+        assert issues == [
+            "vg_fun_instagib is set but vg_fun=0 — vg_fun_instagib will "
+            "be ignored (requires vg_fun=1)",
+            "vg_fun_weaponwar is set but vg_fun=0 — vg_fun_weaponwar will "
+            "be ignored (requires vg_fun=1)",
+        ]
+
+    def test_fun_pack_weaponwar_only_knows_the_mod_words(self) -> None:
+        # The empty default means "off"; anything but the four words the
+        # mod parses is an error instead of a silently disabled war.
+        db = load_cvar_database(default_database_path())
+        assert db["vg_fun_weaponwar"].default == ""
+        assert [o.value for o in db["vg_fun_weaponwar"].options] == [
+            "", "panzer", "sniper", "rifle", "knife",
+        ]

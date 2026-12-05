@@ -74,9 +74,10 @@ class TestBundledDatabase:
         # (wg_telemetry, wg_checks) = 48, plus the 0.6 import: 234
         # ETLegacy server cvars and 25 VanguardMod cvars (hitbox mode +
         # 10 dmg multipliers, 2 diagnostics, 6 throwing-knife cvars,
-        # 5 WolfGuard v0.9.0 cvars, vg_link_enable) = 307.
+        # 5 WolfGuard v0.9.0 cvars, vg_link_enable) = 307, plus the 18
+        # cvars of the mod's fun-mode feature pack (vanguard#44) = 325.
         # Pinned on purpose: a lost entry must fail loudly.
-        assert len(db) == 307
+        assert len(db) == 325
 
     def test_bundled_database_categories(self) -> None:
         # The seven original ids (still used by scripts via

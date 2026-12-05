@@ -6,7 +6,7 @@ Dokumentation ist auf Englisch: [README.md](README.md).
 
 ## Sprache
 
-Oberfläche, Meldungen, Tooltips, Profile und alle rund 300 Cvar-Beschreibungen
+Oberfläche, Meldungen, Tooltips, Profile und alle gut 320 Cvar-Beschreibungen
 gibt es auf Englisch und Deutsch. Die Sprache wird so gewählt (der erste
 Treffer gewinnt):
 
