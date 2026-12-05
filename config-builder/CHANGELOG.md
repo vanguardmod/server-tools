@@ -11,14 +11,15 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ### Added
 
-- **All ETLegacy 2.83.2 server cvars** (233 new entries), each with a
+- **All ETLegacy 2.83.2 server cvars** (234 new entries), each with a
   short explanation and the default from the source (`g_cvars.c`,
   `sv_init.c`, `qcommon`). Ten new tabs: Security & Moderation (27),
   Gameplay (29), Teams & Limits (16), Voting (26), Maps & Campaign (9),
   XP, Skills & Ratings (15), Logging, Demos & IRC (23), Downloads (8),
   Bots (Omni-bot) (4), Engine, Lua & Debug (19); additions to existing
   tabs: Server Identity (+15), Network & Netcode (+19), Warmup & Match
-  (+19), Anti-Cheat & Dev (+4, engine anti-wallhack). Client-only
+  (+19), Anti-Cheat & Dev (+5, engine anti-wallhack and
+  `sv_onlyVisibleClients`). Client-only
   cvars (`cg_`, `ui_`, `r_`, `s_`, `in_`, `cl_`) are not offered.
 - **VanguardMod cvars that were missing:** `vanguard_hitbox_mode` and
   the ten `vanguard_dmg_*` multipliers, `vanguard_perf_stats`,
@@ -32,7 +33,7 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
   became a bitmask (same values in the cfg).
 - **`allow_percent`** for int cvars: the `team_max*` class and weapon
   limits accept `N%` / `N%-` like ETLegacy does.
-- **`not_configurable`** list in `cvars.yaml` (78 names): read-only
+- **`not_configurable`** list in `cvars.yaml` (79 names): read-only
   (`CVAR_ROM`), command-line-only (`CVAR_INIT`), cheat-protected and
   game-internal cvars plus `wg_telemetry_salt` and the `/vg_link`
   serverinfo key `vg_link`. A cfg that sets one now gets the warning

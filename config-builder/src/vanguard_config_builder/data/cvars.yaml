@@ -2580,6 +2580,17 @@ cvars:
     requires:
       - { cvar: sv_wh_active, value: 1 }
 
+  # Not a server-side filter: the server tells ETLegacy clients in the
+  # challenge response to draw only players they can see (cl_parse.c,
+  # isEntVisible). Complements sv_wh_active, which filters on the server.
+  sv_onlyVisibleClients:
+    type: bool
+    default: 0
+    category: anticheat
+    description: "Ask ETLegacy clients to draw only players they can actually see (client-side anti-wallhack aid)"
+    archive: false
+    secret: false
+
   # ---------------------------------------------------------------------------
   # Fun Mode (vg_fun) — VanguardMod public-server features.
   # Every vg_fun_* cvar is IGNORED while vg_fun=0 (cup-orthodox): the mod then
@@ -3152,6 +3163,7 @@ not_configurable:
   sv_killserver: "internal engine flag; use the killserver/quit commands"
   P: "internal: player/team list in the serverinfo, written by the game"
   g_fastResMsec: "registered by the engine but not used by the game"
+  sv_keywords: "not used by the server (only kept for GameTracker compatibility)"
   # Not for a shared config
   wg_telemetry_salt: "per-server secret the server generates and stores itself; never copy it between servers"
 
