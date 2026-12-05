@@ -9,6 +9,35 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **GUI performance** (sluggish since 0.6.0's 325 cvars in 17 tabs,
+  about 2000 widgets). Measured under Xvfb, before → after: start-up to
+  first idle window 0.57 s → 0.10 s (plus package import 0.27 s →
+  0.13 s), window resize 102 ms → 15 ms per step, cost of a keystroke
+  3.7 ms → 0.2 ms, profile load 21 ms → 4 ms, language switch
+  0.75 s → 0.10–0.24 s. Causes and fixes:
+  - all 17 category pages were built at start-up and stayed mapped
+    behind the selected one, so every resize re-laid-out all of them —
+    pages are now built on first selection and hidden pages are
+    unmapped (`gui/lazy.py`, `LazyPages`); the first visit of a large
+    tab costs up to ~90 ms once;
+  - every `<Configure>` event re-wrapped every description label — now
+    only when the width really changed, and during a window drag once
+    the drag pauses (60 ms);
+  - every variable write (each keystroke, and each of the ~300 writes
+    of a profile load or cfg import) regenerated the cfg, re-ran the
+    validator and replaced the preview — now debounced to one refresh
+    100 ms after the last edit (`Debouncer`);
+  - the sash of the form/preview split was re-placed on every
+    Configure of the paned window, also on height-only changes;
+  - YAML files (cvar database, profiles, German catalogue) are parsed
+    with PyYAML's C loader (libyaml) when available (`_yaml.py`), with
+    the pure-Python loader as fallback.
+  Behaviour is unchanged; `tests/test_gui_lazy.py` covers the debounce
+  and lazy-page logic and checks that both YAML loaders read every
+  bundled data file identically.
+
 ## [0.6.0] — 2026-12-05
 
 ### Added
