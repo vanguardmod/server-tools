@@ -9,7 +9,10 @@ description = "Desktop GUI to generate and validate VanguardMod server.cfg files
 readme = "README.md"
 license = { text = "GPL-3.0-or-later" }
 authors = [
-    { name = "wahke", email = "info@wahke.lu" },
+    # Handle only, no e-mail (owner decision 2026-12-05): the personal
+    # address is not published any more; contact goes through the
+    # project website listed under [project.urls].
+    { name = "wahke" },
     { name = "VanguardMod Project Contributors" },
 ]
 keywords = ["wolfenstein", "et", "etlegacy", "vanguardmod", "server", "config"]
@@ -45,6 +48,8 @@ dev = [
 
 [project.urls]
 Homepage = "https://github.com/vanguardmod/server-tools"
+# Project website = maintainer contact (replaces the former author e-mail).
+Website = "https://vanguardmod.com"
 Repository = "https://github.com/vanguardmod/server-tools"
 Issues = "https://github.com/vanguardmod/server-tools/issues"
 

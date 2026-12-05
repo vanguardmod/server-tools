@@ -9,6 +9,12 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+### Changed
+
+- Package metadata and file headers name the maintainer by the handle
+  "wahke" only; the personal e-mail address is removed and
+  https://vanguardmod.com is listed as the project website/contact.
+
 ## [0.6.0] — 2026-12-05
 
 ### Added
