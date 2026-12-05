@@ -141,13 +141,14 @@ class TestSourceDefaults:
         ("vg_fun_throwknives_speed", 1500),
         ("wg_announce", "1"),
         ("wg_appeal_url", "https://vanguardmod.com/bans/"),
+        ("vg_link_enable", 1),                 # g_cvars.c (vanguard#42)
     ])
     def test_default_matches_source(self, name: str, expected: object) -> None:
         assert m.CVARS[name]["default"] == expected
 
     @pytest.mark.parametrize("name", [
         "gamename", "mod_version", "g_needpass", "wg_integrity", "sv_cheats",
-        "dedicated", "fs_game", "g_userAim", "wg_telemetry_salt",
+        "dedicated", "fs_game", "g_userAim", "wg_telemetry_salt", "vg_link",
     ])
     def test_rom_init_cheat_cvars_are_not_configurable(self, name: str) -> None:
         assert name in m.NOT_CONFIGURABLE

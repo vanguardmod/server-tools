@@ -210,6 +210,20 @@ cvars:
     archive: false
     secret: false
 
+  # VanguardMod (vanguard#42, after v0.9.0; g_cvars.c, g_vg_link.c):
+  # master switch of the /vg_link account-linking command. In this tab
+  # because it is about how the server presents itself to the website.
+  # No since_version yet: the mod release that ships it has no number
+  # yet; add it when that release is tagged. CVAR_ARCHIVE in the mod,
+  # emitted with `set` like every other entry (see the section notes).
+  vg_link_enable:
+    type: bool
+    default: 1
+    category: identity
+    description: "Allow players to link their game identity to a vanguardmod.com account with /vg_link (0 = off, pending links are withdrawn at once)"
+    archive: false
+    secret: false
+
   # ---------------------------------------------------------------------------
   # Network & Netcode
   # Rates, pings, timeouts, sockets and netcode
@@ -2580,6 +2594,17 @@ cvars:
     requires:
       - { cvar: sv_wh_active, value: 1 }
 
+  # Not a server-side filter: the server tells ETLegacy clients in the
+  # challenge response to draw only players they can see (cl_parse.c,
+  # isEntVisible). Complements sv_wh_active, which filters on the server.
+  sv_onlyVisibleClients:
+    type: bool
+    default: 0
+    category: anticheat
+    description: "Ask ETLegacy clients to draw only players they can actually see (client-side anti-wallhack aid)"
+    archive: false
+    secret: false
+
   # ---------------------------------------------------------------------------
   # Fun Mode (vg_fun) — VanguardMod public-server features.
   # Every vg_fun_* cvar is IGNORED while vg_fun=0 (cup-orthodox): the mod then
@@ -3108,6 +3133,9 @@ not_configurable:
   wg_integrity: "read-only status cvar (CVAR_ROM), set by the server itself"
   wg_agent: "read-only status cvar (CVAR_ROM), set by the server itself"
   wg_proof: "read-only status cvar (CVAR_ROM), set by the server itself"
+  # Mod v0.9.x (/vg_link, g_vg_link.c): serverinfo key with the pending
+  # account-link hashes the website polls; written only by the game.
+  vg_link: "read-only serverinfo key (CVAR_ROM) written by the /vg_link command"
   sv_cheats: "read-only (CVAR_ROM); cheats are enabled by loading the map with devmap"
   g_minGameClients: "set by the game itself (number of players not ready yet)"
   # Command line only (CVAR_INIT, created before any cfg runs)
@@ -3149,6 +3177,7 @@ not_configurable:
   sv_killserver: "internal engine flag; use the killserver/quit commands"
   P: "internal: player/team list in the serverinfo, written by the game"
   g_fastResMsec: "registered by the engine but not used by the game"
+  sv_keywords: "not used by the server (only kept for GameTracker compatibility)"
   # Not for a shared config
   wg_telemetry_salt: "per-server secret the server generates and stores itself; never copy it between servers"
 

@@ -11,20 +11,22 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ### Added
 
-- **All ETLegacy 2.83.2 server cvars** (233 new entries), each with a
+- **All ETLegacy 2.83.2 server cvars** (234 new entries), each with a
   short explanation and the default from the source (`g_cvars.c`,
   `sv_init.c`, `qcommon`). Ten new tabs: Security & Moderation (27),
   Gameplay (29), Teams & Limits (16), Voting (26), Maps & Campaign (9),
   XP, Skills & Ratings (15), Logging, Demos & IRC (23), Downloads (8),
   Bots (Omni-bot) (4), Engine, Lua & Debug (19); additions to existing
   tabs: Server Identity (+15), Network & Netcode (+19), Warmup & Match
-  (+19), Anti-Cheat & Dev (+4, engine anti-wallhack). Client-only
+  (+19), Anti-Cheat & Dev (+5, engine anti-wallhack and
+  `sv_onlyVisibleClients`). Client-only
   cvars (`cg_`, `ui_`, `r_`, `s_`, `in_`, `cl_`) are not offered.
 - **VanguardMod cvars that were missing:** `vanguard_hitbox_mode` and
   the ten `vanguard_dmg_*` multipliers, `vanguard_perf_stats`,
   `vanguard_diag_movement`, the six `vg_fun_throwknives*` cvars (mod
   v0.9.0) and the WolfGuard v0.9.0 cvars `wg_announce`, `wg_appeal_url`,
-  `wg_bridge`, `wg_bridge_secret`, `wg_cvarrules` (24 in total).
+  `wg_bridge`, `wg_bridge_secret`, `wg_cvarrules`, and `vg_link_enable`
+  (the `/vg_link` switch on mod main, Server Identity tab) (25 in total).
 - **`bitmask` cvar type**: flag cvars (`g_misc`, `g_protect`,
   `sv_protect`, `sv_advert`, `g_voting`, `g_mapVoteFlags`,
   `omnibot_flags`, `g_xpSaver`, ...) render as one checkbox per flag;
@@ -32,9 +34,10 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
   became a bitmask (same values in the cfg).
 - **`allow_percent`** for int cvars: the `team_max*` class and weapon
   limits accept `N%` / `N%-` like ETLegacy does.
-- **`not_configurable`** list in `cvars.yaml` (77 names): read-only
+- **`not_configurable`** list in `cvars.yaml` (79 names): read-only
   (`CVAR_ROM`), command-line-only (`CVAR_INIT`), cheat-protected and
-  game-internal cvars plus `wg_telemetry_salt`. A cfg that sets one now gets the warning
+  game-internal cvars plus `wg_telemetry_salt` and the `/vg_link`
+  serverinfo key `vg_link`. A cfg that sets one now gets the warning
   "cannot be set from a cfg: <reason>" instead of "unknown cvar".
 - GUI: **"Write all cvars (incl. defaults)"** checkbox under the
   preview. Off by default: preview and export only contain cvars that
