@@ -9,6 +9,46 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+### Added
+
+- **VanguardMod admin system** (mod v0.10.0, mod `docs/ADMIN.md`).
+  - New category **Server Admin** with the six admin cvars, defaults
+    from the mod source (`src/game/g_cvars.c`), `since_version`
+    v0.10.0, EN + DE descriptions: `vg_admin` (master switch, 1),
+    `vg_adminlevels` (`vg_adminlevels.cfg`), `vg_admindb`
+    (`vg_admin.db`), `vg_adminlog` (`vg_admin.log`, empty = off),
+    `vg_admin_warnexpire` (`1d`), `vg_admin_warnlimit` (0, 0–100). The
+    other five need `vg_admin 1` (live "needs" hint).
+  - **Admin levels file editor** (GUI entry "Admin levels file" under
+    Server Admin): edit `vg_adminlevels.cfg` — level list, number, name,
+    greeting with `[n]`/`[l]` preview, one checkbox per permission (the
+    26 rights of the mod with their letters; tooltip says what each
+    grants), the mod's six default levels as template, Add / Duplicate /
+    Remove / Default levels, import and export. Live validation:
+    duplicate level numbers, unknown permission names or letters, more
+    than 32 levels, texts longer than the server's buffers, characters
+    the server replaces, missing level 0. "Export server.cfg" also
+    writes the levels file next to it under the name in `vg_adminlevels`
+    (asks before replacing a different file; skipped with `vg_admin 0`
+    or when unticked). Built lazily like the category pages; edits
+    survive a language switch and Ctrl+R.
+  - CLI **`admin-levels generate`** (default levels, or `--from FILE`
+    to check and rewrite a file) and **`admin-levels validate`** (text
+    or `--format json`, `--warnings-as-errors`), exit codes as for
+    `validate`.
+  - The parser mirrors the mod's (`g_vg_admin_core.c`): `#` comments
+    only at line start, case-insensitive keys and sections, `letters`
+    before `flags`, `*` = all but `immune`, `-` removes, unknown
+    keys/sections skipped. Checked against the mod's own C parser on
+    203 generated files with identical results.
+  - The admin database `vg_admin.db` is never written (the server owns
+    it); `admin-levels generate` refuses a `.db` output name.
+- `format` for `string` cvars in `cvars.yaml` (`duration`, `mod_file`,
+  `mod_file_or_empty`): the validator reports a bad duration
+  (`vg_admin_warnexpire 7` — no unit) or a file name the mod would
+  replace with its default (`../x`, `a.pk3`, absolute paths) as an
+  error. Documented in `docs/CVAR_DATABASE_SCHEMA.md`.
+
 ## [0.6.1] — 2026-12-05
 
 ### Fixed

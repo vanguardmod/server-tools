@@ -40,6 +40,14 @@ edit is debounced (``gui/lazy.Debouncer``), so a burst of variable
 writes — typing, a profile load, a cfg import — costs one refresh
 instead of one per write.
 
+0.7 admin system: a "Server Admin" category with the vg_admin* cvars
+and, listed right below it, the "Admin levels file" editor
+(``admin_levels_page``). The editor is one more LazyPages key (built on
+first selection like a category page); its levels live in
+``self._admin_levels`` so a rebuild does not lose them. "Export
+server.cfg" also writes the levels file next to the cfg unless the
+admin unticked that on the page or set vg_admin 0.
+
 TODO Phase 3: switch tkinter → customtkinter for a modern look.
 TODO Phase 3: settings dialog, recent-files menu.
 (Hover tooltips landed in Phase 3 — see ``tooltip.py``.)
@@ -68,6 +76,13 @@ from .. import (
 from ..core.rules import requirement_met
 from ..i18n import LANGUAGE_NAMES, SUPPORTED_LANGUAGES, _
 from .about import show_about_dialog
+from .admin_levels_page import PAGE_ID as ADMIN_LEVELS_PAGE
+from .admin_levels_page import (
+    AdminLevelsState,
+    build_admin_levels_page,
+    levels_file_name,
+    save_levels_file,
+)
 from .branding import apply_window_icon
 from .cfg_preview import PreviewWidgets, build_preview_panel, render_preview
 from .lazy import Debouncer, LazyPages
@@ -94,6 +109,8 @@ LANGUAGE_MENU_LABEL = "Language / Sprache"
 # (and 300 times in a row on a profile load) is what made typing lag.
 # 100 ms is below what reads as "delayed" but merges fast typing.
 REFRESH_DELAY_MS = 100
+# 0.7: the admin levels editor is listed right after this category.
+ADMIN_CATEGORY = "admin"
 
 
 class ConfigBuilderApp:
@@ -137,6 +154,10 @@ class ConfigBuilderApp:
         self._pages: LazyPages[ttk.Frame] | None = None
         # Last paned-window width the sash was placed for (_place_sash).
         self._sash_width = 0
+        # 0.7: levels edited on the "Admin levels" page. Owned here, not
+        # by the page, because the page is destroyed on every rebuild
+        # (language switch, Ctrl+R) and must not lose the admin's edits.
+        self._admin_levels = AdminLevelsState()
 
         self._build_menu()
         self._build_layout()
@@ -284,7 +305,8 @@ class ConfigBuilderApp:
         style.configure("Sections.Treeview", rowheight=26)
         nav = ttk.Treeview(
             editor, show="tree", selectmode="browse",
-            style="Sections.Treeview", height=len(CATEGORIES),
+            # +1: the admin levels editor entry (0.7).
+            style="Sections.Treeview", height=len(CATEGORIES) + 1,
         )
         nav.column("#0", width=NAV_WIDTH, minwidth=NAV_WIDTH, stretch=False)
         nav.grid(row=0, column=0, sticky=tk.NS, padx=(0, 6))
@@ -301,8 +323,14 @@ class ConfigBuilderApp:
         pages.rowconfigure(0, weight=1)
         pages.columnconfigure(0, weight=1)
         self._pages = LazyPages(
-            build=lambda cat_id: build_category_tab(
-                pages, cat_id, CVARS, self.vars, self._hint_labels,
+            # Category ids build a cvar form; the special id of the
+            # admin levels editor (0.7) builds that page instead. Both
+            # go through LazyPages, so the editor costs nothing until
+            # it is opened.
+            build=lambda key: (
+                build_admin_levels_page(pages, self._admin_levels, self._levels_file_name)
+                if key == ADMIN_LEVELS_PAGE
+                else build_category_tab(pages, key, CVARS, self.vars, self._hint_labels)
             ),
             show=lambda page: page.grid(row=0, column=0, sticky=tk.NSEW),
             hide=lambda page: page.grid_remove(),
@@ -310,6 +338,10 @@ class ConfigBuilderApp:
         for cat_id, cat_label in CATEGORIES:
             # Item id = category id, so selection maps straight to a page.
             nav.insert("", tk.END, iid=cat_id, text=_(cat_label))
+            if cat_id == ADMIN_CATEGORY:
+                # The levels file belongs to the admin cvars; indented
+                # label so it reads as part of that group.
+                nav.insert("", tk.END, iid=ADMIN_LEVELS_PAGE, text="   " + _("Admin levels file"))
         nav.bind("<<TreeviewSelect>>", lambda _e: self._show_selected_page())
         if CATEGORIES:
             first = select if select and nav.exists(select) else CATEGORIES[0][0]
@@ -523,9 +555,45 @@ class ConfigBuilderApp:
                 only_changed=not self._write_all(),
             )
             Path(path).write_text(text, encoding="utf-8")
-            messagebox.showinfo(_("Export"), _("Saved to\n{path}").format(path=path))
         except Exception as exc:  # noqa: BLE001
             messagebox.showerror(_("Export failed"), str(exc))
+            return
+        levels_path = self._export_levels_next_to(Path(path))
+        if levels_path is not None:
+            messagebox.showinfo(
+                _("Export"),
+                _("Saved to\n{path}\nand the admin levels to\n{levels}").format(
+                    path=path, levels=levels_path),
+            )
+        else:
+            messagebox.showinfo(_("Export"), _("Saved to\n{path}").format(path=path))
+
+    def _levels_file_name(self) -> str:
+        """Levels file name from the vg_adminlevels field (safe, see page)."""
+        return levels_file_name(self._collect_values().get("vg_adminlevels"))
+
+    def _export_levels_next_to(self, cfg_path: Path) -> Path | None:
+        """Write the admin levels file next to an exported server.cfg.
+
+        0.7: the mod reads the levels file from fs_homepath/<fs_game>/
+        under the name in vg_adminlevels; a mod server.cfg usually
+        lives in that same directory, so "next to it" is the right
+        place in the common setup (a different layout: untick the box
+        and use "Export levels file..." on the page). Skipped when the admin unticked "Also write it
+        next to server.cfg" or switched the admin system off
+        (vg_admin 0). An existing file with other content is only
+        replaced after a question: it may be the live file of a server.
+
+        Returns:
+            The path written, or None when nothing was written.
+        """
+        values = self._collect_values()
+        if not self._admin_levels.write_with_cfg or str(values.get("vg_admin", 1)) == "0":
+            return None
+        target = cfg_path.parent / self._levels_file_name()
+        if save_levels_file(self.root, self._admin_levels, target, confirm_overwrite=True):
+            return target
+        return None
 
     # ----------------------------------------------------------------------
     # Preview & validation refresh
