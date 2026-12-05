@@ -43,3 +43,29 @@ def _install_tkinter_stub() -> None:
 
 
 _install_tkinter_stub()
+
+
+# ---------------------------------------------------------------------------
+# i18n isolation (0.7)
+# ---------------------------------------------------------------------------
+import pytest  # noqa: E402 — kept next to the fixture it serves
+
+
+@pytest.fixture(autouse=True)
+def _english_ui(monkeypatch: pytest.MonkeyPatch):
+    """Run every test in English, whatever the machine's locale is.
+
+    ``cli.main`` resolves the UI language (``--lang`` > ``VGM_LANG`` >
+    saved GUI choice > OS locale); without this a developer with a
+    German desktop, or a saved choice in ~/.config, would get German
+    CLI output and fail the many tests that assert English messages.
+    ``VGM_LANG=en`` short-circuits the saved/OS lookup; tests that need
+    German set it themselves. The active language is a module global,
+    so it is reset after each test too.
+    """
+    from vanguard_config_builder import i18n
+
+    monkeypatch.setenv("VGM_LANG", "en")
+    i18n.set_language("en")
+    yield
+    i18n.set_language("en")

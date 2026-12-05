@@ -26,29 +26,39 @@ import webbrowser
 from tkinter import ttk
 
 from .. import __version__
+
+# i18n: texts are marked with N_ here and translated with _() when the
+# dialog is built, so it always opens in the current UI language.
+from ..i18n import N_, _
 from .branding import ABOUT_LOGO, load_photo
 
+# Product name: a brand, identical in every language (not translated).
 APP_NAME = "VanguardMod Config Builder"
-DESCRIPTION = "Generates and validates server.cfg files for VanguardMod."
+DESCRIPTION = N_("Generates and validates server.cfg files for VanguardMod.")
 
 # (label, link text, URL) in display order. The link text is shorter
 # than the URL where the URL itself is noise (the manual's
 # /releases/latest path), otherwise it is the URL without the scheme so
 # admins can still read where a click takes them.
 ABOUT_LINKS: tuple[tuple[str, str, str], ...] = (
-    ("Website", "vanguardmod.com", "https://vanguardmod.com"),
-    ("Mod", "github.com/vanguardmod/vanguard", "https://github.com/vanguardmod/vanguard"),
+    # Label and link text are N_-marked; URLs and host names are not
+    # translated (they are what the click opens).
+    (N_("Website"), "vanguardmod.com", "https://vanguardmod.com"),
+    (N_("Mod"), "github.com/vanguardmod/vanguard", "https://github.com/vanguardmod/vanguard"),
     (
-        "Server tools",
+        N_("Server tools"),
         "github.com/vanguardmod/server-tools",
         "https://github.com/vanguardmod/server-tools",
     ),
-    ("Manual", "Latest release", "https://github.com/vanguardmod/docs/releases/latest"),
+    (N_("Manual"), N_("Latest release"), "https://github.com/vanguardmod/docs/releases/latest"),
 )
 
 # Credits. The author name is deliberately all lowercase — that is how
 # it is written (owner decision); do not "fix" the capitalisation.
 AUTHOR = "wahke"
+# Owner decision: the credit line is shown exactly like this in every
+# language — it is deliberately NOT passed through _() and has no German
+# catalogue entry. Do not translate it.
 CREDIT_LINE = f"Created by {AUTHOR}"
 
 # VanguardMod (and this tool's cvar knowledge) builds on ET: Legacy;
@@ -60,7 +70,10 @@ BASE_PROJECT_URL = "https://www.etlegacy.com"
 # GPL-3.0-or-later). test_about.py checks it against pyproject.toml so
 # the dialog cannot drift from the real license.
 LICENSE_ID = "GPL-3.0-or-later"
-LICENSE_LINE = f"Licensed under {LICENSE_ID}"
+# English reference text (pinned by test_about.py); the dialog shows the
+# translated form from ``license_line()``.
+LICENSE_TEMPLATE = N_("Licensed under {license}")
+LICENSE_LINE = LICENSE_TEMPLATE.format(license=LICENSE_ID)
 
 # Link styling: the usual "this is a hyperlink" cues (blue, underlined,
 # hand cursor). A fixed mid-blue reads fine on the light clam theme the
@@ -77,7 +90,12 @@ def version_line() -> str:
     Not hardcoded here so a release bump (VERSION / pyproject /
     ``__init__.__version__``) automatically shows up in the dialog.
     """
-    return f"Version {__version__}"
+    return _("Version {version}").format(version=__version__)
+
+
+def license_line() -> str:
+    """``"Licensed under <SPDX id>"`` in the current UI language."""
+    return _(LICENSE_TEMPLATE).format(license=LICENSE_ID)
 
 
 def _make_link(parent: tk.Misc, text: str, url: str, font: object) -> ttk.Label:
@@ -132,7 +150,7 @@ def show_about_dialog(parent: tk.Misc) -> tk.Toplevel:
 
     win = tk.Toplevel(parent)
     win.withdraw()  # build hidden, show once centred — no flicker at 0,0
-    win.title(f"About {APP_NAME}")
+    win.title(_("About {app}").format(app=APP_NAME))
     win.resizable(False, False)
     win.transient(parent)
 
@@ -157,7 +175,7 @@ def show_about_dialog(parent: tk.Misc) -> tk.Toplevel:
         win._vg_logo = logo  # type: ignore[attr-defined]  # keep alive
     ttk.Label(body, text=APP_NAME, font=title_font).pack()
     ttk.Label(body, text=version_line()).pack(pady=(2, 0))
-    ttk.Label(body, text=DESCRIPTION, wraplength=360, justify=tk.CENTER).pack(pady=(8, 0))
+    ttk.Label(body, text=_(DESCRIPTION), wraplength=360, justify=tk.CENTER).pack(pady=(8, 0))
 
     ttk.Separator(body, orient=tk.HORIZONTAL).pack(fill=tk.X, pady=12)
 
@@ -165,8 +183,8 @@ def show_about_dialog(parent: tk.Misc) -> tk.Toplevel:
     links = ttk.Frame(body)
     links.pack()
     for row, (label, text, url) in enumerate(ABOUT_LINKS):
-        ttk.Label(links, text=f"{label}:").grid(row=row, column=0, sticky=tk.E, padx=(0, 8), pady=1)
-        _make_link(links, text, url, link_font).grid(row=row, column=1, sticky=tk.W, pady=1)
+        ttk.Label(links, text=f"{_(label)}:").grid(row=row, column=0, sticky=tk.E, padx=(0, 8), pady=1)
+        _make_link(links, _(text), url, link_font).grid(row=row, column=1, sticky=tk.W, pady=1)
 
     ttk.Separator(body, orient=tk.HORIZONTAL).pack(fill=tk.X, pady=12)
 
@@ -174,9 +192,9 @@ def show_about_dialog(parent: tk.Misc) -> tk.Toplevel:
     ttk.Label(body, text=CREDIT_LINE).pack()
     built_on = ttk.Frame(body)
     built_on.pack(pady=(2, 0))
-    ttk.Label(built_on, text="Built on").pack(side=tk.LEFT)
+    ttk.Label(built_on, text=_("Built on")).pack(side=tk.LEFT)
     _make_link(built_on, BASE_PROJECT, BASE_PROJECT_URL, link_font).pack(side=tk.LEFT, padx=(4, 0))
-    ttk.Label(body, text=LICENSE_LINE).pack(pady=(2, 0))
+    ttk.Label(body, text=license_line()).pack(pady=(2, 0))
 
     # --- OK button + key bindings ----------------------------------------
     def close(_event: object = None) -> None:
@@ -185,7 +203,7 @@ def show_about_dialog(parent: tk.Misc) -> tk.Toplevel:
         win.grab_release()
         win.destroy()
 
-    ok = ttk.Button(body, text="OK", command=close, default=tk.ACTIVE)
+    ok = ttk.Button(body, text=_("OK"), command=close, default=tk.ACTIVE)
     ok.pack(pady=(16, 0))
     win.bind("<Escape>", close)
     win.bind("<Return>", close)

@@ -436,7 +436,13 @@ You'll see a message in the GUI dialog or in the CLI's stderr.
    sees in the GUI. The full text (plus default, range/options and
    `since_version`) also appears in the field's hover tooltip, so it
    may be longer than the visible description column.
-5. Save, then either re-launch the tool or use **File → Reload cvars &
+5. **Add the German translation** of every new text (description, enum
+   option / bitmask flag labels, `zero_label`, `requires` message) to
+   `src/vanguard_config_builder/data/locale/de.yaml` — English text as
+   key, German text as value. `tests/test_i18n.py` fails otherwise, and
+   also when you *edit* an English text without updating its German
+   entry. See [Translations](TRANSLATIONS.md).
+6. Save, then either re-launch the tool or use **File → Reload cvars &
    profiles** (Ctrl+R) in the running GUI. The reload keeps the values
    you already entered; if the edited file is invalid, an error dialog
    shows the loader message and the GUI keeps the previous data.

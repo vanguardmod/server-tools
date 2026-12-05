@@ -11,6 +11,22 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ### Added
 
+- **German UI (bilingual EN/DE).** Every user-visible text is
+  translated: menus, buttons, dialogs (incl. About — the credit line
+  "Created by wahke" stays as is), section names, tooltips, validator
+  and CLI messages, `--help`, quick-profile names/descriptions and all
+  cvar descriptions, enum/bitmask labels, rule messages and
+  not-configurable reasons of `cvars.yaml` (558 catalogue entries in
+  `data/locale/de.yaml`). Language: `--lang en|de`, `VGM_LANG`, the new
+  **Language / Sprache** menu (switches at runtime, saved to
+  `settings.json` in the user config dir), else the OS locale (`de*` →
+  German). Generated `server.cfg` files, cvar names, the CLI's
+  `[error]`/`[warning]` tags and `list-cvars --format json` stay English.
+  `tests/test_i18n.py` fails when any string lacks a German translation
+  (or a translation is stale / drops a placeholder). See
+  [docs/TRANSLATIONS.md](docs/TRANSLATIONS.md) and
+  [README.de.md](README.de.md).
+
 - **All ETLegacy 2.83.2 server cvars** (234 new entries), each with a
   short explanation and the default from the source (`g_cvars.c`,
   `sv_init.c`, `qcommon`). Ten new tabs: Security & Moderation (27),
@@ -51,6 +67,10 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
   loaded the stock icon stays.
 
 ### Changed
+
+- GUI preview pane: the "Write all cvars (incl. defaults)" checkbox now
+  sits on its own row above Refresh/Export, so the longer German label
+  can no longer push the Export button out of the pane.
 
 - Defaults corrected to the engine values: `sv_hostname` `ETLHost`
   (was `VanguardMod Server`), `sv_maxclients` `20` (was `32`, range now

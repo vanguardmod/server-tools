@@ -26,6 +26,12 @@ category's page. The form side gets about 60 % of the window width.
 Password fields that hold ETLegacy's "no password" value ``none`` are
 shown empty (``section_panels.display_value``).
 
+0.7 i18n: every visible text goes through ``i18n._()`` (English /
+German). "Language / Sprache" in the menu bar switches the language at
+runtime: the editor is torn down and rebuilt like after a data reload
+(values and selected category kept), and the choice is saved to the
+user's settings.json (``i18n.save_language``).
+
 TODO Phase 3: switch tkinter → customtkinter for a modern look.
 TODO Phase 3: settings dialog, recent-files menu.
 (Hover tooltips landed in Phase 3 — see ``tooltip.py``.)
@@ -46,11 +52,13 @@ from .. import (
     RULES,
     __version__,
     generate_cfg,
+    i18n,
     parse_cfg,
     reload_data,
     validate,
 )
 from ..core.rules import requirement_met
+from ..i18n import LANGUAGE_NAMES, SUPPORTED_LANGUAGES, _
 from .about import show_about_dialog
 from .branding import apply_window_icon
 from .cfg_preview import PreviewWidgets, build_preview_panel, render_preview
@@ -68,6 +76,9 @@ from .section_panels import (
 FORM_SHARE = 0.6
 # Width in pixels of the category list on the left.
 NAV_WIDTH = 190
+# Label of the language menu. Bilingual and never translated, so a user
+# stuck in a language they cannot read still finds the way back.
+LANGUAGE_MENU_LABEL = "Language / Sprache"
 
 
 class ConfigBuilderApp:
@@ -75,6 +86,7 @@ class ConfigBuilderApp:
 
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
+        # Product name + version: a brand, the same in every language.
         self.root.title(f"VanguardMod Config Builder v{__version__}")
         # Wider than the 0.5 window (1100x720): the form shows a
         # description under every field and the category list.
@@ -85,7 +97,11 @@ class ConfigBuilderApp:
         self.vars: dict[str, tk.Variable] = {}
         self._build_vars()
 
+        # Holds the English profile key (cfg header comments stay
+        # English); only its on-screen form is translated.
         self.current_profile_name = tk.StringVar(value="custom")
+        # Radio-button state of the language menu.
+        self._lang_var = tk.StringVar(value=i18n.get_language())
         self._preview: PreviewWidgets | None = None
         # "needs X=V" hint labels of cvars with ``requires``, keyed by
         # cvar name; filled by build_category_tab, recoloured on every
@@ -149,36 +165,51 @@ class ConfigBuilderApp:
         self._menubar = menubar
 
         filemenu = tk.Menu(menubar, tearoff=0)
-        filemenu.add_command(label="Import server.cfg...", command=self._import_cfg)
-        filemenu.add_command(label="Export server.cfg...", command=self._export_cfg)
+        filemenu.add_command(label=_("Import server.cfg..."), command=self._import_cfg)
+        filemenu.add_command(label=_("Export server.cfg..."), command=self._export_cfg)
         filemenu.add_separator()
         # Phase 3: pick up edits to cvars.yaml / profiles/*.yaml
         # without restarting the tool.
         filemenu.add_command(
-            label="Reload cvars & profiles",
+            label=_("Reload cvars & profiles"),
             accelerator="Ctrl+R",
             command=self._reload_data,
         )
         filemenu.add_separator()
-        filemenu.add_command(label="Quit", command=self.root.quit)
-        menubar.add_cascade(label="File", menu=filemenu)
+        filemenu.add_command(label=_("Quit"), command=self.root.quit)
+        menubar.add_cascade(label=_("File"), menu=filemenu)
 
         profmenu = tk.Menu(menubar, tearoff=0)
         for name in PROFILES:
             profmenu.add_command(
-                label=f"Load: {name}",
+                # Profile names come from the profile YAMLs (English
+                # keys) and are translated for display only.
+                label=_("Load: {profile}").format(profile=_(name)),
                 command=lambda n=name: self._load_profile(n),
             )
-        menubar.add_cascade(label="Profile", menu=profmenu)
+        menubar.add_cascade(label=_("Profile"), menu=profmenu)
+
+        # Language menu: native language names as radio buttons. The
+        # switch applies at once (editor rebuild, see _switch_language).
+        langmenu = tk.Menu(menubar, tearoff=0)
+        self._lang_var.set(i18n.get_language())
+        for code in SUPPORTED_LANGUAGES:
+            langmenu.add_radiobutton(
+                label=LANGUAGE_NAMES[code],
+                value=code,
+                variable=self._lang_var,
+                command=lambda c=code: self._switch_language(c),
+            )
+        menubar.add_cascade(label=LANGUAGE_MENU_LABEL, menu=langmenu)
 
         helpmenu = tk.Menu(menubar, tearoff=0)
         # Custom About window (logo, clickable links, credits) instead
         # of a plain messagebox — see gui/about.py.
         helpmenu.add_command(
-            label="About",
+            label=_("About"),
             command=lambda: show_about_dialog(self.root),
         )
-        menubar.add_cascade(label="Help", menu=helpmenu)
+        menubar.add_cascade(label=_("Help"), menu=helpmenu)
 
         self.root.config(menu=menubar)
         if old is not None:
@@ -196,12 +227,12 @@ class ConfigBuilderApp:
         left = ttk.Frame(paned)
         paned.add(left, weight=3)
 
-        profile_frame = ttk.LabelFrame(left, text="Quick Profile")
+        profile_frame = ttk.LabelFrame(left, text=_("Quick Profile"))
         profile_frame.pack(fill=tk.X, pady=(0, 8))
         for name in PROFILES:
             ttk.Button(
                 profile_frame,
-                text=name,
+                text=_(name),
                 command=lambda n=name: self._load_profile(n),
             ).pack(side=tk.LEFT, padx=4, pady=4)
 
@@ -238,7 +269,7 @@ class ConfigBuilderApp:
             page.grid(row=0, column=0, sticky=tk.NSEW)
             self._pages[cat_id] = page
             # Item id = category id, so selection maps straight to a page.
-            nav.insert("", tk.END, iid=cat_id, text=cat_label)
+            nav.insert("", tk.END, iid=cat_id, text=_(cat_label))
         nav.bind("<<TreeviewSelect>>", lambda _e: self._show_selected_page())
         if CATEGORIES:
             nav.selection_set(CATEGORIES[0][0])
@@ -338,9 +369,28 @@ class ConfigBuilderApp:
         try:
             reload_data()
         except Exception as exc:  # noqa: BLE001 — user-facing error
-            messagebox.showerror("Reload failed", str(exc))
+            messagebox.showerror(_("Reload failed"), str(exc))
             return
 
+        self._rebuild_editor(previous, current_cat)
+        messagebox.showinfo(
+            _("Reload"),
+            _("Reloaded {cvars} cvars, {rules} rules and {profiles} profiles from disk.").format(
+                cvars=len(CVARS), rules=len(RULES), profiles=len(PROFILES),
+            ),
+        )
+
+    def _rebuild_editor(self, previous: dict[str, Any], current_cat: str | None) -> None:
+        """Tear down menu + editor and build them again from the tables.
+
+        Shared by the data reload and the language switch: both change
+        texts all over the window, and a rebuild is far simpler (and
+        less error-prone) than re-labelling every widget in place.
+
+        Args:
+            previous: Values to carry over (``_collect_values`` snapshot).
+            current_cat: Category to re-select if it still exists.
+        """
         # Stop the trace-driven refresh from touching widgets that are
         # about to be destroyed.
         self._preview = None
@@ -348,25 +398,45 @@ class ConfigBuilderApp:
         if self._paned is not None:
             self._paned.destroy()
 
+        # Fresh variables: the bitmask widgets add traces to theirs, so
+        # reusing the old ones would pile up traces on every rebuild.
         self._build_vars(previous)
-        self._build_menu()  # profile list may have changed
+        self._build_menu()  # profile list / language may have changed
         self._build_layout()
         # Stay on the category the admin was looking at, if it still
-        # exists after the reload.
+        # exists after the rebuild.
         if self._nav is not None and current_cat in self._pages:
             self._nav.selection_set(current_cat)
             self._show_selected_page()
         self._refresh_preview()
-        messagebox.showinfo(
-            "Reload",
-            f"Reloaded {len(CVARS)} cvars, {len(RULES)} rules and "
-            f"{len(PROFILES)} profiles from disk.",
-        )
+
+    def _switch_language(self, lang: str) -> None:
+        """Activate *lang*, save it, and rebuild the window in it.
+
+        Runtime switch (no restart): values and the selected category
+        survive via ``_rebuild_editor``. Saving can fail on a read-only
+        home directory; the switch still applies to this session and the
+        admin is told it will not be remembered.
+        """
+        if lang == i18n.get_language():
+            return
+        previous = self._collect_values()
+        current_cat = self._current_category()
+        i18n.set_language(lang)
+        saved = i18n.save_language(lang)
+        self._rebuild_editor(previous, current_cat)
+        if not saved:
+            messagebox.showwarning(
+                _("Language"),
+                _("The language was switched, but the choice could not be saved:\n{path}").format(
+                    path=i18n.settings_path(),
+                ),
+            )
 
     def _import_cfg(self) -> None:
         path = filedialog.askopenfilename(
-            title="Import server.cfg",
-            filetypes=[("Config files", "*.cfg"), ("All files", "*.*")],
+            title=_("Import server.cfg"),
+            filetypes=[(_("Config files"), "*.cfg"), (_("All files"), "*.*")],
         )
         if not path:
             return
@@ -376,17 +446,17 @@ class ConfigBuilderApp:
             self._apply_values(parsed)
             self.current_profile_name.set(f"imported:{Path(path).name}")
             messagebox.showinfo(
-                "Import",
-                f"Imported {len(parsed)} cvars from\n{path}",
+                _("Import"),
+                _("Imported {count} cvars from\n{path}").format(count=len(parsed), path=path),
             )
         except Exception as exc:  # noqa: BLE001 — user-facing error
-            messagebox.showerror("Import failed", str(exc))
+            messagebox.showerror(_("Import failed"), str(exc))
 
     def _export_cfg(self) -> None:
         path = filedialog.asksaveasfilename(
-            title="Save server.cfg",
+            title=_("Save server.cfg"),
             defaultextension=".cfg",
-            filetypes=[("Config files", "*.cfg"), ("All files", "*.*")],
+            filetypes=[(_("Config files"), "*.cfg"), (_("All files"), "*.*")],
             initialfile="server.cfg",
         )
         if not path:
@@ -398,9 +468,9 @@ class ConfigBuilderApp:
                 only_changed=not self._write_all(),
             )
             Path(path).write_text(text, encoding="utf-8")
-            messagebox.showinfo("Export", f"Saved to\n{path}")
+            messagebox.showinfo(_("Export"), _("Saved to\n{path}").format(path=path))
         except Exception as exc:  # noqa: BLE001
-            messagebox.showerror("Export failed", str(exc))
+            messagebox.showerror(_("Export failed"), str(exc))
 
     # ----------------------------------------------------------------------
     # Preview & validation refresh
@@ -449,8 +519,15 @@ class ConfigBuilderApp:
             )
 
 
-def run_gui() -> int:
-    """Start the GUI event loop. Used by ``main()`` and the CLI default."""
+def run_gui(lang: str | None = None) -> int:
+    """Start the GUI event loop. Used by ``main()`` and the CLI default.
+
+    Args:
+        lang: ``--lang`` from the CLI, or ``None``. Resolved with
+            ``VGM_LANG``, the saved choice and the OS locale (see
+            ``i18n.resolve_language``) before any widget is built.
+    """
+    i18n.set_language(i18n.resolve_language(lang))
     root = tk.Tk()
     try:
         ttk.Style().theme_use("clam")

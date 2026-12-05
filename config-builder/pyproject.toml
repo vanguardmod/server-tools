@@ -63,6 +63,7 @@ vanguard-config-builder = "vanguard_config_builder.cli:main"
 # assets/ holds the brand images the GUI loads at runtime (window icon,
 # About dialog logo — see _resources.py / gui/branding.py); without
 # them in the wheel the GUI silently falls back to the Tk feather.
+# data/locale/ holds the translation catalogues (de.yaml), see i18n.py.
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -71,6 +72,8 @@ where = ["src"]
 vanguard_config_builder = [
     "data/*.yaml",
     "data/profiles/*.yaml",
+    # German UI catalogue (i18n.py); English needs no file.
+    "data/locale/*.yaml",
     "assets/*.png",
     "assets/*.ico",
 ]

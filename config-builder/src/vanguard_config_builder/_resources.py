@@ -55,6 +55,18 @@ def profiles_dir() -> Path:
     return _bundle_root() / "data" / "profiles"
 
 
+def locale_dir() -> Path:
+    """Absolute path to the bundled ``data/locale/`` directory.
+
+    Holds one ``<lang>.yaml`` translation catalogue per non-English
+    language (currently only ``de.yaml``; English is the source
+    language and needs no file). Resolved like the other data files so
+    the PyInstaller bundles find it via ``--add-data`` (see the build
+    and release workflows) and pip installs via package data.
+    """
+    return _bundle_root() / "data" / "locale"
+
+
 # Brand assets shipped in ``assets/``. Copied from the website repo's
 # generated brand set (public/images/brand/, made from the master logo
 # docs/images/logo.png in the docs repo) — re-copy from there when the

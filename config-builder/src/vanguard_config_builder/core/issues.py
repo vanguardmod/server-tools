@@ -35,6 +35,8 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import Any, Literal
 
+from ..i18n import _
+
 # The two severities. ``Literal`` so pydantic models (``cvars.yaml``
 # rule ``severity:``) and type checkers share one definition.
 Severity = Literal["error", "warning"]
@@ -152,6 +154,9 @@ def summarize(issues: Iterable[str]) -> str:
     n_err = len(errors_only(items))
     n_warn = len(warnings_only(items))
     # Proper singular/plural: this text is shown to admins verbatim.
-    err_word = "error" if n_err == 1 else "errors"
-    warn_word = "warning" if n_warn == 1 else "warnings"
-    return f"{n_err} {err_word}, {n_warn} {warn_word}"
+    # One template per plural form (English and German both have just
+    # singular/plural), translated as whole phrases so German can use
+    # "1 Fehler, 2 Warnungen".
+    err = (_("{n} error") if n_err == 1 else _("{n} errors")).format(n=n_err)
+    warn = (_("{n} warning") if n_warn == 1 else _("{n} warnings")).format(n=n_warn)
+    return f"{err}, {warn}"

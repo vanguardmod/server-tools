@@ -30,6 +30,7 @@ from ..core.issues import (
     sort_by_severity,
     summarize,
 )
+from ..i18n import N_, _
 from .section_panels import DEPRECATED_COLOR, HINT_COLOR_UNMET
 
 # Text colours per severity. Reuse the existing palette instead of
@@ -42,7 +43,15 @@ SEVERITY_COLORS: dict[str, str] = {
 # Green for the all-clear line, matching the ✓ glyph.
 OK_COLOR = "#2e7d32"
 # Base frame title; the issue counts are appended by ``render_preview``.
-STATUS_TITLE = "Validation"
+# Marked with N_ and translated where shown: the module is imported
+# before the GUI picks the language, and the language can change later.
+STATUS_TITLE = N_("Validation")
+# Severity names as shown in the GUI status list. The CLI keeps the
+# English "[error]"/"[warning]" tags instead, for grep-able CI logs.
+SEVERITY_NAMES: dict[str, str] = {
+    SEVERITY_ERROR: N_("error"),
+    SEVERITY_WARNING: N_("warning"),
+}
 
 
 @dataclass
@@ -84,14 +93,14 @@ def build_preview_panel(
     """
     ttk.Label(
         parent,
-        text="Live Preview (server.cfg)",
+        text=_("Live Preview (server.cfg)"),
         font=("TkDefaultFont", 10, "bold"),
     ).pack(anchor=tk.W)
 
     preview = tk.Text(parent, wrap=tk.NONE, font=("TkFixedFont", 9))
     preview.pack(fill=tk.BOTH, expand=True, pady=(4, 0))
 
-    status_frame = ttk.LabelFrame(parent, text=STATUS_TITLE)
+    status_frame = ttk.LabelFrame(parent, text=_(STATUS_TITLE))
     status_frame.pack(fill=tk.X, pady=(8, 0))
     status = tk.Text(
         status_frame,
@@ -106,20 +115,24 @@ def build_preview_panel(
         status.tag_configure(severity, foreground=colour)
     status.tag_configure("ok", foreground=OK_COLOR)
 
-    button_row = ttk.Frame(parent)
-    button_row.pack(fill=tk.X, pady=(8, 0))
-    ttk.Button(button_row, text="Refresh", command=on_refresh) \
-        .pack(side=tk.LEFT)
     # Off by default: with ~300 known cvars a full dump would bury the
     # few the admin changed and pin engine defaults into the cfg. Ticking
     # it re-renders immediately (same callback as Refresh) and also
     # applies to Export, so preview and file never disagree.
+    # 0.7: on its own row above the buttons. Sharing the row with them
+    # pushed the Export button out of the pane once the label got longer
+    # in German ("Alle Cvars schreiben (inkl. Standardwerte)").
     write_all = tk.BooleanVar(value=False)
     ttk.Checkbutton(
-        button_row, text="Write all cvars (incl. defaults)",
+        parent, text=_("Write all cvars (incl. defaults)"),
         variable=write_all, command=on_refresh,
-    ).pack(side=tk.LEFT, padx=(8, 0))
-    ttk.Button(button_row, text="Export...", command=on_export) \
+    ).pack(anchor=tk.W, pady=(8, 0))
+
+    button_row = ttk.Frame(parent)
+    button_row.pack(fill=tk.X, pady=(4, 0))
+    ttk.Button(button_row, text=_("Refresh"), command=on_refresh) \
+        .pack(side=tk.LEFT)
+    ttk.Button(button_row, text=_("Export..."), command=on_export) \
         .pack(side=tk.RIGHT)
 
     return PreviewWidgets(
@@ -144,12 +157,14 @@ def format_status(issues: list[str]) -> tuple[str, list[tuple[str, str]]]:
         first. *tag* is the severity or ``"ok"``.
     """
     if not issues:
-        return STATUS_TITLE, [("✓ No issues found", "ok")]
-    title = f"{STATUS_TITLE} — {summarize(issues)}"
+        return _(STATUS_TITLE), [(_("✓ No issues found"), "ok")]
+    title = f"{_(STATUS_TITLE)} — {summarize(issues)}"
     lines = [
         # The severity word is spelled out as well as coloured, so the
         # panel stays readable for colour-blind admins.
-        (f"• {severity_of(i)}: {i}", severity_of(i))
+        # The tag stays the raw severity (colour lookup); only the
+        # visible name is translated.
+        (f"• {_(SEVERITY_NAMES[severity_of(i)])}: {i}", severity_of(i))
         for i in sort_by_severity(issues)
     ]
     return title, lines

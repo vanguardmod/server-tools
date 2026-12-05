@@ -45,6 +45,12 @@ from tkinter import ttk
 from typing import Any
 
 from ..core.rules import format_requirement
+
+# Every visible text goes through ``_()`` (see i18n.py): literal labels
+# and the catalogue texts from cvars.yaml (description, flag labels,
+# zero_label). The page is rebuilt on a language switch, so translating
+# once at build time is enough.
+from ..i18n import _
 from .tooltip import Tooltip, format_cvar_tooltip
 
 # Colours of the requirement hint label: neutral grey while the
@@ -268,7 +274,7 @@ def build_cvar_row(
     badges: list[ttk.Label] = []
     if deprecated:
         badges.append(ttk.Label(
-            name_cell, text="deprecated",
+            name_cell, text=_("deprecated"),
             font=("TkDefaultFont", 7, "bold"), foreground=DEPRECATED_COLOR,
         ))
     since = meta.get("since_version")
@@ -340,7 +346,9 @@ def build_cvar_row(
     if reqs:
         hint = ttk.Label(
             info,
-            text="needs " + ", ".join(format_requirement(r) for r in reqs),
+            text=_("needs {requirements}").format(
+                requirements=", ".join(format_requirement(r) for r in reqs),
+            ),
             font=("TkDefaultFont", 8, "italic"),
             foreground=HINT_COLOR_MET,
         )
@@ -348,7 +356,7 @@ def build_cvar_row(
 
     desc_label = ttk.Label(
         info,
-        text=meta["description"],
+        text=_(meta["description"]),
         font=("TkDefaultFont", 8),
         foreground="#555",
         justify=tk.LEFT,
@@ -448,7 +456,7 @@ def build_bitmask_widget(
         button = ttk.Checkbutton(frame, variable=bv)
         button.grid(row=index, column=0, sticky=tk.NW)
         label = ttk.Label(
-            frame, text=f"{flag['value']}: {flag['label']}",
+            frame, text=f"{flag['value']}: {_(flag['label'])}",
             justify=tk.LEFT, wraplength=300,
         )
         label.grid(row=index, column=1, sticky=tk.W)
@@ -462,7 +470,7 @@ def build_bitmask_widget(
         # E.g. "0 = all classes": without it an admin would read "no
         # box ticked" as "nobody".
         ttk.Label(
-            frame, text=f"(none ticked = {zero_label})",
+            frame, text=_("(none ticked = {label})").format(label=_(zero_label)),
             font=("TkDefaultFont", 8, "italic"), foreground=HINT_COLOR_MET,
         ).grid(row=len(flags), column=0, columnspan=2, sticky=tk.W)
 

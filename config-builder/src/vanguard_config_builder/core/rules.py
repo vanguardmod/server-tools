@@ -32,6 +32,7 @@ import operator
 from collections.abc import Callable
 from typing import Any
 
+from ..i18n import _
 from .cvar_database import (
     DEFAULT_INCREASING_MESSAGE,
     DEFAULT_REQUIREMENT_MESSAGE,
@@ -163,7 +164,9 @@ def check_requirements(
         for req in meta["requires"]:
             if requirement_met(req, values, cvars) is not False:
                 continue
-            template = req.get("message") or DEFAULT_REQUIREMENT_MESSAGE
+            # Translate the template (catalogue or default), then fill
+            # it in: the German text may order the placeholders freely.
+            template = _(req.get("message") or DEFAULT_REQUIREMENT_MESSAGE)
             issues.append(Issue(template.format(
                 cvar=name,
                 value=value,
@@ -197,8 +200,8 @@ def check_deprecated(
             continue
         if is_active(value, meta):
             issues.append(Issue(
-                f"{name} is deprecated and may be removed in a future "
-                f"VanguardMod release",
+                _("{cvar} is deprecated and may be removed in a future "
+                  "VanguardMod release").format(cvar=name),
                 SEVERITY_WARNING,
             ))
     return issues
@@ -268,7 +271,7 @@ def _check_conflict(
     # Placeholders are the condition cvar names; all of them are
     # present in *values* here because every condition held.
     fields = {c["cvar"]: values[c["cvar"]] for c in rule["when"]}
-    return [Issue(rule["message"].format(**fields), rule_severity(rule))]
+    return [Issue(_(rule["message"]).format(**fields), rule_severity(rule))]
 
 
 def _check_increasing(
@@ -292,7 +295,7 @@ def _check_increasing(
             continue
         present.append((name, values[name], number))
 
-    template = rule.get("message") or DEFAULT_INCREASING_MESSAGE
+    template = _(rule.get("message") or DEFAULT_INCREASING_MESSAGE)
     severity = rule_severity(rule)
     issues: list[Issue] = []
     # Adjacent pairs; ``strict=False`` because the second sequence is

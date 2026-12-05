@@ -28,6 +28,11 @@ import re
 from functools import lru_cache
 from typing import Any
 
+# ``_()`` translates every message into the active UI language (English
+# unless the GUI/CLI switched it, see ``i18n``). Each message is one
+# template with named placeholders, translated *before* ``format`` so
+# German word order can move the values around.
+from ..i18n import _
 from .issues import SEVERITY_ERROR, SEVERITY_WARNING, Issue
 from .rules import check_deprecated, check_requirements, check_rules
 
@@ -117,7 +122,12 @@ def validate(
             # A warning, not an error: the server still starts, the
             # line is just dead weight the admin should remove.
             issues.append(Issue(
-                f"{cvar} cannot be set from a cfg: {not_configurable_lc[cvar.lower()]}",
+                _("{cvar} cannot be set from a cfg: {reason}").format(
+                    cvar=cvar,
+                    # The reason comes from cvars.yaml; translated on
+                    # its own so the 79 shared reasons need one entry.
+                    reason=_(not_configurable_lc[cvar.lower()]),
+                ),
                 SEVERITY_WARNING,
             ))
             continue
@@ -126,7 +136,7 @@ def validate(
             # engine/other-mod cvars this database doesn't describe,
             # and the generator preserves them verbatim. A typo'd name
             # is still surfaced, just without failing CI.
-            issues.append(Issue(f"unknown cvar: {cvar}", SEVERITY_WARNING))
+            issues.append(Issue(_("unknown cvar: {cvar}").format(cvar=cvar), SEVERITY_WARNING))
             continue
 
         if meta["type"] == "int":
@@ -137,43 +147,48 @@ def validate(
                     # is meaningless (the limit can never be reached).
                     pct = int(match.group(1))
                     if pct > 100:
-                        error(f"{cvar}: percentage {pct}% is above 100%")
+                        error(_("{cvar}: percentage {pct}% is above 100%").format(cvar=cvar, pct=pct))
                     continue
             try:
                 ivalue = int(value)
             except (TypeError, ValueError):
-                hint = " or a percentage like 25%" if meta.get("allow_percent") else ""
-                error(f"{cvar}: value '{value}' is not an integer{hint}")
+                # Two complete sentences instead of an appended hint
+                # fragment: a fragment does not translate cleanly.
+                if meta.get("allow_percent"):
+                    template = _("{cvar}: value '{value}' is not an integer or a percentage like 25%")
+                else:
+                    template = _("{cvar}: value '{value}' is not an integer")
+                error(template.format(cvar=cvar, value=value))
                 continue
             rng = meta["range"]
             if rng and not (rng[0] <= ivalue <= rng[1]):
-                error(
-                    f"{cvar}: value {ivalue} out of range "
-                    f"[{rng[0]}..{rng[1]}]"
-                )
+                error(_("{cvar}: value {value} out of range [{low}..{high}]").format(
+                    cvar=cvar, value=ivalue, low=rng[0], high=rng[1],
+                ))
 
         elif meta["type"] == "float":
             try:
                 fvalue = float(value)
             except (TypeError, ValueError):
-                error(f"{cvar}: value '{value}' is not a number")
+                error(_("{cvar}: value '{value}' is not a number").format(cvar=cvar, value=value))
                 continue
             rng = meta["range"]
             if rng and not (rng[0] <= fvalue <= rng[1]):
-                error(
-                    f"{cvar}: value {fvalue:g} out of range "
-                    f"[{rng[0]:g}..{rng[1]:g}]"
-                )
+                # :g formatting is applied to the values, not inside the
+                # template, so the translated template stays plain.
+                error(_("{cvar}: value {value} out of range [{low}..{high}]").format(
+                    cvar=cvar, value=f"{fvalue:g}", low=f"{rng[0]:g}", high=f"{rng[1]:g}",
+                ))
 
         elif meta["type"] == "bool":
             if value not in (0, 1, "0", "1"):
-                error(f"{cvar}: bool must be 0 or 1, got '{value}'")
+                error(_("{cvar}: bool must be 0 or 1, got '{value}'").format(cvar=cvar, value=value))
 
         elif meta["type"] == "bitmask":
             try:
                 ivalue = int(value)
             except (TypeError, ValueError):
-                error(f"{cvar}: value '{value}' is not an integer bitmask")
+                error(_("{cvar}: value '{value}' is not an integer bitmask").format(cvar=cvar, value=value))
                 continue
             mask = 0
             for flag in meta.get("flags") or []:
@@ -188,9 +203,9 @@ def validate(
         elif meta["type"] == "enum":
             options = meta["range"] or []
             if value not in options:
-                error(
-                    f"{cvar}: value '{value}' not in {options}"
-                )
+                error(_("{cvar}: value '{value}' not in {options}").format(
+                    cvar=cvar, value=value, options=options,
+                ))
 
     # ---- Cross-cvar checks -------------------------------------------------
     # Per-cvar ``requires`` declarations from cvars.yaml (Phase 3). This

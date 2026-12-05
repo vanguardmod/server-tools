@@ -8,6 +8,13 @@
 #
 # Format reference: see ../docs/CVAR_DATABASE_SCHEMA.md (added in M10).
 # Schema is enforced at load time by core/cvar_database.py (pydantic v2).
+#
+# TRANSLATIONS: every user-visible text in this file (category label, cvar
+# description, enum option / bitmask flag labels, zero_label, requires and
+# rule messages, not_configurable reasons) needs a German entry in
+# locale/de.yaml ("English text": "Deutscher Text"). tests/test_i18n.py fails
+# otherwise — also when an English text here is edited without updating the
+# German key. See ../../../docs/TRANSLATIONS.md.
 # =============================================================================
 
 schema_version: 1

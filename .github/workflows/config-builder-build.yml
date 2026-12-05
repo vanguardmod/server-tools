@@ -152,10 +152,13 @@ jobs:
           # assets/ = brand PNGs + favicon.ico for the GUI window icon and
           # the About dialog logo; missing them is not fatal (the GUI
           # falls back to the Tk feather) but would look unfinished.
+          # data/locale = the German UI catalogue (de.yaml, see i18n.py);
+          # without it the binary silently shows English only.
           pyinstaller --noconfirm --onefile --windowed \
             --name vanguard-config-builder \
             --add-data "src/vanguard_config_builder/data/cvars.yaml${SEP}vanguard_config_builder/data" \
             --add-data "src/vanguard_config_builder/data/profiles${SEP}vanguard_config_builder/data/profiles" \
+            --add-data "src/vanguard_config_builder/data/locale${SEP}vanguard_config_builder/data/locale" \
             --add-data "src/vanguard_config_builder/assets${SEP}vanguard_config_builder/assets" \
             entrypoint.py
           # TODO Phase 3: Add --icon assets/icon.ico (Win) / icon.icns (mac)
@@ -204,6 +207,7 @@ jobs:
                 --name vanguard-config-builder \
                 --add-data "src/vanguard_config_builder/data/cvars.yaml:vanguard_config_builder/data" \
                 --add-data "src/vanguard_config_builder/data/profiles:vanguard_config_builder/data/profiles" \
+                --add-data "src/vanguard_config_builder/data/locale:vanguard_config_builder/data/locale" \
                 --add-data "src/vanguard_config_builder/assets:vanguard_config_builder/assets" \
                 entrypoint.py
               # Smoke test inside the target userland (see the native
@@ -211,6 +215,8 @@ jobs:
               ./dist/vanguard-config-builder --version
               ./dist/vanguard-config-builder generate --profile cup -o /tmp/smoke.cfg
               test -s /tmp/smoke.cfg
+              # German catalogue bundled? (profile name only exists in de.yaml)
+              ./dist/vanguard-config-builder --lang de list-profiles | grep -q "Cup / Turnier"
               echo "smoke test OK"
               # Files created in the container belong to root; hand them
               # back to the runner user so later steps can read/clean them.
@@ -233,6 +239,13 @@ jobs:
           "$BIN" generate --profile cup -o smoke.cfg
           test -s smoke.cfg || { echo "::error::generate wrote no config"; exit 1; }
           head -n 5 smoke.cfg
+          # German catalogue bundled (data/locale --add-data)? The profile
+          # name "Cup / Turnier" only exists in de.yaml. Skipped on
+          # Windows, where the --windowed exe prints nothing (see above).
+          if [[ "${{ runner.os }}" != "Windows" ]]; then
+            "$BIN" --lang de list-profiles | grep -q "Cup / Turnier" \
+              || { echo "::error::German locale catalogue missing from the bundle"; exit 1; }
+          fi
           echo "smoke test OK"
 
       - name: Stage artifact under its release name
