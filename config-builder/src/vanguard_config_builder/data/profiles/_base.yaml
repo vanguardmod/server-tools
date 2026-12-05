@@ -17,6 +17,10 @@ profile_name: "Base Defaults"
 description: "Shared baseline inherited by all concrete profiles"
 
 values:
+  # Placeholder name instead of the engine's "ETLHost": a server started
+  # from a profile shows up as a VanguardMod server in the browser until
+  # the admin types the real name. Concrete profiles may override it.
+  sv_hostname: "VanguardMod Server"
   g_speed: 320
   g_gravity: 800
   g_knockback: 1000

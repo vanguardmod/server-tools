@@ -90,13 +90,24 @@ def is_active(value: Any, meta: dict[str, Any]) -> bool:
     harmless and must not produce a warning. Uncoercible values count
     as inactive for the same "don't double-report" reason as in
     ``normalize``.
+
+    0.6: a cvar at its ``default`` also counts as inactive, even when
+    ``inactive_value`` names another value. The default is what the
+    server uses when the cfg does not mention the cvar, so leaving it
+    there is not a setting the admin wasted. Without this, a fresh GUI
+    (every field at its default) warned "g_warmup is set but
+    g_doWarmup=0": g_warmup's source default is 60, an active warmup
+    length, and g_doWarmup's is 0. ``inactive_value: 0`` still makes
+    g_warmup 0 count as harmless.
     """
-    inactive = meta.get("inactive_value")
-    if inactive is None:
-        inactive = meta["default"]
     current = normalize(value, meta["type"])
     if current is None:
         return False
+    if current == normalize(meta["default"], meta["type"]):
+        return False
+    inactive = meta.get("inactive_value")
+    if inactive is None:
+        return True
     return current != normalize(inactive, meta["type"])
 
 
