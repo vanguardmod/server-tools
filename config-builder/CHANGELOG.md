@@ -9,6 +9,8 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+## [0.6.1] — 2026-12-05
+
 ### Fixed
 
 - **GUI performance** (sluggish since 0.6.0's 325 cvars in 17 tabs,
