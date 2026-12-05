@@ -4417,6 +4417,577 @@ cvars:
       - { cvar: vg_fun_tyranny, value: 1 }
 
   # ---------------------------------------------------------------------------
+  # Fun mode, group B (VanguardMod v0.13.0, g_vg_fun_explosives.c):
+  # grenade kicking, party / medpack panzer, rocket physics, shootable
+  # projectiles, dynamite fuse and chains. All need vg_fun 1 (cup mode
+  # ignores them); ranges equal the mod's clamps. Bitmask masters
+  # (vg_fun_kick, vg_fun_vulnerable) and enum masters cannot be used in
+  # `requires` (equality on a single value only), so their sub-settings
+  # only require vg_fun 1; the party-panzer settings also need the
+  # vg_fun_partypanzer switch.
+  # ---------------------------------------------------------------------------
+  vg_fun_kick:
+    type: bitmask
+    default: 0
+    flags:
+      - { value: 1, label: "Hand grenades" }
+      - { value: 2, label: "Rifle grenades" }
+      - { value: 4, label: "Smoke grenades" }
+      - { value: 8, label: "Airstrike canisters" }
+      - { value: 16, label: "Dynamite" }
+      - { value: 32, label: "Satchel charges" }
+    zero_label: "off"
+    category: fun
+    description: "Grenade kicking: what a player can kick away with +activate"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_kick_force:
+    type: int
+    default: 500
+    range: [100, 2000]
+    category: fun
+    description: "Kick speed in units/s"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_kick_lift:
+    type: int
+    default: 200
+    range: [0, 1000]
+    category: fun
+    description: "Extra upward speed of a kick in units/s"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_kick_range:
+    type: int
+    default: 80
+    range: [32, 160]
+    category: fun
+    description: "Kick reach from the player's body in units"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_kick_angle:
+    type: int
+    default: 30
+    range: [5, 90]
+    category: fun
+    description: "Kick: half-angle in degrees of the cone around the facing direction"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_kick_cooldown:
+    type: int
+    default: 1000
+    range: [100, 10000]
+    category: fun
+    description: "Kick: ms between two kicks of one player"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_kick_owner:
+    type: enum
+    default: "0"
+    options:
+      - { value: "0", label: "Thrower keeps the kills" }
+      - { value: "1", label: "Kicker becomes owner" }
+      - { value: "2", label: "Kicker becomes owner of enemy projectiles only" }
+    category: fun
+    description: "Kick: who gets the kills of a kicked projectile (dynamite and satchels never change owner)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_kick_classes:
+    type: bitmask
+    default: 0
+    flags:
+      - { value: 1, label: "Soldier" }
+      - { value: 2, label: "Medic" }
+      - { value: 4, label: "Engineer" }
+      - { value: 8, label: "Field ops" }
+      - { value: 16, label: "Covert ops" }
+    zero_label: "all classes"
+    category: fun
+    description: "Kick: classes that may kick (0 = all classes)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_kick_teams:
+    type: enum
+    default: "3"
+    options:
+      - { value: "1", label: "Own team's projectiles" }
+      - { value: "2", label: "Enemy projectiles" }
+      - { value: "3", label: "Both" }
+    category: fun
+    description: "Kick: whose projectiles can be kicked"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_partypanzer:
+    type: bool
+    default: 0
+    category: fun
+    description: "Party panzer: one panzerfaust/bazooka shot fires a pattern of rockets"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_partypanzer_pattern:
+    type: string
+    default: "10001/01010/00100/01010/10001"
+    category: fun
+    description: "Party panzer pattern: up to 5 rows of 1 (rocket) / 0 (empty), top row first, separated by /"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_partypanzer, value: 1 }
+
+  vg_fun_partypanzer_spread:
+    type: float
+    default: 3.0
+    range: [0.5, 20.0]
+    category: fun
+    description: "Party panzer: degrees between two neighbouring pattern cells"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_partypanzer, value: 1 }
+
+  vg_fun_partypanzer_damage:
+    type: float
+    default: 1.0
+    range: [0.0, 2.0]
+    category: fun
+    description: "Party panzer: damage multiplier of each pattern rocket (0 = harmless fireworks)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_partypanzer, value: 1 }
+
+  vg_fun_partypanzer_max:
+    type: int
+    default: 9
+    range: [1, 25]
+    category: fun
+    description: "Party panzer: rockets per shot at most"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_partypanzer, value: 1 }
+
+  vg_fun_partypanzer_maxlive:
+    type: int
+    default: 60
+    range: [10, 300]
+    category: fun
+    description: "Party panzer: rockets alive on the whole map at most"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_partypanzer, value: 1 }
+
+  vg_fun_partypanzer_cooldown:
+    type: int
+    default: 0
+    range: [0, 60000]
+    category: fun
+    description: "Party panzer: ms between two patterns of one player (0 = none)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_partypanzer, value: 1 }
+
+  vg_fun_partypanzer_teams:
+    type: enum
+    default: "3"
+    options:
+      - { value: "1", label: "Axis only" }
+      - { value: "2", label: "Allies only" }
+      - { value: "3", label: "Both teams" }
+    category: fun
+    description: "Party panzer: which teams fire patterns"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_partypanzer, value: 1 }
+
+  vg_fun_panzer_suicides:
+    type: int
+    default: 0
+    range: [0, 50]
+    category: fun
+    description: "Medpack panzer: after this many panzer self-kills on a map the player's panzer fires med packs (0 = off)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_panzer_medpack_count:
+    type: int
+    default: 1
+    range: [1, 5]
+    category: fun
+    description: "Medpack panzer: med packs per shot"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_panzer_medpack_speed:
+    type: int
+    default: 900
+    range: [200, 2500]
+    category: fun
+    description: "Medpack panzer: launch speed of the packs in units/s"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_rocket_speed:
+    type: int
+    default: 0
+    range: [300, 6000]
+    allow_zero: true
+    category: fun
+    description: "Rocket speed in units/s (0 = stock 2500)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_rocket_gravity:
+    type: int
+    default: 0
+    range: [50, 3000]
+    allow_zero: true
+    category: fun
+    description: "Rocket gravity in units/s² (0 = straight line, 800 = player gravity)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_rocket_guided:
+    type: enum
+    default: "0"
+    options:
+      - { value: "0", label: "Off" }
+      - { value: "1", label: "Guided (follows the crosshair)" }
+      - { value: "2", label: "Homing (seeks the nearest visible enemy)" }
+    category: fun
+    description: "Guided or homing rockets"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_rocket_guided_speed:
+    type: int
+    default: 1200
+    range: [300, 6000]
+    allow_zero: true
+    category: fun
+    description: "Speed of guided/homing rockets in units/s (0 = vg_fun_rocket_speed)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_rocket_turnrate:
+    type: int
+    default: 120
+    range: [10, 720]
+    category: fun
+    description: "Turn rate of steered rockets in degrees/s"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_rocket_steer_delay:
+    type: int
+    default: 150
+    range: [0, 2000]
+    category: fun
+    description: "ms of straight flight before a rocket starts steering"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_rocket_homing_range:
+    type: int
+    default: 2000
+    range: [200, 8000]
+    category: fun
+    description: "Homing rockets: seeker range in units"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_rocket_homing_angle:
+    type: int
+    default: 60
+    range: [5, 180]
+    category: fun
+    description: "Homing rockets: seeker cone half-angle in degrees"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_rocket_homing_warn:
+    type: bool
+    default: 1
+    category: fun
+    description: "Homing rockets: warn the target with a centre print"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_rocket_maxsteered:
+    type: int
+    default: 16
+    range: [1, 64]
+    category: fun
+    description: "Steered rockets on the map at most (more fly straight)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_vulnerable:
+    type: bitmask
+    default: 0
+    flags:
+      - { value: 1, label: "Rockets" }
+      - { value: 2, label: "Hand grenades" }
+      - { value: 4, label: "Rifle grenades" }
+      - { value: 8, label: "Airstrike canisters (cancels the strike)" }
+      - { value: 16, label: "Satchel charges" }
+      - { value: 32, label: "Unarmed dynamite" }
+      - { value: 64, label: "Armed dynamite" }
+      - { value: 128, label: "Mortar shells" }
+    zero_label: "off"
+    category: fun
+    description: "Shootable projectiles: what bullets and explosions can blow up"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_vulnerable_health:
+    type: int
+    default: 20
+    range: [1, 500]
+    category: fun
+    description: "Shootable projectiles: hit points of a projectile"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_vulnerable_size:
+    type: int
+    default: 12
+    range: [2, 64]
+    category: fun
+    description: "Shootable projectiles: hit radius for bullets in units"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_vulnerable_splash:
+    type: bool
+    default: 1
+    category: fun
+    description: "Shootable projectiles: explosions damage projectiles too"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_vulnerable_team:
+    type: bool
+    default: 0
+    category: fun
+    description: "Shootable projectiles: own team's projectiles can be hit too"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_vulnerable_credit:
+    type: bool
+    default: 0
+    category: fun
+    description: "Shootable projectiles: the player who destroyed a projectile gets the kills of its explosion"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_vulnerable_delay:
+    type: int
+    default: 100
+    range: [0, 2000]
+    category: fun
+    description: "Shootable projectiles: ms from destroyed to the explosion"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_dynamite_time:
+    type: int
+    default: 0
+    range: [5, 120]
+    allow_zero: true
+    category: fun
+    description: "Dynamite fuse in seconds (0 = stock 30)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_dynamite_chain:
+    type: enum
+    default: "0"
+    options:
+      - { value: "0", label: "Off" }
+      - { value: "1", label: "Dynamite sets off dynamite" }
+      - { value: "2", label: "Any explosion sets off dynamite" }
+    category: fun
+    description: "Dynamite chain reactions"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_dynamite_chain_radius:
+    type: int
+    default: 0
+    range: [32, 2000]
+    allow_zero: true
+    category: fun
+    description: "Dynamite chain radius in units (0 = the blast's own splash radius)"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_dynamite_chain_delay:
+    type: int
+    default: 300
+    range: [0, 5000]
+    category: fun
+    description: "Dynamite chain: ms between the blast and the chained explosion"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_dynamite_chain_unarmed:
+    type: bool
+    default: 0
+    category: fun
+    description: "Dynamite chain: unarmed dynamite chains too"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_dynamite_chain_team:
+    type: enum
+    default: "0"
+    options:
+      - { value: "0", label: "Any team's dynamite" }
+      - { value: "1", label: "Only the blast's team" }
+      - { value: "2", label: "Only the other team" }
+    category: fun
+    description: "Dynamite chain: whose dynamite is set off"
+    archive: false
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  # ---------------------------------------------------------------------------
   # WolfGuard (server-side anti-cheat — VanguardMod v0.8.0+)
   # v0.9.0 added the enforcement path: wg_announce, wg_appeal_url,
   # wg_bridge, wg_bridge_secret and wg_cvarrules. wg_bridge,

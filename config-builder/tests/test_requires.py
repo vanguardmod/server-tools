@@ -203,9 +203,10 @@ class TestBundledRequires:
         # 18 cvars of the fun-mode feature pack (vanguard#44) + the map
         # settings switch and free gravity (vanguard#58, 0.8) + the 35
         # group-C cvars of mod v0.13.0 (sprees ... classmod_carry) + the
-        # 31 group-D cvars (play dead, poison, dog tags, hurt speed) + the
+        # 31 group-D cvars (play dead, poison, dog tags, hurt speed) + the 43
+        # group-B cvars (kick, panzer, rockets, shootable, dynamite) + the
         # 8 vg_fun_tyranny* cvars (admin fun commands, v0.13.0).
-        assert len(subs) == 120
+        assert len(subs) == 163
         for name in subs:
             assert ("vg_fun", 1) in [(r.cvar, r.value) for r in db[name].requires], name
 
