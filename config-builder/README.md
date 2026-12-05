@@ -3,7 +3,8 @@
 Desktop GUI tool for generating and validating VanguardMod `server.cfg`
 files. Save server admins the pain of hand-editing cvars in a text editor.
 
-**Status:** latest release **v0.8.0** (`config-builder-v0.8.0`: admin
+**Status:** latest release **v0.8.1** (`config-builder-v0.8.1`:
+`since_version` v0.11.0 for the new cvars; v0.8.0: admin
 system phase 2 — rights `finger`/`seen`/`adminchat`/`report`, the new
 default levels and `vg_admin_historyexpire`; fun-mode `vg_fun_gravity`
 and `vg_fun_mapsettings`; cvars that VanguardMod release builds lack or
@@ -23,7 +24,7 @@ GitHub Release of this repository — pick the newest
 [Releases page](https://github.com/vanguardmod/server-tools/releases).
 Asset names follow `vanguard-config-builder-<platform>-<version>[.exe]`:
 
-| Platform | Asset (`<version>` e.g. `v0.8.0`) | Notes |
+| Platform | Asset (`<version>` e.g. `v0.8.1`) | Notes |
 |---|---|---|
 | Linux x64 | `vanguard-config-builder-linux-x64-<version>` | always included; glibc 2.35+ (Ubuntu 22.04+, Debian 12+) |
 | Linux ARM64 (aarch64) | `vanguard-config-builder-linux-arm64-<version>` | Raspberry Pi 3/4/5 with 64-bit OS, ARM servers; glibc 2.35+ |
@@ -53,9 +54,9 @@ Run the binary without arguments for the GUI, or with a subcommand for
 the CLI. On Linux and macOS make it executable first:
 
 ```bash
-chmod +x vanguard-config-builder-linux-x64-v0.8.0
-./vanguard-config-builder-linux-x64-v0.8.0 generate --profile cup -o server.cfg
-./vanguard-config-builder-linux-x64-v0.8.0 validate server.cfg
+chmod +x vanguard-config-builder-linux-x64-v0.8.1
+./vanguard-config-builder-linux-x64-v0.8.1 generate --profile cup -o server.cfg
+./vanguard-config-builder-linux-x64-v0.8.1 validate server.cfg
 ```
 
 The macOS binaries are not notarized by Apple. After downloading,
@@ -63,7 +64,7 @@ clear the quarantine flag once (or allow the binary under System
 Settings → Privacy & Security):
 
 ```bash
-xattr -d com.apple.quarantine vanguard-config-builder-macos-arm64-v0.8.0
+xattr -d com.apple.quarantine vanguard-config-builder-macos-arm64-v0.8.1
 ```
 
 **Windows: slow start?** The single `.exe` unpacks its bundled
