@@ -11,6 +11,17 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ### Added
 
+- **Fun mode, group A "items & classes"** (mod v0.13.0, `since_version`
+  "v0.13.0", Fun tab, English + German): 35 cvars for dropping and
+  giving items (`vg_fun_drop*`), any class picking up any weapon
+  (`vg_fun_pickany*`), pack throwing (`vg_fun_packthrow*`), medics
+  sharing adrenaline (`vg_fun_adrenshare*`), taking over a dead
+  teammate's class (`vg_fun_classsteal*`) and stealing a uniform from a
+  living enemy (`vg_fun_livesteal*`). Ranges equal the mod's clamps;
+  bitmasks for drop types, classes, weapon groups and sharing ways,
+  floats for the throw multiplier and the XP rewards; all require
+  `vg_fun 1`, the pick-up, class take-over and uniform-steal settings
+  also their switch.
 - **Admin fun commands** (mod v0.13.0, English + German): the eight
   rights `slap (x)`, `fling (y)`, `launch (L)`, `throw (o)`, `pip (j)`,
   `pop (O)`, `burn (U)`, `lol (D)` in the admin levels editor, parser
