@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-# SPDX-FileCopyrightText: 2026 wahke <info@wahke.lu> (https://wahke.lu)
+# SPDX-FileCopyrightText: 2026 wahke
 # SPDX-FileCopyrightText: 2026 VanguardMod Project Contributors
 """Command-line interface for the VanguardMod config-builder.
 
