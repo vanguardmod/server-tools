@@ -9,6 +9,8 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+## [0.6.0] — 2026-12-05
+
 ### Added
 
 - **German UI (bilingual EN/DE).** Every user-visible text is
@@ -43,6 +45,21 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
   v0.9.0) and the WolfGuard v0.9.0 cvars `wg_announce`, `wg_appeal_url`,
   `wg_bridge`, `wg_bridge_secret`, `wg_cvarrules`, and `vg_link_enable`
   (the `/vg_link` switch on mod main, Server Identity tab) (25 in total).
+- **Fun-mode feature pack** (VanguardMod main, vanguard#44; not in a
+  mod release yet, so no `since_version`, like `vg_link_enable`): 18 new
+  cvars in the Fun Mode tab — `vg_fun_shove` (+ `_strength`,
+  `_cooldown`), `vg_fun_goomba` (+ `_damage`), `vg_fun_weaponwar`
+  (enum: off / `panzer` / `sniper` / `rifle` / `knife`; + `_ammo_regen`,
+  `_damage`, `_reload`), `vg_fun_headshotonly`, `vg_fun_instagib`,
+  `vg_fun_infinitesprint`, `vg_fun_lowgrav`, `vg_fun_regen_health`
+  (+ `_delay`), `vg_fun_regen_ammo`, `vg_fun_knockback`,
+  `vg_fun_dragbodies`. Defaults and ranges are the mod's cup defaults
+  and clamps (`g_vg_funmods.c`). All are cup-locked (`requires:
+  vg_fun=1`): a changed value while `vg_fun` is 0 is a warning; the
+  shove and goomba tunables also need their own toggle. A misspelled
+  weapon-war mode is an error (the mod would silently turn the war off).
+  German translations included. The tooltip shows an empty enum value
+  as `""`.
 - **`bitmask` cvar type**: flag cvars (`g_misc`, `g_protect`,
   `sv_protect`, `sv_advert`, `g_voting`, `g_mapVoteFlags`,
   `omnibot_flags`, `g_xpSaver`, ...) render as one checkbox per flag;

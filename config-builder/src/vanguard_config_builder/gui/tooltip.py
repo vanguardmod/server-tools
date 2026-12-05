@@ -116,7 +116,12 @@ def format_cvar_tooltip(name: str, meta: dict[str, Any]) -> str:
         options = meta.get("options")
         if options:
             lines.append(_("Options:"))
-            lines.extend(f"  {opt['value']} = {_(opt['label'])}" for opt in options)
+            # An empty option value (vg_fun_weaponwar's "off") is shown
+            # as "" — a bare "  = Off" line would look like a typo, and
+            # "" is also how the admin writes it in a cfg.
+            for opt in options:
+                shown = opt["value"] or '""'
+                lines.append(f"  {shown} = {_(opt['label'])}")
         else:
             lines.append(_("Options: {values}").format(values=", ".join(meta.get("range") or [])))
 
