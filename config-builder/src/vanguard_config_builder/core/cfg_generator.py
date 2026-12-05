@@ -94,6 +94,22 @@ def generate_cfg(
         if only_changed and is_default(value, meta):
             continue
 
+        # 0.8: cvars that VanguardMod release builds lack (or stub) are
+        # never written at their default, not even in "write all" mode:
+        # the line would only suggest a setting that does nothing. A
+        # changed value is kept (round trip of an imported cfg, a
+        # self-built server) but flagged with a comment; the validator
+        # warns about it as well. "partial" cvars work on most
+        # platforms and are written like any other.
+        release = meta.get("release")
+        if release and release.get("status") in ("unavailable", "no_effect"):
+            if is_default(value, meta):
+                continue
+            if release["status"] == "unavailable":
+                lines.append(f"// NOTE: {cvar} is not available in VanguardMod release builds")
+            else:
+                lines.append(f"// NOTE: {cvar} has no effect in VanguardMod release builds")
+
         prefix = "seta" if meta["archive"] else "set"
         # All values are quoted — handles spaces in strings and is harmless
         # for ints/bools.

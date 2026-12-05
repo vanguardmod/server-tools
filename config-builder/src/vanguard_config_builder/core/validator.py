@@ -34,7 +34,7 @@ from typing import Any
 # German word order can move the values around.
 from ..i18n import _
 from .issues import SEVERITY_ERROR, SEVERITY_WARNING, Issue
-from .rules import check_deprecated, check_requirements, check_rules
+from .rules import check_deprecated, check_release, check_requirements, check_rules
 
 # ETLegacy percentage limits: "25%" (round up) or "25%-" (round down),
 # see ``allow_percent`` in core/cvar_database.py.
@@ -161,10 +161,21 @@ def validate(
                 error(template.format(cvar=cvar, value=value))
                 continue
             rng = meta["range"]
+            # 0.8: ``allow_zero`` cvars (vg_fun_gravity) take 0 = off
+            # next to their range; 1..99 is a gap the mod clamps away.
+            if meta.get("allow_zero") and ivalue == 0:
+                continue
             if rng and not (rng[0] <= ivalue <= rng[1]):
-                error(_("{cvar}: value {value} out of range [{low}..{high}]").format(
-                    cvar=cvar, value=ivalue, low=rng[0], high=rng[1],
-                ))
+                if meta.get("allow_zero"):
+                    # Separate full sentence: the plain range message
+                    # would wrongly suggest that 0 is refused.
+                    error(_("{cvar}: value {value} is neither 0 (off) nor in [{low}..{high}]").format(
+                        cvar=cvar, value=ivalue, low=rng[0], high=rng[1],
+                    ))
+                else:
+                    error(_("{cvar}: value {value} out of range [{low}..{high}]").format(
+                        cvar=cvar, value=ivalue, low=rng[0], high=rng[1],
+                    ))
 
         elif meta["type"] == "float":
             try:
@@ -205,12 +216,20 @@ def validate(
             # refuse a bad value, it silently falls back (default file
             # name / admin log off / warnings never expire), so the
             # builder has to say it. Lazy import like bitmask_problem.
-            from .admin_levels import duration_seconds, safe_file_name
+            from .admin_levels import duration_seconds, history_duration_ok, safe_file_name
             fmt = meta["format"]
             text = str(value)
             if fmt == "duration":
                 if duration_seconds(text) is None:
                     error(_("{cvar}: '{value}' is not a duration like 30m, 1h30m, 1d or perm").format(
+                        cvar=cvar, value=text,
+                    ))
+            elif fmt == "duration_or_off":
+                # 0.8 (vg_admin_historyexpire): the duration syntax plus
+                # "off". Its own message, so the admin learns that "off"
+                # is a legal spelling here (and only here).
+                if not history_duration_ok(text):
+                    error(_("{cvar}: '{value}' is not a duration like 30m, 12h, 90d, perm or off").format(
                         cvar=cvar, value=text,
                     ))
             elif fmt == "mod_file_or_empty" and text == "":
@@ -235,6 +254,9 @@ def validate(
 
     # Phase 3: cvars marked ``deprecated: true`` that the config uses.
     issues.extend(check_deprecated(values, cvars))
+
+    # 0.8: cvars VanguardMod release builds lack or ignore, when set.
+    issues.extend(check_release(values, cvars))
 
     # Top-level ``rules:`` (conflict / increasing). The v0.1.0
     # "sv_fps>=40 without g_antilag" check lives there now as rule

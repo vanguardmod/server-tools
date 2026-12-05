@@ -200,8 +200,9 @@ class TestBundledRequires:
         db = load_cvar_database(default_database_path())
         subs = [n for n in db.cvars if n.startswith("vg_fun_")]
         # 20 up to 0.5 + the 6 throwing-knife cvars (mod v0.9.0) + the
-        # 18 cvars of the fun-mode feature pack (vanguard#44).
-        assert len(subs) == 44
+        # 18 cvars of the fun-mode feature pack (vanguard#44) + the map
+        # settings switch and free gravity (vanguard#58, 0.8).
+        assert len(subs) == 46
         for name in subs:
             assert ("vg_fun", 1) in [(r.cvar, r.value) for r in db[name].requires], name
 
@@ -283,8 +284,74 @@ class TestBundledRequires:
     def test_fun_pack_weaponwar_only_knows_the_mod_words(self) -> None:
         # The empty default means "off"; anything but the four words the
         # mod parses is an error instead of a silently disabled war.
+        # "off"/"none" are the mod's explicit "no war" spellings
+        # (vanguard#58, vg_FM_ParseWeaponWar), accepted since 0.8.
         db = load_cvar_database(default_database_path())
         assert db["vg_fun_weaponwar"].default == ""
         assert [o.value for o in db["vg_fun_weaponwar"].options] == [
-            "", "panzer", "sniper", "rifle", "knife",
+            "", "panzer", "sniper", "rifle", "knife", "off", "none",
         ]
+
+
+# ---------------------------------------------------------------------------
+# 4. Map settings + free gravity (vanguard#58, config-builder 0.8)
+# ---------------------------------------------------------------------------
+# Expectations from the mod branch feat/fun-mapsettings, not from this
+# tool: g_cvars.c registers vg_fun_mapsettings "1" CVAR_ARCHIVE;
+# vg_Fun_Init registers vg_fun_gravity "0" and vg_FunMods_Refresh clamps
+# every value > 0 to 100..1600; vg_FM_ParseWeaponWar takes "off"/"none".
+class TestFunMapSettings:
+    def test_catalogue_entries_match_the_mod(self) -> None:
+        import vanguard_config_builder as m
+        grav = m.CVARS["vg_fun_gravity"]
+        assert (grav["type"], grav["default"], grav["range"], grav["allow_zero"]) == \
+            ("int", 0, (100, 1600), True)
+        ms = m.CVARS["vg_fun_mapsettings"]
+        assert (ms["type"], ms["default"]) == ("bool", 1)
+        for name in ("vg_fun_gravity", "vg_fun_mapsettings"):
+            assert m.CVARS[name]["category"] == "fun"
+            # Cup lock like every vg_fun_* cvar.
+            assert {"cvar": "vg_fun", "value": 1, "message": None} in m.CVARS[name]["requires"]
+            # Released after mod v0.10.0; no number yet.
+            assert m.CVARS[name]["since_version"] is None
+
+    def test_gravity_zero_or_range(self) -> None:
+        import vanguard_config_builder as m
+        from vanguard_config_builder.core.issues import errors_only
+
+        def errors(value: object) -> list[str]:
+            return [str(i) for i in errors_only(m.validate({"vg_fun": 1, "vg_fun_gravity": value}))]
+
+        for ok in (0, 100, 400, 800, 1600, "200"):
+            assert errors(ok) == [], ok
+        # 1..99 and > 1600 would be clamped silently by the mod.
+        for bad in (1, 99, 1601, -5):
+            msgs = errors(bad)
+            assert len(msgs) == 1 and "neither 0 (off) nor in [100..1600]" in msgs[0], bad
+        assert errors("low") != []
+
+    def test_gravity_off_on_cup_server_is_silent(self) -> None:
+        import vanguard_config_builder as m
+        # Default 0 is the inactive value: no "needs vg_fun 1" warning.
+        assert m.validate({"vg_fun": 0, "vg_fun_gravity": 0}) == []
+        assert any("vg_fun_gravity" in str(i)
+                   for i in m.validate({"vg_fun": 0, "vg_fun_gravity": 400}))
+
+    def test_mapsettings_zero_on_cup_server_warns(self) -> None:
+        import vanguard_config_builder as m
+        assert m.validate({"vg_fun": 0, "vg_fun_mapsettings": 1}) == []
+        assert any("vg_fun_mapsettings" in str(i)
+                   for i in m.validate({"vg_fun": 0, "vg_fun_mapsettings": 0}))
+
+    def test_weaponwar_off_and_none_are_valid(self) -> None:
+        import vanguard_config_builder as m
+        from vanguard_config_builder.core.issues import errors_only
+        for value in ("", "off", "none", "sniper"):
+            assert errors_only(m.validate({"vg_fun": 1, "vg_fun_weaponwar": value})) == [], value
+        assert errors_only(m.validate({"vg_fun": 1, "vg_fun_weaponwar": "of"})) != []
+
+    def test_gravity_tooltip_mentions_off(self) -> None:
+        import vanguard_config_builder as m
+        from vanguard_config_builder.gui.tooltip import format_cvar_tooltip
+        text = format_cvar_tooltip("vg_fun_gravity", m.CVARS["vg_fun_gravity"])
+        assert "0 (off) or 100 .. 1600" in text

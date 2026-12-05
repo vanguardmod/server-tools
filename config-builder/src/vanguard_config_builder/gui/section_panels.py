@@ -50,7 +50,7 @@ import tkinter as tk
 from tkinter import ttk
 from typing import Any
 
-from ..core.rules import format_requirement
+from ..core.rules import format_requirement, release_note_text
 
 # Every visible text goes through ``_()`` (see i18n.py): literal labels
 # and the catalogue texts from cvars.yaml (description, flag labels,
@@ -66,6 +66,11 @@ HINT_COLOR_MET = "#666"
 HINT_COLOR_UNMET = "#c05000"
 # Name colour + badge colour for ``deprecated: true`` cvars.
 DEPRECATED_COLOR = "#b00020"
+# 0.8: name colour of cvars VanguardMod release builds lack or ignore
+# (greyed: present in the catalogue, but usually without effect) and
+# colour of their warning line (same orange as an unmet requirement).
+RELEASE_NAME_COLOR = "#888"
+RELEASE_HINT_COLOR = "#c05000"
 
 
 # ETLegacy's "no password" value: g_password, refereePassword and
@@ -307,12 +312,14 @@ def build_cvar_row(
     name_cell = ttk.Frame(parent)
     name_cell.grid(row=row, column=0, sticky=tk.NW, padx=4, pady=(6, 0))
     deprecated = bool(meta.get("deprecated"))
+    release_note = release_note_text(meta.get("release"))
     name_label = ttk.Label(
         name_cell,
         text=cvar,
-        # Overstrike + red is the conventional "don't use this" look.
+        # Overstrike + red is the conventional "don't use this" look;
+        # grey = not (everywhere) available in release builds (0.8).
         font=("TkDefaultFont", 9, "bold overstrike" if deprecated else "bold"),
-        foreground=DEPRECATED_COLOR if deprecated else "",
+        foreground=DEPRECATED_COLOR if deprecated else (RELEASE_NAME_COLOR if release_note else ""),
     )
     name_label.pack(side=tk.LEFT)
     badges: list[ttk.Label] = []
@@ -352,8 +359,11 @@ def build_cvar_row(
             # backs these cvars with a StringVar for the same reason.
             widget = ttk.Entry(parent, textvariable=var, width=12)
         elif rng:
+            # allow_zero (0.8, vg_fun_gravity): the spinbox must reach 0
+            # = off; values in the gap 1..lo-1 are left to the validator,
+            # which reports them in the live status line.
             widget = ttk.Spinbox(
-                parent, from_=rng[0], to=rng[1],
+                parent, from_=0 if meta.get("allow_zero") else rng[0], to=rng[1],
                 textvariable=var, width=10,
             )
         else:
@@ -385,6 +395,17 @@ def build_cvar_row(
     info.grid(row=row + 1, column=0, columnspan=2, sticky=tk.EW,
               padx=(4 + DESC_INDENT, 4), pady=(1, 4))
 
+    # 0.8: release-build note first: when the server does not even know
+    # the cvar, that matters more than any requirement or description.
+    release_label: ttk.Label | None = None
+    if release_note:
+        release_label = ttk.Label(
+            info, text=release_note,
+            font=("TkDefaultFont", 8, "bold italic"),
+            foreground=RELEASE_HINT_COLOR,
+        )
+        release_label.pack(side=tk.TOP, anchor=tk.W)
+
     hint: ttk.Label | None = None
     reqs = meta.get("requires") or []
     if reqs:
@@ -412,7 +433,7 @@ def build_cvar_row(
     # One text for every part of the row: full description, default,
     # range/flags, since_version.
     tip_text = format_cvar_tooltip(cvar, meta)
-    for anchor in (name_label, widget, desc_label, hint, *badges, *extra_anchors):
+    for anchor in (name_label, widget, desc_label, hint, release_label, *badges, *extra_anchors):
         if anchor is not None:
             Tooltip(anchor, tip_text)
 

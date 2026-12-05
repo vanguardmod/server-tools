@@ -101,6 +101,7 @@ specific keys. Unknown fields are rejected.
 | `since_version` | string | unset | VanguardMod release that introduced this cvar (e.g. `"v0.7.3"`). Shown as a small grey badge next to the name and in the tooltip in the GUI; `since=` marker and JSON field in `list-cvars` |
 | `deprecated` | bool | `false` | Marks the cvar as scheduled for removal: red struck-through name + "deprecated" badge in the GUI, `[DEPRECATED]` in `list-cvars`, and a validator warning when a config sets it to a non-default value |
 | `requires` | list | `[]` | Prerequisites: other cvars that must hold a given value for this one to take effect. See [Cross-cvar requirements](#cross-cvar-requirements-requires) |
+| `release` | mapping | unset | *(0.8)* Availability in VanguardMod **release builds**: `{ status, missing_on, reason }`. `status` is `unavailable` (the release game module does not have the cvar), `no_effect` (it exists but is stubbed) or `partial` (missing on the platforms in `missing_on`, e.g. `[linux-armv7]`; required for `partial`, empty otherwise). `reason` names the build switch or stub (`FEATURE_LUA`, `g_xp_saver_stub.c`), shown in the tooltip. Effect: greyed name and an orange note in the GUI, `[RELEASE:STATUS]` marker and JSON field in `list-cvars`, a validator warning when a config sets the cvar to a non-default value, and `unavailable` / `no_effect` cvars are never written at their default (a changed value is written with a `// NOTE:` line). Must match the manual's `reference.json` (`release` of `etl_cvars`); `tools/sync_release_status.py` copies it into `tests/data/release_status.json`, and the tests compare. Omit for cvars that work everywhere |
 | `inactive_value` | type-dependent | `default` | An extra value at which this cvar does nothing; `requires` warnings are suppressed while the cvar sits at it or at its `default` |
 
 ### `bool`
@@ -133,6 +134,7 @@ sv_fps:
 |---|---|---|
 | `range` | optional | Two-element list `[min, max]`. The validator rejects values outside this range; the GUI renders a Spinbox bounded by it. Omit for unbounded ints. |
 | `common_values` | optional | List of integers shown as quick-select hints in the GUI. Purely cosmetic. |
+| `allow_zero` | optional (0.8) | `true` = `0` (off) is valid next to `range`, for "0 = off, otherwise min..max" cvars such as `vg_fun_gravity` (0 or 100–1600): the mod clamps 1..min-1 silently, so `range` stays `[100, 1600]` and the validator reports the gap, while `0` (also as `default`) passes. The GUI Spinbox then starts at 0; the tooltip says "0 (off) or min .. max". |
 | `allow_percent` | optional (0.6) | `true` = the value may also be a share of the team, `"25%"` (rounded up) or `"25%-"` (rounded down), as ETLegacy's `team_max*` limits accept. The validator accepts those strings (and rejects shares above 100 %); the GUI renders a free-text field instead of a Spinbox. `default` stays a plain integer. |
 
 The loader checks that `range[0] <= default <= range[1]` and that
@@ -170,7 +172,7 @@ sv_hostname:
 
 | Field | Required | Description |
 |---|---|---|
-| `format` | optional (0.7) | Value format the validator checks (error on mismatch); omit for free text. `duration`: the admin system's duration syntax — number + unit `s`/`m`/`h`/`d`/`w`, combinable (`1h30m`), or `perm`/`0`; a bare number is refused. `mod_file`: a file name the mod accepts for its own files (1–63 characters `A-Z a-z 0-9 _ . / -`, relative, no `..`, not starting with `.`, no `.pk3/.so/.dll/.dylib/.exe`). `mod_file_or_empty`: the same, or empty (= feature off). Used by the `vg_admin*` cvars, because the mod silently falls back to a default on a bad value. |
+| `format` | optional (0.7) | Value format the validator checks (error on mismatch); omit for free text. `duration`: the admin system's duration syntax — number + unit `s`/`m`/`h`/`d`/`w`, combinable (`1h30m`), or `perm`/`0`; a bare number is refused. `duration_or_off` (0.8): the same plus `off` (any case, the whole value), for `vg_admin_historyexpire` where `off` means "no name history". `mod_file`: a file name the mod accepts for its own files (1–63 characters `A-Z a-z 0-9 _ . / -`, relative, no `..`, not starting with `.`, no `.pk3/.so/.dll/.dylib/.exe`). `mod_file_or_empty`: the same, or empty (= feature off). Used by the `vg_admin*` cvars, because the mod silently falls back to a default on a bad value. |
 
 ### `enum`
 

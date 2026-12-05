@@ -91,6 +91,14 @@ PERMISSIONS: tuple[tuple[str, str], ...] = (
     ("cancelvote", "c"),
     ("passvote", "V"),
     ("rename", "R"),
+    # Admin phase 2 (vanguard#54): the mod appends them after "rename"
+    # and before "immune", with letters that were still free (F finger,
+    # sE en, A dmin chat, T ell the admins = report). A server older
+    # than phase 2 reports these four as unknown tokens and ignores them.
+    ("finger", "F"),
+    ("seen", "E"),
+    ("adminchat", "A"),
+    ("report", "T"),
     ("immune", "!"),
 )
 PERMISSION_NAMES: tuple[str, ...] = tuple(name for name, _letter in PERMISSIONS)
@@ -129,6 +137,12 @@ PERMISSION_LABELS: dict[str, str] = {
     "cancelvote": N_("!cancelvote"),
     "passvote": N_("!passvote"),
     "rename": N_("!rename a player"),
+    # Phase 2 rights; wording follows "Commands (phase 2)" in the mod's
+    # docs/ADMIN.md. adminchat is also the right to *receive* reports.
+    "finger": N_("!finger: level, aliases, warnings, mute and ban of a player"),
+    "seen": N_("!seen: when a name was last on the server"),
+    "adminchat": N_("!ac / /ac admin chat; also receives player reports"),
+    "report": N_("!report a player to the online admins"),
     "immune": N_("immune: only the console can target this level"),
 }
 
@@ -180,9 +194,16 @@ def default_levels() -> list[AdminLevel]:
     English — they are what players read in game, and the mod's own
     defaults are English.
     """
-    base = "help admintest time"
-    regular = base + " listplayers"
-    moderator = regular + " kick mute warn put spec999 showbans"
+    # Phase 2 (vanguard#54) template: "report" for everybody (a player
+    # must be able to call an admin), "seen" from Regular on (only names
+    # and a date), "finger" and "adminchat" from Moderator on (finger
+    # shows warnings and aliases; adminchat also receives the reports).
+    # Levels 3-5 grow only by what they inherit from Moderator. The
+    # strings are the mod's own, token for token and in its order, so a
+    # written default file matches the one the server writes.
+    base = "help admintest time report"
+    regular = base + " listplayers seen"
+    moderator = regular + " kick mute warn put spec999 showbans finger adminchat"
     admin = (moderator + " ban unban lock shuffle swap restart map nextmap"
              " cancelvote passvote rename levlist")
     return [
@@ -557,6 +578,24 @@ def duration_seconds(value: str) -> int | None:
     if total <= 0 or total > DURATION_MAX:
         return None
     return total
+
+
+def history_duration_ok(value: str) -> bool:
+    """Whether *value* is valid for ``vg_admin_historyexpire`` (0.8).
+
+    Same duration syntax as :func:`duration_seconds` (``perm``/``0`` =
+    keep forever), plus ``off`` = no name history at all. Mirrors the
+    mod (admin phase 2, g_vg_admin.c): ``vg_Admin_HistoryOn`` compares
+    the raw string with ``off`` case-insensitively (Q_stricmp, no
+    trimming, so ``off`` must stand alone), everything else goes through
+    vg_Admin_ParseDuration. An invalid value is not refused by the mod
+    either: it silently keeps the history forever, which is exactly the
+    kind of quiet fallback the validator exists to report.
+    """
+    v = value if isinstance(value, str) else str(value)
+    if v.lower() == "off":
+        return True
+    return duration_seconds(v) is not None
 
 
 # Extensions the engine refuses to write (it aborts the whole server,
