@@ -3,12 +3,13 @@
 Desktop GUI tool for generating and validating VanguardMod `server.cfg`
 files. Save server admins the pain of hand-editing cvars in a text editor.
 
-**Status:** latest release **v0.7.0** (`config-builder-v0.7.0`: the
-VanguardMod admin system — a Server Admin tab with the `vg_admin*`
-cvars, an editor for the admin levels file `vg_adminlevels.cfg` and
-the `admin-levels` CLI subcommand; v0.6.1 brought a much faster
-start-up and the Windows x64 folder version, v0.6.0 all ETLegacy 2.83.2
-server cvars and the bilingual English/German UI). GUI plus a
+**Status:** latest release **v0.8.0** (`config-builder-v0.8.0`: admin
+system phase 2 — rights `finger`/`seen`/`adminchat`/`report`, the new
+default levels and `vg_admin_historyexpire`; fun-mode `vg_fun_gravity`
+and `vg_fun_mapsettings`; cvars that VanguardMod release builds lack or
+ignore are marked; v0.7.0 brought the admin system and the levels file
+editor, v0.6.x all ETLegacy 2.83.2 server cvars, the bilingual
+English/German UI and a much faster start-up). GUI plus a
 scriptable CLI (`generate`, `validate`,
 `list-profiles`, `list-cvars`, `diff`, `admin-levels`); cvar database and profiles live
 in YAML — see [CHANGELOG](CHANGELOG.md). Bilingual: English and German
@@ -22,7 +23,7 @@ GitHub Release of this repository — pick the newest
 [Releases page](https://github.com/vanguardmod/server-tools/releases).
 Asset names follow `vanguard-config-builder-<platform>-<version>[.exe]`:
 
-| Platform | Asset (`<version>` e.g. `v0.7.0`) | Notes |
+| Platform | Asset (`<version>` e.g. `v0.8.0`) | Notes |
 |---|---|---|
 | Linux x64 | `vanguard-config-builder-linux-x64-<version>` | always included; glibc 2.35+ (Ubuntu 22.04+, Debian 12+) |
 | Linux ARM64 (aarch64) | `vanguard-config-builder-linux-arm64-<version>` | Raspberry Pi 3/4/5 with 64-bit OS, ARM servers; glibc 2.35+ |
@@ -52,9 +53,9 @@ Run the binary without arguments for the GUI, or with a subcommand for
 the CLI. On Linux and macOS make it executable first:
 
 ```bash
-chmod +x vanguard-config-builder-linux-x64-v0.7.0
-./vanguard-config-builder-linux-x64-v0.7.0 generate --profile cup -o server.cfg
-./vanguard-config-builder-linux-x64-v0.7.0 validate server.cfg
+chmod +x vanguard-config-builder-linux-x64-v0.8.0
+./vanguard-config-builder-linux-x64-v0.8.0 generate --profile cup -o server.cfg
+./vanguard-config-builder-linux-x64-v0.8.0 validate server.cfg
 ```
 
 The macOS binaries are not notarized by Apple. After downloading,
@@ -62,7 +63,7 @@ clear the quarantine flag once (or allow the binary under System
 Settings → Privacy & Security):
 
 ```bash
-xattr -d com.apple.quarantine vanguard-config-builder-macos-arm64-v0.7.0
+xattr -d com.apple.quarantine vanguard-config-builder-macos-arm64-v0.8.0
 ```
 
 **Windows: slow start?** The single `.exe` unpacks its bundled
