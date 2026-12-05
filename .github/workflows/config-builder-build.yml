@@ -149,10 +149,14 @@ jobs:
           # sys._MEIPASS. Source and in-bundle paths are package-relative
           # — the bundle layout mirrors the source layout, so
           # _resources.py needs no special-casing beyond the _MEIPASS check.
+          # assets/ = brand PNGs + favicon.ico for the GUI window icon and
+          # the About dialog logo; missing them is not fatal (the GUI
+          # falls back to the Tk feather) but would look unfinished.
           pyinstaller --noconfirm --onefile --windowed \
             --name vanguard-config-builder \
             --add-data "src/vanguard_config_builder/data/cvars.yaml${SEP}vanguard_config_builder/data" \
             --add-data "src/vanguard_config_builder/data/profiles${SEP}vanguard_config_builder/data/profiles" \
+            --add-data "src/vanguard_config_builder/assets${SEP}vanguard_config_builder/assets" \
             entrypoint.py
           # TODO Phase 3: Add --icon assets/icon.ico (Win) / icon.icns (mac)
 
@@ -200,6 +204,7 @@ jobs:
                 --name vanguard-config-builder \
                 --add-data "src/vanguard_config_builder/data/cvars.yaml:vanguard_config_builder/data" \
                 --add-data "src/vanguard_config_builder/data/profiles:vanguard_config_builder/data/profiles" \
+                --add-data "src/vanguard_config_builder/assets:vanguard_config_builder/assets" \
                 entrypoint.py
               # Smoke test inside the target userland (see the native
               # smoke-test step below for what is checked and why).

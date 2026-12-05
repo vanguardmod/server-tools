@@ -16,6 +16,9 @@ Phase 3: File → "Reload cvars & profiles" (Ctrl+R) re-reads the YAML
 files and rebuilds the editor in place, keeping the values the admin
 has already entered.
 
+Help → About opens the custom dialog from ``about.py``; ``run_gui``
+sets the VanguardMod logo as window icon (``branding.py``).
+
 TODO Phase 3: switch tkinter → customtkinter for a modern look.
 TODO Phase 3: settings dialog, recent-files menu.
 (Hover tooltips landed in Phase 3 — see ``tooltip.py``.)
@@ -41,6 +44,8 @@ from .. import (
     validate,
 )
 from ..core.rules import requirement_met
+from .about import show_about_dialog
+from .branding import apply_window_icon
 from .cfg_preview import PreviewWidgets, build_preview_panel, render_preview
 from .section_panels import HINT_COLOR_MET, HINT_COLOR_UNMET, build_category_tab
 
@@ -140,14 +145,11 @@ class ConfigBuilderApp:
         menubar.add_cascade(label="Profile", menu=profmenu)
 
         helpmenu = tk.Menu(menubar, tearoff=0)
+        # Custom About window (logo, clickable links, credits) instead
+        # of a plain messagebox — see gui/about.py.
         helpmenu.add_command(
             label="About",
-            command=lambda: messagebox.showinfo(
-                "About",
-                f"VanguardMod Config Builder v{__version__}\n\n"
-                "Generates and validates server.cfg files for VanguardMod.\n"
-                "https://github.com/vanguardmod/server-tools",
-            ),
+            command=lambda: show_about_dialog(self.root),
         )
         menubar.add_cascade(label="Help", menu=helpmenu)
 
@@ -364,6 +366,11 @@ def run_gui() -> int:
         ttk.Style().theme_use("clam")
     except tk.TclError:
         pass
+    # VanguardMod logo as window icon instead of the Tk feather.
+    # default=True makes Tk reuse it for every later Toplevel (About
+    # dialog, X11 file dialogs / messageboxes). Never raises — a missing
+    # asset just keeps the stock icon (see gui/branding.py).
+    apply_window_icon(root)
     ConfigBuilderApp(root)
     root.mainloop()
     return 0

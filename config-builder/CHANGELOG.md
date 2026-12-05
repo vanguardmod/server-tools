@@ -18,8 +18,8 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
   XP, Skills & Ratings (15), Logging, Demos & IRC (23), Downloads (8),
   Bots (Omni-bot) (4), Engine, Lua & Debug (19); additions to existing
   tabs: Server Identity (+15), Network & Netcode (+19), Warmup & Match
-  (+19), Anti-Cheat & Dev (+4, engine anti-wallhack). Client-only cvars (`cg_`, `ui_`, `r_`,
-  `s_`, `in_`, `cl_`) are not offered.
+  (+19), Anti-Cheat & Dev (+4, engine anti-wallhack). Client-only
+  cvars (`cg_`, `ui_`, `r_`, `s_`, `in_`, `cl_`) are not offered.
 - **VanguardMod cvars that were missing:** `vanguard_hitbox_mode` and
   the ten `vanguard_dmg_*` multipliers, `vanguard_perf_stats`,
   `vanguard_diag_movement`, the six `vg_fun_throwknives*` cvars (mod
@@ -42,6 +42,10 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
   the Python API; the CLI `generate` still writes every profile value.
 - `list-cvars --format json` includes the labelled `flags` of bitmask
   cvars.
+- VanguardMod logo as the window icon of the main window and all
+  dialogs (instead of the Tk feather; `.ico` on Windows). Loaded with
+  Tk's built-in PNG support — no new dependency; if the image cannot be
+  loaded the stock icon stays.
 
 ### Changed
 
@@ -57,6 +61,12 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
   side by side).
 - Import matches cvar names case-insensitively (`sv_maxClients`,
   `rconPassword` land on the catalogue's spelling).
+- Help → About is now a proper modal window instead of a plain message
+  box: logo, version, clickable links (website, mod, server tools,
+  manual), "Created by wahke", "Built on ET: Legacy" and the license
+  (GPL-3.0-or-later). OK, Esc and Enter close it.
+- Brand images ship in the package (`assets/`) and in the release
+  binaries (extra PyInstaller `--add-data`).
 
 ### Fixed
 

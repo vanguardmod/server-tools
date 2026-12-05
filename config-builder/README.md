@@ -135,6 +135,9 @@ Severity levels exist since v0.4.0. Details: [CLI Usage](docs/CLI_USAGE.md#sever
 - VanguardMod version badges and deprecation markers per cvar
 - Live reload of `cvars.yaml` and the profile YAMLs (File → Reload
   cvars & profiles, Ctrl+R) without restarting the GUI
+- VanguardMod logo as window icon, and a Help → About window with the
+  logo, version, clickable project links (website, mod, server tools,
+  manual) and credits
 
 ## Features (planned — TODO markers in code)
 
@@ -221,8 +224,18 @@ src/vanguard_config_builder/
 │   ├── rules.py           requires / deprecated / cross-cvar rules
 │   └── issues.py          Issue type + error/warning severities
 ├── gui/              tkinter front-end
+│   ├── about.py           Help → About dialog (links, credits)
+│   └── branding.py        window icon / logo loading (Tk PNG, no Pillow)
+├── assets/           brand images: emblem PNGs + favicon.ico
 └── data/             cvars.yaml + profiles/*.yaml
 ```
+
+The images in `assets/` are copies of the website's generated brand set
+(`public/images/brand/` in the website repo, made from the master logo
+`docs/images/logo.png` in the docs repo). Re-copy them from there when
+the logo changes. They ship as package data (`pyproject.toml`) and via
+`--add-data` in the PyInstaller builds; if they are missing the GUI
+still starts, just with the stock Tk icon and no logo.
 
 ### Versioning and releases
 
