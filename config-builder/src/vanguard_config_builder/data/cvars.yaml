@@ -210,6 +210,20 @@ cvars:
     archive: false
     secret: false
 
+  # VanguardMod (vanguard#42, after v0.9.0; g_cvars.c, g_vg_link.c):
+  # master switch of the /vg_link account-linking command. In this tab
+  # because it is about how the server presents itself to the website.
+  # No since_version yet: the mod release that ships it has no number
+  # yet; add it when that release is tagged. CVAR_ARCHIVE in the mod,
+  # emitted with `set` like every other entry (see the section notes).
+  vg_link_enable:
+    type: bool
+    default: 1
+    category: identity
+    description: "Allow players to link their game identity to a vanguardmod.com account with /vg_link (0 = off, pending links are withdrawn at once)"
+    archive: false
+    secret: false
+
   # ---------------------------------------------------------------------------
   # Network & Netcode
   # Rates, pings, timeouts, sockets and netcode

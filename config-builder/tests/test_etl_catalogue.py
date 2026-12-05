@@ -141,6 +141,7 @@ class TestSourceDefaults:
         ("vg_fun_throwknives_speed", 1500),
         ("wg_announce", "1"),
         ("wg_appeal_url", "https://vanguardmod.com/bans/"),
+        ("vg_link_enable", 1),                 # g_cvars.c (vanguard#42)
     ])
     def test_default_matches_source(self, name: str, expected: object) -> None:
         assert m.CVARS[name]["default"] == expected

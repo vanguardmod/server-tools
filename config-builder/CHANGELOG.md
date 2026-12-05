@@ -25,7 +25,8 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
   the ten `vanguard_dmg_*` multipliers, `vanguard_perf_stats`,
   `vanguard_diag_movement`, the six `vg_fun_throwknives*` cvars (mod
   v0.9.0) and the WolfGuard v0.9.0 cvars `wg_announce`, `wg_appeal_url`,
-  `wg_bridge`, `wg_bridge_secret`, `wg_cvarrules` (24 in total).
+  `wg_bridge`, `wg_bridge_secret`, `wg_cvarrules`, and `vg_link_enable`
+  (the `/vg_link` switch on mod main, Server Identity tab) (25 in total).
 - **`bitmask` cvar type**: flag cvars (`g_misc`, `g_protect`,
   `sv_protect`, `sv_advert`, `g_voting`, `g_mapVoteFlags`,
   `omnibot_flags`, `g_xpSaver`, ...) render as one checkbox per flag;
