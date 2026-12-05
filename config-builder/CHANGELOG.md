@@ -32,9 +32,10 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
   became a bitmask (same values in the cfg).
 - **`allow_percent`** for int cvars: the `team_max*` class and weapon
   limits accept `N%` / `N%-` like ETLegacy does.
-- **`not_configurable`** list in `cvars.yaml` (77 names): read-only
+- **`not_configurable`** list in `cvars.yaml` (78 names): read-only
   (`CVAR_ROM`), command-line-only (`CVAR_INIT`), cheat-protected and
-  game-internal cvars plus `wg_telemetry_salt`. A cfg that sets one now gets the warning
+  game-internal cvars plus `wg_telemetry_salt` and the `/vg_link`
+  serverinfo key `vg_link`. A cfg that sets one now gets the warning
   "cannot be set from a cfg: <reason>" instead of "unknown cvar".
 - GUI: **"Write all cvars (incl. defaults)"** checkbox under the
   preview. Off by default: preview and export only contain cvars that

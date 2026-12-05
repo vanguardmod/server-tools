@@ -147,7 +147,7 @@ class TestSourceDefaults:
 
     @pytest.mark.parametrize("name", [
         "gamename", "mod_version", "g_needpass", "wg_integrity", "sv_cheats",
-        "dedicated", "fs_game", "g_userAim", "wg_telemetry_salt",
+        "dedicated", "fs_game", "g_userAim", "wg_telemetry_salt", "vg_link",
     ])
     def test_rom_init_cheat_cvars_are_not_configurable(self, name: str) -> None:
         assert name in m.NOT_CONFIGURABLE

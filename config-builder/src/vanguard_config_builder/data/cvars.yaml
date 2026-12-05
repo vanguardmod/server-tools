@@ -3108,6 +3108,9 @@ not_configurable:
   wg_integrity: "read-only status cvar (CVAR_ROM), set by the server itself"
   wg_agent: "read-only status cvar (CVAR_ROM), set by the server itself"
   wg_proof: "read-only status cvar (CVAR_ROM), set by the server itself"
+  # Mod v0.9.x (/vg_link, g_vg_link.c): serverinfo key with the pending
+  # account-link hashes the website polls; written only by the game.
+  vg_link: "read-only serverinfo key (CVAR_ROM) written by the /vg_link command"
   sv_cheats: "read-only (CVAR_ROM); cheats are enabled by loading the map with devmap"
   g_minGameClients: "set by the game itself (number of players not ready yet)"
   # Command line only (CVAR_INIT, created before any cfg runs)
