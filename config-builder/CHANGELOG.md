@@ -44,10 +44,11 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
   each file; 0.6.0 unpacked 1016 files (39 MB). The build recipe is now
   a PyInstaller spec file (`packaging/vanguard-config-builder.spec`)
   that leaves out the Tcl time-zone and clock-translation files (736
-  files the tool never reads), unused stdlib modules (networking, test
-  tooling; `_hashlib` and with it the 5 MB OpenSSL DLL) and turns UPX
-  off. Frozen Linux binary built the same way, launch to window under
-  Xvfb: 1.2 s → 0.48 s, 391 → 247 unpacked files.
+  files the tool never reads), the unused OpenSSL and SQLite parts of
+  the stdlib (`ssl`, `_hashlib` — on Windows the 5 MB libcrypto DLL)
+  and test/build tooling, and turns UPX off. Frozen Linux binary built
+  the same way, launch to window under Xvfb: 1.2 s → 0.47 s, 391 → 253
+  unpacked files.
 
 ### Added
 

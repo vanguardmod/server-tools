@@ -27,12 +27,10 @@ tool never uses. This recipe
   Tcl's ``clock`` command reads them, and the tool never formats dates
   in Tcl. Tk's own dialog translations (``tk/msgs``, used by the Linux
   file dialog in German) and the encodings stay;
-* excludes stdlib modules the frozen app never imports (checked with
-  ``python -X importtime`` over the GUI, the CLI and the About dialog):
-  networking (``ssl``, ``socket``-based ``http``/``urllib``/``xmlrpc``,
-  ``asyncio``), test and doc tooling. ``_hashlib`` (OpenSSL) is left
-  out too: ``hashlib`` falls back to its built-in implementations, and
-  on Windows this removes the 5 MB ``libcrypto`` DLL;
+* excludes native stdlib parts the frozen app never uses (OpenSSL via
+  ``ssl`` / ``_hashlib`` — ``hashlib`` falls back to its built-in
+  implementations — and SQLite; on Windows this removes the 5 MB
+  ``libcrypto`` DLL) plus test / doc / build tooling (see EXCLUDES);
 * turns UPX off: UPX-packed DLLs must be decompressed in memory on
   every start and are a frequent virus-scanner false positive.
 
@@ -63,12 +61,22 @@ DATAS = [
 # Never imported by the tool (see the docstring); excluding them keeps
 # their files out of the bundle.
 EXCLUDES = [
-    "_hashlib", "_ssl", "ssl", "asyncio", "http", "urllib", "xmlrpc",
-    "ftplib", "smtplib", "imaplib", "poplib", "sqlite3", "_sqlite3",
+    # Native libraries the tool never needs: OpenSSL (``ssl``; and
+    # ``_hashlib``, without which ``hashlib`` uses its built-in
+    # implementations) and SQLite. On Windows this drops the 5 MB
+    # libcrypto and the libssl DLLs from every start's unpack.
+    "_hashlib", "_ssl", "ssl", "sqlite3", "_sqlite3",
+    # Test / doc / REPL tooling.
     "unittest", "pydoc", "pydoc_data", "doctest", "lib2to3", "idlelib",
-    "tkinter.test", "test", "multiprocessing", "curses",
+    "tkinter.test", "test", "_pyrepl",
     # Build-time only; pulled in through pydantic's mypy plugin.
-    "setuptools", "pkg_resources", "pydantic.mypy", "_pyrepl",
+    "setuptools", "pkg_resources", "pydantic.mypy",
+    # NOT excluded on purpose: pure-Python stdlib packages such as
+    # ``urllib`` or ``http``. They cost no unpacked files (they live in
+    # the compressed PYZ archive) and the stdlib imports them in places
+    # that differ between Python versions — Python 3.12's ``pathlib``
+    # imports ``urllib.parse``, 3.13's does not; excluding ``urllib``
+    # broke the 3.12 release build's start.
 ]
 
 # Data directories (paths inside the bundle) that are left out.
