@@ -84,10 +84,11 @@ Severity levels exist since v0.4.0. Details: [CLI Usage](docs/CLI_USAGE.md#sever
 
 ## Features (current)
 
-- Editor with one tab per section (tabs stacked on the left), covering
-  every server-side cvar of ETLegacy 2.83.2 plus VanguardMod's own —
-  about 300 cvars, each with a short explanation and its engine/mod
-  default:
+- Editor with one page per section (a section list on the left),
+  covering every server-side cvar of ETLegacy 2.83.2 plus VanguardMod's
+  own — about 300 cvars. Every field shows a short explanation under
+  the input; hovering shows the full text, default and range/flags. The
+  form scrolls with the mouse wheel. Sections:
   - Server Identity — name, MOTD lines, passwords, master servers
   - Network & Netcode — sv_fps, slots, rates, pings, timeouts, antilag,
     fixed physics, sockets, VanguardMod netcode profile
@@ -176,8 +177,9 @@ with the default values pre-filled.
 
 1. Click **Cup / Tournament** in the Quick Profile bar — every field
    updates and the preview on the right re-renders
-2. Switch to the **Server Identity** tab and set `sv_hostname` and
-   `rconpassword`
+2. Pick **Server Identity** in the section list and replace the
+   placeholder `sv_hostname` ("VanguardMod Server") and set
+   `rconpassword`; leave `g_password` empty for a public server
 3. Watch the validation panel below the preview — it lists problems
    the moment you set an out-of-range value: errors in red, warnings
    in orange, with the counts in the panel title

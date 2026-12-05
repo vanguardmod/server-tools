@@ -60,8 +60,21 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
   Rules" -> "Warmup & Match". `g_friendlyFire`, `g_speed`, `g_gravity`,
   `g_knockback` moved to Gameplay, the `team_max*` class limits to
   Teams & Limits. Category ids of the original seven tabs are unchanged.
-- GUI tabs are stacked vertically on the left (17 tabs would not fit
-  side by side).
+- The 17 sections are a left-aligned list next to the form (17 tabs
+  would not fit side by side); the selected section is highlighted.
+- Every field shows its explanation as a wrapped line under the input,
+  plus the tooltip with default and range/flags. The form takes about
+  60 % of the window, text entries stretch to the pane width, bitmask
+  labels wrap, and the form scrolls with the mouse wheel (X11, Windows,
+  macOS). Default window size 1320x860.
+- The Quick Profiles set `sv_hostname "VanguardMod Server"` (from
+  `_base`) instead of leaving the engine's `ETLHost`.
+- Password fields whose ETLegacy default is `none` (`g_password`,
+  `refereePassword`, `shoutcastPassword`) show an empty field instead
+  of `****`; an empty field is written as the default `none`. The
+  password descriptions say what empty means.
+- `sv_master1`'s description explains that slot 2 is fixed to the
+  ETLegacy master (`sv_master2`, command line only).
 - Import matches cvar names case-insensitively (`sv_maxClients`,
   `rconPassword` land on the catalogue's spelling).
 - Help → About is now a proper modal window instead of a plain message
@@ -73,6 +86,10 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ### Fixed
 
+- A fresh start warned "g_warmup is set but g_doWarmup=0": a cvar left
+  at its default no longer counts as "set" for `requires` warnings, so
+  the defaults alone (and every Quick Profile) validate with 0 errors
+  and 0 warnings.
 - Import cut values containing `//` inside quotes (URLs such as
   `sv_wwwBaseURL "http://..."` became `http:`).
 

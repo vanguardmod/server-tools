@@ -19,6 +19,13 @@ has already entered.
 Help → About opens the custom dialog from ``about.py``; ``run_gui``
 sets the VanguardMod logo as window icon (``branding.py``).
 
+0.6 layout fix: the 17 categories are a left-aligned, equal-width list
+(``ttk.Treeview``) instead of vertical notebook tabs, which Tk drew
+right-aligned with ragged widths. Selecting an entry raises that
+category's page. The form side gets about 60 % of the window width.
+Password fields that hold ETLegacy's "no password" value ``none`` are
+shown empty (``section_panels.display_value``).
+
 TODO Phase 3: switch tkinter → customtkinter for a modern look.
 TODO Phase 3: settings dialog, recent-files menu.
 (Hover tooltips landed in Phase 3 — see ``tooltip.py``.)
@@ -47,7 +54,20 @@ from ..core.rules import requirement_met
 from .about import show_about_dialog
 from .branding import apply_window_icon
 from .cfg_preview import PreviewWidgets, build_preview_panel, render_preview
-from .section_panels import HINT_COLOR_MET, HINT_COLOR_UNMET, build_category_tab
+from .section_panels import (
+    HINT_COLOR_MET,
+    HINT_COLOR_UNMET,
+    build_category_tab,
+    display_value,
+    stored_value,
+)
+
+# Share of the window width the form side gets at start (the rest is
+# the cfg preview). The form needs the room: input plus wrapped
+# description per field, next to the category list.
+FORM_SHARE = 0.6
+# Width in pixels of the category list on the left.
+NAV_WIDTH = 190
 
 
 class ConfigBuilderApp:
@@ -56,7 +76,10 @@ class ConfigBuilderApp:
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
         self.root.title(f"VanguardMod Config Builder v{__version__}")
-        self.root.geometry("1100x720")
+        # Wider than the 0.5 window (1100x720): the form shows a
+        # description under every field and the category list.
+        self.root.geometry("1320x860")
+        self.root.minsize(900, 600)
 
         # Live values, keyed by cvar (see ``_build_vars``).
         self.vars: dict[str, tk.Variable] = {}
@@ -68,10 +91,12 @@ class ConfigBuilderApp:
         # cvar name; filled by build_category_tab, recoloured on every
         # refresh so the admin sees which fields are currently ignored.
         self._hint_labels: dict[str, ttk.Label] = {}
-        # Top-level layout container and the category notebook; kept so
-        # ``_reload_data`` can tear the editor down and rebuild it.
+        # Top-level layout container, the category list and one page
+        # per category (keyed by category id); kept so ``_reload_data``
+        # can tear the editor down and rebuild it.
         self._paned: ttk.PanedWindow | None = None
-        self._notebook: ttk.Notebook | None = None
+        self._nav: ttk.Treeview | None = None
+        self._pages: dict[str, ttk.Frame] = {}
 
         self._build_menu()
         self._build_layout()
@@ -94,7 +119,9 @@ class ConfigBuilderApp:
         previous = previous or {}
         self.vars = {}
         for cvar, meta in CVARS.items():
-            value = previous.get(cvar, meta["default"])
+            # Widgets hold the *display* form (empty instead of "none"
+            # for password fields); _collect_values maps it back.
+            value = display_value(meta, previous.get(cvar, meta["default"]))
             v: tk.Variable
             # Integers (incl. bitmasks, whose checkboxes write the sum)
             # get an IntVar. int cvars with ``allow_percent`` need a
@@ -178,19 +205,44 @@ class ConfigBuilderApp:
                 command=lambda n=name: self._load_profile(n),
             ).pack(side=tk.LEFT, padx=4, pady=4)
 
-        # Tabs stacked vertically on the left ("wn" = west, north-
-        # aligned): since the ETLegacy import (0.6) there are 17
-        # categories, which would not fit side by side in the window.
+        # Category list + page area side by side.
+        editor = ttk.Frame(left)
+        editor.pack(fill=tk.BOTH, expand=True)
+        editor.columnconfigure(1, weight=1)
+        editor.rowconfigure(0, weight=1)
+
+        # A one-column Treeview gives a clean, left-aligned list of equal
+        # width with the selected entry highlighted. The vertical
+        # ttk.Notebook tabs of the first 0.6 build were right-aligned and
+        # as wide as their own label.
         style = ttk.Style(self.root)
-        style.configure("Sections.TNotebook", tabposition="wn")
-        notebook = ttk.Notebook(left, style="Sections.TNotebook")
-        notebook.pack(fill=tk.BOTH, expand=True)
-        self._notebook = notebook
+        style.configure("Sections.Treeview", rowheight=26)
+        nav = ttk.Treeview(
+            editor, show="tree", selectmode="browse",
+            style="Sections.Treeview", height=len(CATEGORIES),
+        )
+        nav.column("#0", width=NAV_WIDTH, minwidth=NAV_WIDTH, stretch=False)
+        nav.grid(row=0, column=0, sticky=tk.NS, padx=(0, 6))
+        self._nav = nav
+
+        # All pages share one grid cell; the selected one is raised.
+        pages = ttk.Frame(editor)
+        pages.grid(row=0, column=1, sticky=tk.NSEW)
+        pages.rowconfigure(0, weight=1)
+        pages.columnconfigure(0, weight=1)
+        self._pages = {}
         for cat_id, cat_label in CATEGORIES:
-            tab = build_category_tab(
-                notebook, cat_id, CVARS, self.vars, self._hint_labels,
+            page = build_category_tab(
+                pages, cat_id, CVARS, self.vars, self._hint_labels,
             )
-            notebook.add(tab, text=cat_label)
+            page.grid(row=0, column=0, sticky=tk.NSEW)
+            self._pages[cat_id] = page
+            # Item id = category id, so selection maps straight to a page.
+            nav.insert("", tk.END, iid=cat_id, text=cat_label)
+        nav.bind("<<TreeviewSelect>>", lambda _e: self._show_selected_page())
+        if CATEGORIES:
+            nav.selection_set(CATEGORIES[0][0])
+            self._show_selected_page()
 
         # ---- Right: live preview + status -------------------------------
         right = ttk.Frame(paned)
@@ -202,6 +254,42 @@ class ConfigBuilderApp:
             on_export=self._export_cfg,
         )
 
+        # Pane weights only share *extra* space; the start position
+        # comes from the widgets' requested sizes, which left the form
+        # far too narrow. Keep the sash at FORM_SHARE on every resize of
+        # the paned window (the window gets its final size only after a
+        # few Configure events) until the admin drags the sash himself.
+        self._sash_auto = True
+        paned.bind("<Configure>", lambda _e: self._place_sash())
+        paned.bind("<ButtonPress-1>", lambda _e: self._stop_auto_sash())
+
+    def _place_sash(self) -> None:
+        """Move the paned window's sash to FORM_SHARE of its width."""
+        if self._paned is None or not self._sash_auto:
+            return
+        width = self._paned.winfo_width()
+        if width > 1:
+            self._paned.sashpos(0, int(width * FORM_SHARE))
+
+    def _stop_auto_sash(self) -> None:
+        """The admin grabbed the sash: leave its position to him."""
+        self._sash_auto = False
+
+    def _show_selected_page(self) -> None:
+        """Raise the page of the category selected in the list."""
+        if self._nav is None:
+            return
+        selection = self._nav.selection()
+        if selection and selection[0] in self._pages:
+            self._pages[selection[0]].tkraise()
+
+    def _current_category(self) -> str | None:
+        """Id of the selected category (kept across a data reload)."""
+        if self._nav is None:
+            return None
+        selection = self._nav.selection()
+        return selection[0] if selection else None
+
     # ----------------------------------------------------------------------
     # State <-> values plumbing
     # ----------------------------------------------------------------------
@@ -210,7 +298,8 @@ class ConfigBuilderApp:
         out: dict[str, Any] = {}
         for cvar, var in self.vars.items():
             try:
-                out[cvar] = var.get()
+                # Display form -> cfg form (empty password -> "none").
+                out[cvar] = stored_value(CVARS[cvar], var.get())
             except tk.TclError:
                 # IntVar can throw if the field is empty mid-edit.
                 out[cvar] = CVARS[cvar]["default"]
@@ -221,7 +310,8 @@ class ConfigBuilderApp:
         for cvar, value in values.items():
             if cvar in self.vars:
                 try:
-                    self.vars[cvar].set(value)
+                    # cfg form -> display form ("none" -> empty field).
+                    self.vars[cvar].set(display_value(CVARS[cvar], value))
                 except tk.TclError:
                     pass
 
@@ -244,9 +334,7 @@ class ConfigBuilderApp:
         exactly as it was — the admin can fix the file and retry.
         """
         previous = self._collect_values()
-        current_tab = 0
-        if self._notebook is not None:
-            current_tab = self._notebook.index("current")
+        current_cat = self._current_category()
         try:
             reload_data()
         except Exception as exc:  # noqa: BLE001 — user-facing error
@@ -263,9 +351,11 @@ class ConfigBuilderApp:
         self._build_vars(previous)
         self._build_menu()  # profile list may have changed
         self._build_layout()
-        # Stay on the tab the admin was looking at, if it still exists.
-        if self._notebook is not None and current_tab < len(CATEGORIES):
-            self._notebook.select(current_tab)
+        # Stay on the category the admin was looking at, if it still
+        # exists after the reload.
+        if self._nav is not None and current_cat in self._pages:
+            self._nav.selection_set(current_cat)
+            self._show_selected_page()
         self._refresh_preview()
         messagebox.showinfo(
             "Reload",

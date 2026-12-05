@@ -26,6 +26,15 @@ importing a cfg updates the boxes). ``int`` cvars with
 ``allow_percent`` (team limits like "25%") get a free-text entry
 instead of a spinbox.
 
+0.6 layout fix (owner feedback on the first ETLegacy build): every
+field shows its explanation again, as a wrapped grey line under the
+input (the old third grid column was pushed out of view by the
+narrower form pane). The form fills the pane width, entries stretch,
+bitmask labels wrap, and the form scrolls with the mouse wheel on
+every platform. Secret string cvars whose default is the ETLegacy
+"no password" sentinel ``none`` show an empty field instead of four
+stars (see ``display_value`` / ``stored_value``).
+
 TODO Phase 3: highlight row red when value is out of range.
 """
 
@@ -46,8 +55,74 @@ HINT_COLOR_UNMET = "#c05000"
 DEPRECATED_COLOR = "#b00020"
 
 
+# ETLegacy's "no password" value: g_password, refereePassword and
+# shoutcastPassword default to it, and the game treats "none" and an
+# empty string the same (g_client.c, g_referee.c, g_cvars.c).
+NO_PASSWORD = "none"
+
+# Space reserved left of a description line, so it reads as belonging
+# to the field above rather than as the next field.
+DESC_INDENT = 16
+# Smallest wrap width used while the window is still being laid out
+# (the canvas reports width 1 before it is mapped).
+MIN_WRAP = 160
+
+
+def uses_password_sentinel(meta: dict[str, Any]) -> bool:
+    """True for secret string cvars whose default is ``none``.
+
+    Those are the cvars where the masked entry would otherwise show
+    "****" on a fresh start although no password is set.
+    """
+    return (
+        meta.get("type") == "string"
+        and bool(meta.get("secret"))
+        and str(meta.get("default", "")).lower() == NO_PASSWORD
+    )
+
+
+def display_value(meta: dict[str, Any], value: Any) -> Any:
+    """Value as the input widget shows it (``none`` -> empty field)."""
+    if uses_password_sentinel(meta) and str(value).strip().lower() == NO_PASSWORD:
+        return ""
+    return value
+
+
+def stored_value(meta: dict[str, Any], value: Any) -> Any:
+    """Value as the cfg gets it (empty field -> ``none``).
+
+    The inverse of ``display_value``: an empty password field means
+    "no password", which the source default spells ``none``, so a cvar
+    the admin did not touch stays at its default and is left out of the
+    "only changed" cfg.
+    """
+    if uses_password_sentinel(meta) and str(value).strip() == "":
+        return meta["default"]
+    return value
+
+
+def wheel_steps(event: Any) -> int:
+    """Scroll steps (+ = down) of a mouse-wheel event on any platform.
+
+    X11 sends Button-4 (up) / Button-5 (down) without a delta. Windows
+    sends <MouseWheel> with delta in multiples of 120, macOS with small
+    deltas (often 1-3), so a non-zero delta below 120 still scrolls one
+    step.
+    """
+    num = getattr(event, "num", None)
+    if num == 4:
+        return -1
+    if num == 5:
+        return 1
+    delta = int(getattr(event, "delta", 0) or 0)
+    if delta == 0:
+        return 0
+    steps = -delta // 120 if abs(delta) >= 120 else (-1 if delta > 0 else 1)
+    return int(steps)
+
+
 def build_category_tab(
-    parent: ttk.Notebook,
+    parent: tk.Widget,
     cat_id: str,
     cvars: dict[str, dict[str, Any]],
     variables: dict[str, tk.Variable],
@@ -56,10 +131,11 @@ def build_category_tab(
     """Build a scrollable form for every cvar in *cat_id*.
 
     Args:
-        parent: The notebook holding the tab.
+        parent: The container holding the page (the main window's
+            content frame; one page per category, raised on select).
         cat_id: The category identifier (e.g. ``"network"``); only
             cvars whose ``meta["category"]`` matches end up in the
-            tab.
+            page.
         cvars: The flat cvar metadata dict (the v0.1.0 ``CVARS``
             shape).
         variables: Pre-built ``tk.Variable`` instances keyed by cvar
@@ -71,7 +147,7 @@ def build_category_tab(
             can recolour it as values change.
 
     Returns:
-        The outer frame the notebook adds as a tab.
+        The outer frame (canvas + scrollbar).
     """
     outer = ttk.Frame(parent)
 
@@ -81,21 +157,71 @@ def build_category_tab(
     canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
     scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
 
-    inner = ttk.Frame(canvas)
-    canvas.create_window((0, 0), window=inner, anchor=tk.NW)
+    inner = ttk.Frame(canvas, padding=(4, 4, 8, 8))
+    window = canvas.create_window((0, 0), window=inner, anchor=tk.NW)
+    # Column 1 (the input) takes the spare width, so entries and the
+    # wrapped bitmask labels use the whole pane instead of a fixed 30
+    # characters.
+    inner.columnconfigure(1, weight=1)
     inner.bind(
         "<Configure>",
         lambda e: canvas.configure(scrollregion=canvas.bbox("all")),
     )
 
+    # Labels whose wraplength follows the pane width:
+    # (label, offset) with offset = what to subtract from the canvas
+    # width; None as offset means "subtract the name column too"
+    # (bitmask flag labels live in column 1).
+    wrapped: list[tuple[ttk.Label, int | None]] = []
+
+    def on_canvas_resize(event: Any) -> None:
+        # Make the form exactly as wide as the visible canvas: without
+        # this the inner frame keeps its requested width and either
+        # gets cut off or leaves the stretchable column unused.
+        canvas.itemconfigure(window, width=event.width)
+        bbox = inner.grid_bbox(0, 0)
+        name_w = bbox[2] if bbox else 150
+        for label, offset in wrapped:
+            if offset is None:
+                width = event.width - name_w - 60
+            else:
+                width = event.width - offset
+            label.configure(wraplength=max(MIN_WRAP, width))
+
+    canvas.bind("<Configure>", on_canvas_resize)
+
+    # Mouse wheel: bound globally only while the pointer is over this
+    # page, so the preview text and the other (hidden) pages keep their
+    # own scrolling. Scrolls only when the form is taller than the view.
+    def on_wheel(event: Any) -> None:
+        if canvas.yview() == (0.0, 1.0):
+            return
+        steps = wheel_steps(event)
+        if steps:
+            canvas.yview_scroll(steps, "units")
+
+    def bind_wheel(_event: Any) -> None:
+        for seq in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+            canvas.bind_all(seq, on_wheel)
+
+    def unbind_wheel(_event: Any) -> None:
+        for seq in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+            canvas.unbind_all(seq)
+
+    outer.bind("<Enter>", bind_wheel)
+    outer.bind("<Leave>", unbind_wheel)
+
     row = 0
     for cvar_name, meta in cvars.items():
         if meta["category"] != cat_id:
             continue
-        hint = build_cvar_row(inner, row, cvar_name, meta, variables[cvar_name])
+        hint = build_cvar_row(
+            inner, row, cvar_name, meta, variables[cvar_name], wrapped,
+        )
         if hint is not None and hint_labels is not None:
             hint_labels[cvar_name] = hint
-        row += 1
+        # Each cvar uses two grid rows: input row + description row.
+        row += 2
 
     return outer
 
@@ -106,21 +232,30 @@ def build_cvar_row(
     cvar: str,
     meta: dict[str, Any],
     var: tk.Variable,
+    wrapped: list[tuple[ttk.Label, int | None]] | None = None,
 ) -> ttk.Label | None:
-    """Render a single cvar input row in *parent* at grid *row*.
+    """Render one cvar in *parent* at grid rows *row* and *row* + 1.
 
-    The row is three grid cells: bold name label, typed input widget,
-    grey one-line description. All three get the same tooltip so the
-    full doc appears wherever the pointer (or keyboard focus) lands.
+    Row *row*: bold name (with badges) and the typed input widget.
+    Row *row* + 1: optional requirement hint and the description, a
+    wrapped grey line across the full width, so every field carries its
+    explanation (owner requirement). Every part gets the same tooltip
+    with the full text, default and range/flags.
+
+    Args:
+        wrapped: Out-parameter of ``build_category_tab``: labels that
+            must re-wrap when the pane width changes.
 
     Returns:
         The "needs X=V" hint label when the cvar declares ``requires``
         (so the main window can recolour it), otherwise ``None``.
     """
+    if wrapped is None:
+        wrapped = []
     # Column 0: bold name plus optional badges in one frame, so the
     # badges stay glued to the name instead of forming a new column.
     name_cell = ttk.Frame(parent)
-    name_cell.grid(row=row, column=0, sticky=tk.W, padx=4, pady=2)
+    name_cell.grid(row=row, column=0, sticky=tk.NW, padx=4, pady=(6, 0))
     deprecated = bool(meta.get("deprecated"))
     name_label = ttk.Label(
         name_cell,
@@ -147,14 +282,18 @@ def build_cvar_row(
         badge.pack(side=tk.LEFT, padx=(4, 0))
 
     # Extra widgets that should carry the tooltip besides the main one
-    # (the individual checkboxes of a bitmask).
+    # (the individual checkboxes and labels of a bitmask).
     extra_anchors: list[tk.Widget] = []
+    # Narrow widgets (checkbox, spinbox, combobox) stay at their natural
+    # size on the left; text entries and the bitmask block stretch.
+    sticky = tk.W
     if meta["type"] == "bool":
         widget: tk.Widget = ttk.Checkbutton(
             parent, variable=var, onvalue=1, offvalue=0,
         )
     elif meta["type"] == "bitmask":
-        widget, extra_anchors = build_bitmask_widget(parent, meta, var)
+        widget, extra_anchors = build_bitmask_widget(parent, meta, var, wrapped)
+        sticky = tk.EW
     elif meta["type"] == "int":
         rng = meta["range"]
         if meta.get("allow_percent"):
@@ -186,16 +325,15 @@ def build_cvar_row(
     else:  # string
         show = "*" if meta.get("secret") else ""
         widget = ttk.Entry(parent, textvariable=var, show=show, width=30)
+        sticky = tk.EW
 
-    # ``sticky=W`` keeps a tall bitmask frame aligned to the top-left of
-    # its cell like the one-line widgets.
-    widget.grid(row=row, column=1, sticky=tk.W, padx=4, pady=2)
+    widget.grid(row=row, column=1, sticky=sticky, padx=4, pady=(6, 0))
 
-    # Column 2 holds an optional requirement hint followed by the
-    # description. The hint goes FIRST because the description is often
-    # cut off by the pane width and the hint is the more urgent fact.
+    # Description row: hint first (the more urgent fact), then the
+    # explanation, both wrapped to the pane width.
     info = ttk.Frame(parent)
-    info.grid(row=row, column=2, sticky=tk.W, padx=4, pady=2)
+    info.grid(row=row + 1, column=0, columnspan=2, sticky=tk.EW,
+              padx=(4 + DESC_INDENT, 4), pady=(1, 4))
 
     hint: ttk.Label | None = None
     reqs = meta.get("requires") or []
@@ -206,18 +344,21 @@ def build_cvar_row(
             font=("TkDefaultFont", 8, "italic"),
             foreground=HINT_COLOR_MET,
         )
-        hint.pack(side=tk.LEFT, padx=(0, 6))
+        hint.pack(side=tk.TOP, anchor=tk.W)
 
     desc_label = ttk.Label(
         info,
         text=meta["description"],
         font=("TkDefaultFont", 8),
-        foreground="#666",
+        foreground="#555",
+        justify=tk.LEFT,
+        wraplength=400,  # replaced on the first canvas resize
     )
-    desc_label.pack(side=tk.LEFT)
+    desc_label.pack(side=tk.TOP, anchor=tk.W, fill=tk.X)
+    wrapped.append((desc_label, DESC_INDENT + 40))
 
-    # One text, three anchors: the description column is often cut off
-    # by the pane width, so the tooltip is the place to read it in full.
+    # One text for every part of the row: full description, default,
+    # range/flags, since_version.
     tip_text = format_cvar_tooltip(cvar, meta)
     for anchor in (name_label, widget, desc_label, hint, *badges, *extra_anchors):
         if anchor is not None:
@@ -230,6 +371,7 @@ def build_bitmask_widget(
     parent: ttk.Frame,
     meta: dict[str, Any],
     var: tk.Variable,
+    wrapped: list[tuple[ttk.Label, int | None]] | None = None,
 ) -> tuple[ttk.Frame, list[tk.Widget]]:
     """One checkbox per flag of a bitmask cvar, synced with *var*.
 
@@ -247,11 +389,19 @@ def build_bitmask_widget(
     shown (the validator reports them as an error) and are dropped as
     soon as the admin ticks a box, which is the fix anyway.
 
+    Each flag is a text-less checkbutton plus a separate label, because
+    ttk checkbuttons cannot wrap their text; the labels go into
+    *wrapped* so they re-wrap with the pane, and clicking a label
+    toggles its box like a normal checkbutton caption.
+
     Returns:
-        ``(frame, checkbuttons)`` — the frame goes into the grid, the
-        checkbuttons get the row's tooltip too.
+        ``(frame, widgets)`` — the frame goes into the grid, the
+        checkbuttons and labels get the row's tooltip too.
     """
+    if wrapped is None:
+        wrapped = []
     frame = ttk.Frame(parent)
+    frame.columnconfigure(1, weight=1)
     flags = meta.get("flags") or []
     flag_vars: list[tk.BooleanVar] = []
     buttons: list[tk.Widget] = []
@@ -295,11 +445,17 @@ def build_bitmask_widget(
         flag_vars.append(bv)
         # The numeric value is part of the label so admins can map the
         # boxes to the number they see in the preview / an old cfg.
-        button = ttk.Checkbutton(
-            frame, text=f"{flag['value']}: {flag['label']}", variable=bv,
+        button = ttk.Checkbutton(frame, variable=bv)
+        button.grid(row=index, column=0, sticky=tk.NW)
+        label = ttk.Label(
+            frame, text=f"{flag['value']}: {flag['label']}",
+            justify=tk.LEFT, wraplength=300,
         )
-        button.grid(row=index, column=0, sticky=tk.W)
-        buttons.append(button)
+        label.grid(row=index, column=1, sticky=tk.W)
+        # Default argument binds this flag's variable, not the loop's last.
+        label.bind("<Button-1>", lambda _e, b=bv: b.set(not b.get()))
+        wrapped.append((label, None))
+        buttons.extend((button, label))
 
     zero_label = meta.get("zero_label")
     if zero_label:
@@ -308,7 +464,7 @@ def build_bitmask_widget(
         ttk.Label(
             frame, text=f"(none ticked = {zero_label})",
             font=("TkDefaultFont", 8, "italic"), foreground=HINT_COLOR_MET,
-        ).grid(row=len(flags), column=0, sticky=tk.W)
+        ).grid(row=len(flags), column=0, columnspan=2, sticky=tk.W)
 
     var.trace_add("write", var_to_boxes)
     # Keep the BooleanVars reachable from the widget tree as well, so

@@ -69,6 +69,8 @@ class TestBundledProfiles:
         resolved = ps.resolve("cup")
         assert resolved.profile_name == "Cup / Tournament"
         assert resolved.values == {
+            # From _base (0.6): placeholder instead of "ETLHost".
+            "sv_hostname": "VanguardMod Server",
             "sv_fps": 40,
             "sv_maxclients": 12,
             "g_antilag": 1,
@@ -99,6 +101,8 @@ class TestBundledProfiles:
         resolved = ps.resolve("public")
         assert resolved.profile_name == "Public Server"
         assert resolved.values == {
+            # From _base (0.6): placeholder instead of "ETLHost".
+            "sv_hostname": "VanguardMod Server",
             "sv_fps": 20,
             "sv_maxclients": 32,
             "g_antilag": 1,
@@ -136,6 +140,8 @@ class TestBundledProfiles:
         assert resolved.values["vanguard_dev"] == 1
         # And the full shape — same key set the v0.1.0 inline dict had.
         assert resolved.values == {
+            # From _base (0.6): placeholder instead of "ETLHost".
+            "sv_hostname": "VanguardMod Server",
             "sv_fps": 40,
             "sv_maxclients": 16,
             "g_antilag": 1,

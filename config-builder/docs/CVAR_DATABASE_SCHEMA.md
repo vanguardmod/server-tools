@@ -101,7 +101,7 @@ specific keys. Unknown fields are rejected.
 | `since_version` | string | unset | VanguardMod release that introduced this cvar (e.g. `"v0.7.3"`). Shown as a small grey badge next to the name and in the tooltip in the GUI; `since=` marker and JSON field in `list-cvars` |
 | `deprecated` | bool | `false` | Marks the cvar as scheduled for removal: red struck-through name + "deprecated" badge in the GUI, `[DEPRECATED]` in `list-cvars`, and a validator warning when a config sets it to a non-default value |
 | `requires` | list | `[]` | Prerequisites: other cvars that must hold a given value for this one to take effect. See [Cross-cvar requirements](#cross-cvar-requirements-requires) |
-| `inactive_value` | type-dependent | `default` | The value at which this cvar does nothing; `requires` warnings are suppressed while the cvar sits at it |
+| `inactive_value` | type-dependent | `default` | An extra value at which this cvar does nothing; `requires` warnings are suppressed while the cvar sits at it or at its `default` |
 
 ### `bool`
 
@@ -264,11 +264,12 @@ Each entry has:
 
 - **Validator** (`validate`, `generate --strict`, GUI validation
   panel): warns when the cvar is *active* — its value differs from
-  `inactive_value` (or from `default` when `inactive_value` is unset)
-  — **and** the prerequisite cvar is present in the config with a
-  different value. Two deliberate gaps:
-  - A cvar left at its inactive value never warns, so a cup config
-    with `vg_fun 0` and untouched `vg_fun_*` defaults is clean.
+  its `default` and from `inactive_value` (if set) — **and** the
+  prerequisite cvar is present in the config with a different value.
+  Two deliberate gaps:
+  - A cvar left at its default or inactive value never warns, so a cup
+    config with `vg_fun 0` and untouched `vg_fun_*` defaults is clean,
+    and so is a fresh GUI where every field is at its default.
   - If the prerequisite cvar is *missing* from the config, nothing is
     reported: server configs are often layered (`exec base.cfg` sets
     the switch), so the tool doesn't guess.
@@ -279,16 +280,17 @@ Each entry has:
 
 ### `inactive_value`
 
-Most cvars "do nothing" at their default, which is why
-`inactive_value` falls back to `default`. Set it when that is not
-true. `g_warmup` defaults to 30 seconds — an active warmup length — so
-it declares `inactive_value: 0`; only `g_warmup 0` is harmless while
-warmup is off:
+A cvar at its default never warns (since 0.6: the default is what the
+server uses anyway when the cfg leaves the cvar out, so it is not a
+setting the admin wasted). `inactive_value` names one *more* harmless
+value. `g_warmup` defaults to 60 seconds, but `g_warmup 0` is harmless
+too while warmup is off, so it declares `inactive_value: 0`; any other
+value warns:
 
 ```yaml
 g_warmup:
   type: int
-  default: 30
+  default: 60
   range: [0, 300]
   requires:
     - cvar: g_doWarmup

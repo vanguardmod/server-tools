@@ -70,7 +70,7 @@ cvars:
     type: string
     default: ""
     category: identity
-    description: "Remote console password (KEEP SECRET)"
+    description: "Remote console password (KEEP SECRET). Empty = rcon disabled"
     archive: false
     secret: true
 
@@ -80,7 +80,7 @@ cvars:
     type: string
     default: "none"
     category: identity
-    description: "Server join password; \"none\" or empty = public server"
+    description: "Server join password. Leave empty for a public server (the builder writes the ETLegacy default \"none\", which means the same)"
     archive: false
     secret: true
 
@@ -172,7 +172,11 @@ cvars:
     type: string
     default: "etmaster.idsoftware.com"
     category: identity
-    description: "Master server 1 the server registers with (heartbeat); empty = none"
+    # sv_master2 is deliberately not in the catalogue: the engine
+    # registers it CVAR_INIT with com_masterServer (the ETLegacy master,
+    # qcommon/common.c), so a cfg cannot change it. It is listed under
+    # not_configurable instead.
+    description: "Master server 1 the server registers with (heartbeat); empty = none. Slot 2 is always the ETLegacy master (sv_master2, cannot be set in a cfg); use sv_master3-5 for more"
     archive: false
     secret: false
 
@@ -478,7 +482,7 @@ cvars:
     type: string
     default: "none"
     category: security
-    description: "Password for /ref referee login; \"none\" = referee login disabled"
+    description: "Password for /ref referee login. Empty (or \"none\", the ETLegacy default) = referee login disabled"
     archive: false
     secret: true
 
@@ -486,7 +490,7 @@ cvars:
     type: string
     default: "none"
     category: security
-    description: "Password for shoutcaster login; \"none\" = disabled"
+    description: "Password for shoutcaster login. Empty (or \"none\", the ETLegacy default) = disabled"
     archive: false
     secret: true
 
@@ -494,7 +498,7 @@ cvars:
     type: string
     default: ""
     category: security
-    description: "Password for the reserved private slots (sv_privateClients)"
+    description: "Password for the reserved private slots (sv_privateClients). Empty = the private slots cannot be used"
     archive: false
     secret: true
 
@@ -744,8 +748,9 @@ cvars:
       - cvar: g_doWarmup
         value: 1
         message: "{cvar} is set but {required_cvar}={actual} — warmup will be ignored"
-    # The default (30) is itself an active warmup length, so "inactive"
-    # must be spelled out: only g_warmup 0 is harmless with warmup off.
+    # The default (60) is itself an active warmup length, but a value
+    # left at its default never warns (rules.is_active, 0.6). 0 must be
+    # spelled out: g_warmup 0 with warmup off is harmless too.
     inactive_value: 0
 
   timelimit:
