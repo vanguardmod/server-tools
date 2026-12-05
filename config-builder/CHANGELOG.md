@@ -11,6 +11,13 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ### Added
 
+- **Admin fun commands** (mod v0.13.0, English + German): the eight
+  rights `slap (x)`, `fling (y)`, `launch (L)`, `throw (o)`, `pip (j)`,
+  `pop (O)`, `burn (U)`, `lol (D)` in the admin levels editor, parser
+  and validator (not in the default levels below `*`, like the mod),
+  and the 8 `vg_fun_tyranny*` cvars (switch, cooldown, `all` target,
+  slap damage/kill/force, fling speed, `!lol` grenade count) in the Fun
+  tab.
 - **Fun mode, group B** (mod v0.13.0, `since_version` "v0.13.0", Fun
   tab, English + German): 43 cvars for grenade kicking
   (`vg_fun_kick*`), party panzer (`vg_fun_partypanzer*`), medpack
