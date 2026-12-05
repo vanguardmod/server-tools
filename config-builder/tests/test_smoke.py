@@ -80,7 +80,8 @@ class TestDatabase:
                 f"{cvar} has unknown category {meta['category']}"
 
     def test_every_cvar_has_known_type(self) -> None:
-        valid = {"bool", "int", "float", "string", "enum"}
+        # "bitmask" since 0.6 (ETLegacy flag cvars like g_misc).
+        valid = {"bool", "int", "float", "string", "enum", "bitmask"}
         for cvar, meta in m.CVARS.items():
             assert meta["type"] in valid, \
                 f"{cvar} has invalid type {meta['type']}"

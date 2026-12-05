@@ -88,6 +88,7 @@ def cmd_generate(
     ps: ProfileSet,
     version: str,
     rules: list[dict[str, Any]] | None = None,
+    not_configurable: dict[str, str] | None = None,
 ) -> int:
     """Render a profile to a server.cfg file."""
     try:
@@ -97,7 +98,7 @@ def cmd_generate(
         return EXIT_IO
 
     if args.strict:
-        issues = validate(resolved.values, legacy_cvars, rules)
+        issues = validate(resolved.values, legacy_cvars, rules, not_configurable)
         if is_failure(issues, args.warnings_as_errors):
             print(f"error: profile {args.profile!r} has validation issues "
                   f"({summarize(issues)}):", file=sys.stderr)
@@ -146,6 +147,7 @@ def cmd_validate(
     args: argparse.Namespace,
     legacy_cvars: dict[str, dict[str, Any]],
     rules: list[dict[str, Any]] | None = None,
+    not_configurable: dict[str, str] | None = None,
 ) -> int:
     """Check a cfg file against the cvar schema and cross-cvar rules."""
     try:
@@ -155,7 +157,7 @@ def cmd_validate(
         return EXIT_IO
 
     values = parse_cfg(text, legacy_cvars)
-    issues = validate(values, legacy_cvars, rules)
+    issues = validate(values, legacy_cvars, rules, not_configurable)
     failed = is_failure(issues, args.warnings_as_errors)
 
     if args.format == "json":
@@ -240,6 +242,12 @@ def cmd_list_cvars(args: argparse.Namespace, db: CvarDatabase) -> int:
                 "requires": [
                     {"cvar": r.cvar, "value": r.value} for r in cvar.requires
                 ],
+                # 0.6: labelled bits of a bitmask cvar (None otherwise),
+                # so scripts and the docs generator can explain values.
+                "flags": (
+                    [{"value": f.value, "label": f.label} for f in cvar.flags]
+                    if cvar.type == "bitmask" else None
+                ),
             }
             for name, cvar in rows
         ]
@@ -440,6 +448,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     # Cross-cvar rules from the same database load, so generate and
     # validate check exactly what the loaded cvars.yaml declares.
     rules = db.as_legacy_rules()
+    # Cvars that exist but cannot be set from a cfg (0.6): handed to
+    # the validator from the same load so its "has no effect" warnings
+    # match this cvars.yaml.
+    not_configurable = db.not_configurable
 
     try:
         ps = load_profile_set(default_profiles_path())
@@ -450,9 +462,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     version = __version__
 
     if args.command == "generate":
-        return cmd_generate(args, legacy_cvars, ps, version, rules)
+        return cmd_generate(args, legacy_cvars, ps, version, rules, not_configurable)
     if args.command == "validate":
-        return cmd_validate(args, legacy_cvars, rules)
+        return cmd_validate(args, legacy_cvars, rules, not_configurable)
     if args.command == "list-profiles":
         return cmd_list_profiles(ps)
     if args.command == "list-cvars":

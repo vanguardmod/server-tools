@@ -24,11 +24,28 @@ only on errors unless ``--warnings-as-errors`` is given.
 
 from __future__ import annotations
 
+import re
 from functools import lru_cache
 from typing import Any
 
 from .issues import SEVERITY_ERROR, SEVERITY_WARNING, Issue
 from .rules import check_deprecated, check_requirements, check_rules
+
+# ETLegacy percentage limits: "25%" (round up) or "25%-" (round down),
+# see ``allow_percent`` in core/cvar_database.py.
+_PERCENT_RE = re.compile(r"^\s*(\d+)\s*%-?\s*$")
+
+
+@lru_cache(maxsize=1)
+def _bundled_not_configurable() -> dict[str, str]:
+    """``not_configurable`` of the bundled cvars.yaml, loaded once.
+
+    Same reasoning as ``_bundled_rules``: keeps the two/three-argument
+    ``validate`` call forms working without every caller loading the
+    database. Callers must not mutate the returned dict.
+    """
+    from .cvar_database import default_database_path, load_cvar_database
+    return load_cvar_database(default_database_path()).not_configurable
 
 
 @lru_cache(maxsize=1)
@@ -52,6 +69,7 @@ def validate(
     values: dict[str, Any],
     cvars: dict[str, dict[str, Any]],
     rules: list[dict[str, Any]] | None = None,
+    not_configurable: dict[str, str] | None = None,
 ) -> list[Issue]:
     """Return a list of human-readable validation issues.
 
@@ -65,6 +83,10 @@ def validate(
             (``CvarDatabase.as_legacy_rules()``). ``None`` (default)
             means "the rules of the bundled cvars.yaml"; pass ``[]`` to
             run without any top-level rules.
+        not_configurable: Name -> reason for cvars that cannot be set
+            from a cfg (``CvarDatabase.not_configurable``). ``None``
+            (default) means "the bundled list"; pass ``{}`` to treat
+            them as plain unknown cvars.
 
     Returns:
         Empty list when *values* is fully valid. Otherwise one
@@ -81,8 +103,24 @@ def validate(
     def error(message: str) -> None:
         issues.append(Issue(message, SEVERITY_ERROR))
 
+    if not_configurable is None:
+        not_configurable = _bundled_not_configurable()
+    # Lower-case index: cvar names are case-insensitive in the engine,
+    # and the parser only canonicalises names that are in ``cvars``.
+    not_configurable_lc = {k.lower(): v for k, v in not_configurable.items()}
+
     for cvar, value in values.items():
         meta = cvars.get(cvar)
+        if not meta and cvar.lower() in not_configurable_lc:
+            # Known to exist, but setting it does nothing (read-only,
+            # command-line only, cheat-protected, per-server secret).
+            # A warning, not an error: the server still starts, the
+            # line is just dead weight the admin should remove.
+            issues.append(Issue(
+                f"{cvar} cannot be set from a cfg: {not_configurable_lc[cvar.lower()]}",
+                SEVERITY_WARNING,
+            ))
+            continue
         if not meta:
             # Warning, not error: real-world cfgs legitimately set
             # engine/other-mod cvars this database doesn't describe,
@@ -92,10 +130,20 @@ def validate(
             continue
 
         if meta["type"] == "int":
+            if meta.get("allow_percent") and isinstance(value, str):
+                match = _PERCENT_RE.match(value)
+                if match:
+                    # A percentage of the team; anything above 100 %
+                    # is meaningless (the limit can never be reached).
+                    pct = int(match.group(1))
+                    if pct > 100:
+                        error(f"{cvar}: percentage {pct}% is above 100%")
+                    continue
             try:
                 ivalue = int(value)
             except (TypeError, ValueError):
-                error(f"{cvar}: value '{value}' is not an integer")
+                hint = " or a percentage like 25%" if meta.get("allow_percent") else ""
+                error(f"{cvar}: value '{value}' is not an integer{hint}")
                 continue
             rng = meta["range"]
             if rng and not (rng[0] <= ivalue <= rng[1]):
@@ -120,6 +168,22 @@ def validate(
         elif meta["type"] == "bool":
             if value not in (0, 1, "0", "1"):
                 error(f"{cvar}: bool must be 0 or 1, got '{value}'")
+
+        elif meta["type"] == "bitmask":
+            try:
+                ivalue = int(value)
+            except (TypeError, ValueError):
+                error(f"{cvar}: value '{value}' is not an integer bitmask")
+                continue
+            mask = 0
+            for flag in meta.get("flags") or []:
+                mask |= flag["value"]
+            # Imported lazily for the same reason as the database
+            # loaders above (pydantic is not needed for this check).
+            from .cvar_database import bitmask_problem
+            problem = bitmask_problem(ivalue, mask)
+            if problem:
+                error(f"{cvar}: {problem}")
 
         elif meta["type"] == "enum":
             options = meta["range"] or []

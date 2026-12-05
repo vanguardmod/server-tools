@@ -45,7 +45,11 @@ class TestWolfGuardCvars:
         # value from a generated cfg would defeat it.
         assert "wg_telemetry_salt" not in m.CVARS
         issues = validate({"wg_telemetry_salt": "abc"}, m.CVARS)
-        assert issues == ["unknown cvar: wg_telemetry_salt"]
+        # Since 0.6 it is listed under `not_configurable`, so the
+        # warning says why instead of calling it unknown.
+        assert len(issues) == 1
+        assert issues[0].startswith("wg_telemetry_salt cannot be set from a cfg")
+        assert issues[0].severity == "warning"
         assert issues[0].severity == "warning"
 
     def test_defaults_validate_clean(self) -> None:

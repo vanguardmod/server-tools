@@ -71,15 +71,23 @@ class TestBundledDatabase:
         assert isinstance(db, CvarDatabase)
         # The 24 v0.1.0 cvars, vanguard_cup_cvarrules (VanguardMod
         # v0.8.1), the 21 vg_fun cvars and the 2 WolfGuard phase-1 cvars
-        # (wg_telemetry, wg_checks).
-        assert len(db) == 48
+        # (wg_telemetry, wg_checks) = 48, plus the 0.6 import: 233
+        # ETLegacy server cvars and 24 VanguardMod cvars (hitbox mode +
+        # 10 dmg multipliers, 2 diagnostics, 6 throwing-knife cvars,
+        # 5 WolfGuard v0.9.0 cvars) = 305.
+        # Pinned on purpose: a lost entry must fail loudly.
+        assert len(db) == 305
 
-    def test_bundled_database_has_seven_categories(self) -> None:
+    def test_bundled_database_categories(self) -> None:
+        # The seven original ids (still used by scripts via
+        # `list-cvars --category`) plus the ten ETLegacy tabs of 0.6.
         db = load_cvar_database(default_database_path())
         cat_ids = {c.id for c in db.categories}
         assert cat_ids == {
             "identity", "network", "match", "hitbox", "anticheat", "fun",
             "wolfguard",
+            "security", "gameplay", "teams", "voting", "maps", "progress",
+            "logging", "downloads", "bots", "system",
         }
 
     def test_vg_fun_subcvars_default_to_engine_values(self) -> None:

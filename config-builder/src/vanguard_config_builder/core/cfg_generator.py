@@ -15,6 +15,23 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
+from .rules import normalize
+
+
+def is_default(value: Any, meta: dict[str, Any]) -> bool:
+    """True when *value* equals the cvar's default as the engine sees it.
+
+    Compared through ``rules.normalize`` so ``"20"`` (StringVar),
+    ``20`` (IntVar / parsed cfg) and ``20.0`` all count as the same
+    value. A value that cannot be coerced (``"abc"`` for an int, a
+    ``"25%"`` limit) is never "default", so it is always written and
+    the validator gets to report or accept it.
+    """
+    current = normalize(value, meta["type"])
+    if current is None:
+        return False
+    return current == normalize(meta["default"], meta["type"])
+
 
 def generate_cfg(
     values: dict[str, Any],
@@ -22,6 +39,7 @@ def generate_cfg(
     version: str,
     profile_name: str = "custom",
     with_header: bool = True,
+    only_changed: bool = False,
 ) -> str:
     """Render *values* into server.cfg syntax.
 
@@ -39,6 +57,15 @@ def generate_cfg(
             metadata header.
         with_header: Emit the metadata header block. Disable for
             deterministic round-trip tests.
+        only_changed: Skip known cvars whose value equals their
+            default (0.6). The catalogue covers ~300 ETLegacy and
+            VanguardMod cvars; writing all of them would bury the
+            handful an admin actually changed and would pin engine
+            defaults into the cfg, so the GUI turns this on unless
+            "write all" is ticked. Unknown cvars are always written
+            (they have no known default). Default ``False`` keeps the
+            v0.1.0 behaviour for the CLI and existing callers, which
+            pass explicit profile values that should all be written.
 
     Returns:
         The full server.cfg text, terminated with a single newline.
@@ -62,6 +89,9 @@ def generate_cfg(
             # know about yet; don't drop them silently.
             lines.append(f'// WARNING: unknown cvar "{cvar}" (preserved verbatim)')
             lines.append(f'set {cvar} "{value}"')
+            continue
+
+        if only_changed and is_default(value, meta):
             continue
 
         prefix = "seta" if meta["archive"] else "set"

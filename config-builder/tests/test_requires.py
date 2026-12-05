@@ -196,7 +196,8 @@ class TestBundledRequires:
     def test_every_vg_fun_subcvar_requires_master_switch(self) -> None:
         db = load_cvar_database(default_database_path())
         subs = [n for n in db.cvars if n.startswith("vg_fun_")]
-        assert len(subs) == 20
+        # 20 up to 0.5 + the 6 throwing-knife cvars (mod v0.9.0).
+        assert len(subs) == 26
         for name in subs:
             assert ("vg_fun", 1) in [(r.cvar, r.value) for r in db[name].requires], name
 

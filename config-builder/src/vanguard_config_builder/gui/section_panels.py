@@ -19,6 +19,13 @@ Rows of cvars with a ``requires`` declaration also get a small
 column shows the VanguardMod ``since_version`` as a small grey badge
 and marks ``deprecated`` cvars in red with a "deprecated" badge.
 
+0.6 (ETLegacy cvar import): ``bitmask`` cvars render as one checkbox
+per flag, kept in sync with the cvar's integer variable in both
+directions (ticking boxes updates the value; loading a profile or
+importing a cfg updates the boxes). ``int`` cvars with
+``allow_percent`` (team limits like "25%") get a free-text entry
+instead of a spinbox.
+
 TODO Phase 3: highlight row red when value is out of range.
 """
 
@@ -139,13 +146,23 @@ def build_cvar_row(
     for badge in badges:
         badge.pack(side=tk.LEFT, padx=(4, 0))
 
+    # Extra widgets that should carry the tooltip besides the main one
+    # (the individual checkboxes of a bitmask).
+    extra_anchors: list[tk.Widget] = []
     if meta["type"] == "bool":
         widget: tk.Widget = ttk.Checkbutton(
             parent, variable=var, onvalue=1, offvalue=0,
         )
+    elif meta["type"] == "bitmask":
+        widget, extra_anchors = build_bitmask_widget(parent, meta, var)
     elif meta["type"] == "int":
         rng = meta["range"]
-        if rng:
+        if meta.get("allow_percent"):
+            # "25%" / "25%-" are legal next to numbers, which a Spinbox
+            # (and the IntVar behind it) cannot hold; the main window
+            # backs these cvars with a StringVar for the same reason.
+            widget = ttk.Entry(parent, textvariable=var, width=12)
+        elif rng:
             widget = ttk.Spinbox(
                 parent, from_=rng[0], to=rng[1],
                 textvariable=var, width=10,
@@ -170,6 +187,8 @@ def build_cvar_row(
         show = "*" if meta.get("secret") else ""
         widget = ttk.Entry(parent, textvariable=var, show=show, width=30)
 
+    # ``sticky=W`` keeps a tall bitmask frame aligned to the top-left of
+    # its cell like the one-line widgets.
     widget.grid(row=row, column=1, sticky=tk.W, padx=4, pady=2)
 
     # Column 2 holds an optional requirement hint followed by the
@@ -200,8 +219,100 @@ def build_cvar_row(
     # One text, three anchors: the description column is often cut off
     # by the pane width, so the tooltip is the place to read it in full.
     tip_text = format_cvar_tooltip(cvar, meta)
-    for anchor in (name_label, widget, desc_label, hint, *badges):
+    for anchor in (name_label, widget, desc_label, hint, *badges, *extra_anchors):
         if anchor is not None:
             Tooltip(anchor, tip_text)
 
     return hint
+
+
+def build_bitmask_widget(
+    parent: ttk.Frame,
+    meta: dict[str, Any],
+    var: tk.Variable,
+) -> tuple[ttk.Frame, list[tk.Widget]]:
+    """One checkbox per flag of a bitmask cvar, synced with *var*.
+
+    *var* (an ``IntVar`` owned by the main window) stays the single
+    source of truth — it is what the preview, validator and export
+    read. Each checkbox gets its own ``BooleanVar``; two traces keep
+    them consistent:
+
+    * ticking a box writes the sum of the ticked flags into *var*;
+    * a write to *var* from elsewhere (profile load, cfg import,
+      reload) re-ticks the boxes from its bits.
+
+    A re-entrancy guard stops the two traces from triggering each
+    other. Bits of an imported value that no flag declares are not
+    shown (the validator reports them as an error) and are dropped as
+    soon as the admin ticks a box, which is the fix anyway.
+
+    Returns:
+        ``(frame, checkbuttons)`` — the frame goes into the grid, the
+        checkbuttons get the row's tooltip too.
+    """
+    frame = ttk.Frame(parent)
+    flags = meta.get("flags") or []
+    flag_vars: list[tk.BooleanVar] = []
+    buttons: list[tk.Widget] = []
+    # Both lists always have the same length (one BooleanVar per flag),
+    # hence zip(strict=True) below.
+    # List instead of a plain bool so the nested functions can rebind
+    # it without ``nonlocal`` gymnastics in two closures.
+    syncing = [False]
+
+    def current() -> int:
+        """*var* as an int; 0 while the value is unreadable mid-edit."""
+        try:
+            return int(var.get())
+        except (tk.TclError, TypeError, ValueError):
+            return 0
+
+    def boxes_to_var(*_args: object) -> None:
+        if syncing[0]:
+            return
+        total = sum(f["value"] for f, bv in zip(flags, flag_vars, strict=True) if bv.get())
+        syncing[0] = True
+        try:
+            var.set(total)
+        finally:
+            syncing[0] = False
+
+    def var_to_boxes(*_args: object) -> None:
+        if syncing[0]:
+            return
+        value = current()
+        syncing[0] = True
+        try:
+            for flag, bv in zip(flags, flag_vars, strict=True):
+                bv.set(bool(value & flag["value"]))
+        finally:
+            syncing[0] = False
+
+    for index, flag in enumerate(flags):
+        bv = tk.BooleanVar(value=bool(current() & flag["value"]))
+        bv.trace_add("write", boxes_to_var)
+        flag_vars.append(bv)
+        # The numeric value is part of the label so admins can map the
+        # boxes to the number they see in the preview / an old cfg.
+        button = ttk.Checkbutton(
+            frame, text=f"{flag['value']}: {flag['label']}", variable=bv,
+        )
+        button.grid(row=index, column=0, sticky=tk.W)
+        buttons.append(button)
+
+    zero_label = meta.get("zero_label")
+    if zero_label:
+        # E.g. "0 = all classes": without it an admin would read "no
+        # box ticked" as "nobody".
+        ttk.Label(
+            frame, text=f"(none ticked = {zero_label})",
+            font=("TkDefaultFont", 8, "italic"), foreground=HINT_COLOR_MET,
+        ).grid(row=len(flags), column=0, sticky=tk.W)
+
+    var.trace_add("write", var_to_boxes)
+    # Keep the BooleanVars reachable from the widget tree as well, so
+    # they live exactly as long as the frame (the closures above would
+    # keep them alive too; this just makes the ownership explicit).
+    frame.flag_vars = flag_vars  # type: ignore[attr-defined]
+    return frame, buttons

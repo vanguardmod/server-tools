@@ -22,7 +22,7 @@ values:
   g_knockback: 1000
   g_antilag: 1
   g_antiwarp: 1
-  g_warmup: 30                  # cvar default; concrete profiles override
+  g_warmup: 30                  # NOT the engine default (60); concrete profiles override
   vanguard_hitbox_strict: 1
   vanguard_hitbox_debug: 0
   vanguard_dev: 0

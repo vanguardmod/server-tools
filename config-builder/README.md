@@ -5,7 +5,8 @@ files. Save server admins the pain of hand-editing cvars in a text editor.
 
 **Status:** latest release **v0.5.0** (`config-builder-v0.5.0`, with the
 WolfGuard cvars of VanguardMod v0.8.0 and `vanguard_cup_cvarrules` of
-v0.8.1). GUI plus a scriptable CLI (`generate`, `validate`,
+v0.8.1). Unreleased on `main`: all ETLegacy 2.83.2 server cvars (see
+[CHANGELOG](CHANGELOG.md)). GUI plus a scriptable CLI (`generate`, `validate`,
 `list-profiles`, `list-cvars`, `diff`); cvar database and profiles live
 in YAML — see [CHANGELOG](CHANGELOG.md).
 
@@ -83,9 +84,38 @@ Severity levels exist since v0.4.0. Details: [CLI Usage](docs/CLI_USAGE.md#sever
 
 ## Features (current)
 
-- Tabbed editor with sections: Server Identity, Network, Match Rules,
-  Hitbox/Combat, Anti-Cheat, Fun Mode (vg_fun), WolfGuard (server-side
-  anti-cheat telemetry and plausibility checks, VanguardMod v0.8.0+)
+- Editor with one tab per section (tabs stacked on the left), covering
+  every server-side cvar of ETLegacy 2.83.2 plus VanguardMod's own —
+  about 300 cvars, each with a short explanation and its engine/mod
+  default:
+  - Server Identity — name, MOTD lines, passwords, master servers
+  - Network & Netcode — sv_fps, slots, rates, pings, timeouts, antilag,
+    fixed physics, sockets, VanguardMod netcode profile
+  - Security & Moderation — referee/shoutcaster/private passwords, IP
+    bans, GUID check, flood and DRDoS protection, complaints, idle kicks
+  - Warmup & Match — warmup, timelimit, match_* rules, stopwatch,
+    intermission, Last Man Standing
+  - Gameplay — respawn waves, charge times, lives, revives, shove,
+    speed/gravity/knockback, friendly fire
+  - Teams & Limits — class and heavy-weapon limits (number or `N%`),
+    team size, balancing, fireteams
+  - Voting — every `vote_allow_*`, vote limit/percentage, vote flags
+  - Maps & Campaign — game type, campaign file, map configs, map voting
+  - XP, Skills & Ratings — skill levels, skill rating, prestige, XP save,
+    GeoIP flags, database
+  - Logging, Demos & IRC — game/console log, server demos, ETLTV, IRC
+  - Downloads — sv_pure, in-game and HTTP downloads
+  - Bots (Omni-bot)
+  - Engine, Lua & Debug — memory, watchdog, Lua modules, debug switches
+  - Hitbox / Combat, Anti-Cheat & Dev, Fun Mode (vg_fun), WolfGuard —
+    VanguardMod's own cvars
+- Flag cvars (`g_misc`, `g_protect`, `sv_protect`, `omnibot_flags`, ...)
+  as one checkbox per flag
+- Clean output: the preview and the exported file only contain cvars
+  that differ from their default; tick "Write all cvars (incl.
+  defaults)" for a full dump
+- Read-only / command-line-only / cheat-protected cvars are known: a cfg
+  that sets one gets a warning that explains why the line does nothing
 - Three built-in profile templates: Cup/Tournament, Public Server,
   Practice/Scrim
 - Live preview pane that re-renders the `server.cfg` as you type
@@ -95,7 +125,8 @@ Severity levels exist since v0.4.0. Details: [CLI Usage](docs/CLI_USAGE.md#sever
   unintended); the panel title counts both. On the CLI only errors make
   `validate` / `generate` exit `2`; `--warnings-as-errors` makes
   warnings fail too
-- Import existing `server.cfg` files and edit them
+- Import existing `server.cfg` files and edit them (cvar names are
+  matched case-insensitively, `//` inside quoted values is kept)
 - Export with optional metadata header (date, profile, tool version)
 - Tooltips on every cvar field (hover or keyboard focus): full
   description, default, range / options, prerequisites, `since_version`

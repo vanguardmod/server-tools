@@ -12,6 +12,10 @@ scripts) keep working without code changes:
 * ``CATEGORIES`` — list of ``(id, label)`` tuples in display order.
 * ``RULES`` — cross-cvar rules from ``cvars.yaml`` as plain dicts
   (Phase 3).
+* ``NOT_CONFIGURABLE`` — name -> reason for cvars that exist but
+  cannot be set from a cfg (read-only, command-line only, cheat
+  protected); the validator explains them instead of calling them
+  unknown (0.6).
 * ``PROFILES`` — flat dict of profile-name -> values dict, with each
   profile resolved through its ``extends`` chain.
 * ``__version__`` — tool version string.
@@ -39,7 +43,7 @@ from .core.cfg_parser import parse_cfg as _parse_cfg
 from .core.cvar_database import default_database_path, load_cvar_database
 from .core.issues import Issue
 from .core.profiles import ProfileSet, default_profiles_path, load_profile_set
-from .core.validator import _bundled_rules
+from .core.validator import _bundled_not_configurable, _bundled_rules
 from .core.validator import validate as _validate
 
 # ---------------------------------------------------------------------------
@@ -88,15 +92,17 @@ def _load_all(
     list[dict[str, Any]],
     list[tuple[str, str]],
     dict[str, dict[str, Any]],
+    dict[str, str],
 ]:
-    """Load database + profiles and build the four public tables.
+    """Load database + profiles and build the five public tables.
 
     Pure with respect to module state: nothing global is touched, so
     ``reload_data`` can call it and only swap the results in once
     everything loaded cleanly.
 
     Returns:
-        ``(cvars, rules, categories, profiles)`` in the legacy shapes.
+        ``(cvars, rules, categories, profiles, not_configurable)`` in
+        the legacy shapes.
 
     Raises:
         CvarDatabaseError / ProfileError: on any invalid YAML.
@@ -106,7 +112,7 @@ def _load_all(
     rules = database.as_legacy_rules()
     categories = [(cat.id, cat.label) for cat in database.categories]
     profiles = _build_legacy_profiles_dict(load_profile_set(profiles_path), cvars)
-    return cvars, rules, categories, profiles
+    return cvars, rules, categories, profiles, database.not_configurable
 
 
 # The four public tables. They are created ONCE and only ever mutated
@@ -123,11 +129,13 @@ def _load_all(
 #              database as CVARS.
 # CATEGORIES — ``(id, label)`` tuples in display order.
 # PROFILES   — profile_name -> resolved values dict.
+# NOT_CONFIGURABLE — cvar name -> why it cannot be set from a cfg (0.6).
 CVARS: dict[str, dict[str, Any]]
 RULES: list[dict[str, Any]]
 CATEGORIES: list[tuple[str, str]]
 PROFILES: dict[str, dict[str, Any]]
-CVARS, RULES, CATEGORIES, PROFILES = _load_all(
+NOT_CONFIGURABLE: dict[str, str]
+CVARS, RULES, CATEGORIES, PROFILES, NOT_CONFIGURABLE = _load_all(
     default_database_path(), default_profiles_path(),
 )
 
@@ -154,7 +162,7 @@ def reload_data(
     Raises:
         CvarDatabaseError / ProfileError: when a YAML is invalid.
     """
-    cvars, rules, categories, profiles = _load_all(
+    cvars, rules, categories, profiles, not_configurable = _load_all(
         db_path or default_database_path(),
         profiles_path or default_profiles_path(),
     )
@@ -164,9 +172,12 @@ def reload_data(
     CATEGORIES[:] = categories
     PROFILES.clear()
     PROFILES.update(profiles)
+    NOT_CONFIGURABLE.clear()
+    NOT_CONFIGURABLE.update(not_configurable)
     # The validator caches the bundled rules for its two-argument call
     # form; drop the cache so that path sees the new file too.
     _bundled_rules.cache_clear()
+    _bundled_not_configurable.cache_clear()
 
 
 # ---------------------------------------------------------------------------
@@ -176,11 +187,17 @@ def generate_cfg(
     values: dict[str, Any],
     profile_name: str = "custom",
     with_header: bool = True,
+    only_changed: bool = False,
 ) -> str:
-    """Render *values* into server.cfg syntax (delegates to core)."""
+    """Render *values* into server.cfg syntax (delegates to core).
+
+    ``only_changed`` drops cvars that sit at their default (the GUI's
+    default; see ``core.cfg_generator.generate_cfg``).
+    """
     return _generate_cfg(
         values, CVARS, __version__,
         profile_name=profile_name, with_header=with_header,
+        only_changed=only_changed,
     )
 
 
@@ -195,7 +212,7 @@ def validate(values: dict[str, Any]) -> list[Issue]:
     ``Issue`` is a ``str`` subclass, so pre-severity callers that treat
     the result as ``list[str]`` keep working unchanged.
     """
-    return _validate(values, CVARS, RULES)
+    return _validate(values, CVARS, RULES, NOT_CONFIGURABLE)
 
 
 # ---------------------------------------------------------------------------
@@ -211,6 +228,7 @@ __all__ = [
     "CATEGORIES",
     "CVARS",
     "Issue",
+    "NOT_CONFIGURABLE",
     "PROFILES",
     "RULES",
     "__version__",

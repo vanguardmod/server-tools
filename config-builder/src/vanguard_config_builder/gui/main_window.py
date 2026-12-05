@@ -91,7 +91,10 @@ class ConfigBuilderApp:
         for cvar, meta in CVARS.items():
             value = previous.get(cvar, meta["default"])
             v: tk.Variable
-            if meta["type"] in ("int", "bool"):
+            # Integers (incl. bitmasks, whose checkboxes write the sum)
+            # get an IntVar. int cvars with ``allow_percent`` need a
+            # StringVar: "25%" is a legal team limit an IntVar can't hold.
+            if meta["type"] in ("int", "bool", "bitmask") and not meta.get("allow_percent"):
                 try:
                     v = tk.IntVar(value=int(value))
                 except (TypeError, ValueError):
@@ -173,7 +176,12 @@ class ConfigBuilderApp:
                 command=lambda n=name: self._load_profile(n),
             ).pack(side=tk.LEFT, padx=4, pady=4)
 
-        notebook = ttk.Notebook(left)
+        # Tabs stacked vertically on the left ("wn" = west, north-
+        # aligned): since the ETLegacy import (0.6) there are 17
+        # categories, which would not fit side by side in the window.
+        style = ttk.Style(self.root)
+        style.configure("Sections.TNotebook", tabposition="wn")
+        notebook = ttk.Notebook(left, style="Sections.TNotebook")
         notebook.pack(fill=tk.BOTH, expand=True)
         self._notebook = notebook
         for cat_id, cat_label in CATEGORIES:
@@ -295,6 +303,7 @@ class ConfigBuilderApp:
             text = generate_cfg(
                 self._collect_values(),
                 profile_name=self.current_profile_name.get(),
+                only_changed=not self._write_all(),
             )
             Path(path).write_text(text, encoding="utf-8")
             messagebox.showinfo("Export", f"Saved to\n{path}")
@@ -312,10 +321,23 @@ class ConfigBuilderApp:
         values = self._collect_values()
         text = generate_cfg(
             values, profile_name=self.current_profile_name.get(),
+            only_changed=not self._write_all(),
         )
         issues = validate(values)
         render_preview(self._preview, text, issues)
         self._update_requirement_hints(values)
+
+    def _write_all(self) -> bool:
+        """State of the preview pane's "Write all cvars" checkbox.
+
+        Off by default: the preview and the exported file then only
+        contain cvars that differ from their engine/mod default, which
+        keeps a cfg built from ~300 known cvars readable. ``False``
+        while the preview pane does not exist yet (early traces).
+        """
+        if self._preview is None or self._preview.write_all is None:
+            return False
+        return bool(self._preview.write_all.get())
 
     def _update_requirement_hints(self, values: dict[str, Any]) -> None:
         """Colour each "needs X=V" hint by whether X currently equals V.
