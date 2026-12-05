@@ -201,10 +201,10 @@ class TestBundledRequires:
         subs = [n for n in db.cvars if n.startswith("vg_fun_")]
         # 20 up to 0.5 + the 6 throwing-knife cvars (mod v0.9.0) + the
         # 18 cvars of the fun-mode feature pack (vanguard#44) + the map
-        # settings switch and free gravity (vanguard#58, 0.8) + the 31
-        # cvars of the fun group D (play dead, poison, dog tags, hurt
-        # speed; mod v0.13.0).
-        assert len(subs) == 77
+        # settings switch and free gravity (vanguard#58, 0.8) + the 35
+        # group-C cvars of mod v0.13.0 (sprees ... classmod_carry) + the
+        # 31 group-D cvars (play dead, poison, dog tags, hurt speed).
+        assert len(subs) == 112
         for name in subs:
             assert ("vg_fun", 1) in [(r.cvar, r.value) for r in db[name].requires], name
 

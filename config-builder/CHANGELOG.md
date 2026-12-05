@@ -11,16 +11,21 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ### Added
 
-- Fun group D cvars of VanguardMod v0.13.0 (category Fun, EN+DE, all
-  `since_version: "v0.13.0"`, each requiring `vg_fun 1` and its feature
-  toggle): play dead (`vg_fun_playdead`, `_classes`, `_mintime`,
-  `_maxtime`, `_cooldown`, `_getup`, `_objective`, `_bots`), poison
-  syringes (`vg_fun_poison`, `_damage`, `_interval`, `_duration`,
-  `_lethal`, `_cure`, `_cooldown`, `_ammo`, `_range`, `_effects`,
-  `_slow`), dog tags (`vg_fun_dogtags`, `_lifetime`, `_max`, `_xp`,
-  `_deny`, `_revive`, `_announce`, `_anydeath`) and hurt speed
-  (`vg_fun_hurtspeed`, `_start`, `_floor`, `_classes`). Catalogue now
-  365 cvars.
+- **Fun mode, group D** (mod v0.13.0, `since_version` "v0.13.0", Fun
+  tab, English + German): 31 cvars for play dead (`vg_fun_playdead*`),
+  poison syringes (`vg_fun_poison*`), dog tags (`vg_fun_dogtags*`) and
+  hurt speed (`vg_fun_hurtspeed*`). Ranges equal the mod's clamps;
+  bitmasks for classes / cure / effects / announce; all require
+  `vg_fun 1` plus their feature switch.
+- **Fun mode, group C** (mod v0.13.0, `since_version` "v0.13.0",
+  Fun tab, English + German): 35 cvars for kill announcements
+  (`vg_fun_sprees*`, including the six optional sound paths), killer
+  info (`vg_fun_killerhp*`), fear (`vg_fun_fear*`), instant spawn
+  (`vg_fun_instantspawn*`), infinite ammo (`vg_fun_infiniteammo*`), no
+  charge cost (`vg_fun_nocharge*`), crazy gravity
+  (`vg_fun_crazygravity*`), damage XP (`vg_fun_damagexp`) and skill
+  carry-over (`vg_fun_classmod_carry`). Ranges equal the mod's clamps;
+  all require `vg_fun 1`, the switch-dependent ones also their switch.
 
 ## [0.8.1] — 2026-12-05
 
@@ -37,6 +42,12 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ### Added
 
+- **Fun mode, group D** (mod v0.13.0, `since_version` "v0.13.0", Fun
+  tab, English + German): 31 cvars for play dead (`vg_fun_playdead*`),
+  poison syringes (`vg_fun_poison*`), dog tags (`vg_fun_dogtags*`) and
+  hurt speed (`vg_fun_hurtspeed*`). Ranges equal the mod's clamps;
+  bitmasks for classes / cure / effects / announce; all require
+  `vg_fun 1` plus their feature switch.
 - **Admin system phase 2** (mod vanguard#54, `docs/ADMIN.md` and
   `g_vg_admin_core.c` on that branch):
   - the four new rights in the admin levels editor, parser and
@@ -97,6 +108,12 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ### Added
 
+- **Fun mode, group D** (mod v0.13.0, `since_version` "v0.13.0", Fun
+  tab, English + German): 31 cvars for play dead (`vg_fun_playdead*`),
+  poison syringes (`vg_fun_poison*`), dog tags (`vg_fun_dogtags*`) and
+  hurt speed (`vg_fun_hurtspeed*`). Ranges equal the mod's clamps;
+  bitmasks for classes / cure / effects / announce; all require
+  `vg_fun 1` plus their feature switch.
 - **VanguardMod admin system** (mod v0.10.0, mod `docs/ADMIN.md`).
   - New category **Server Admin** with the six admin cvars, defaults
     from the mod source (`src/game/g_cvars.c`), `since_version`
@@ -178,6 +195,12 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ### Added
 
+- **Fun mode, group D** (mod v0.13.0, `since_version` "v0.13.0", Fun
+  tab, English + German): 31 cvars for play dead (`vg_fun_playdead*`),
+  poison syringes (`vg_fun_poison*`), dog tags (`vg_fun_dogtags*`) and
+  hurt speed (`vg_fun_hurtspeed*`). Ranges equal the mod's clamps;
+  bitmasks for classes / cure / effects / announce; all require
+  `vg_fun 1` plus their feature switch.
 - **Windows x64 folder version** (`vanguard-config-builder-windows-x64-<version>.zip`)
   next to the one-file `.exe`: unzip and start
   `vanguard-config-builder\vanguard-config-builder.exe`. Nothing is
@@ -195,6 +218,12 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ### Added
 
+- **Fun mode, group D** (mod v0.13.0, `since_version` "v0.13.0", Fun
+  tab, English + German): 31 cvars for play dead (`vg_fun_playdead*`),
+  poison syringes (`vg_fun_poison*`), dog tags (`vg_fun_dogtags*`) and
+  hurt speed (`vg_fun_hurtspeed*`). Ranges equal the mod's clamps;
+  bitmasks for classes / cure / effects / announce; all require
+  `vg_fun 1` plus their feature switch.
 - **German UI (bilingual EN/DE).** Every user-visible text is
   translated: menus, buttons, dialogs (incl. About — the credit line
   "Created by wahke" stays as is), section names, tooltips, validator
@@ -316,6 +345,12 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ### Added
 
+- **Fun mode, group D** (mod v0.13.0, `since_version` "v0.13.0", Fun
+  tab, English + German): 31 cvars for play dead (`vg_fun_playdead*`),
+  poison syringes (`vg_fun_poison*`), dog tags (`vg_fun_dogtags*`) and
+  hurt speed (`vg_fun_hurtspeed*`). Ranges equal the mod's clamps;
+  bitmasks for classes / cure / effects / announce; all require
+  `vg_fun 1` plus their feature switch.
 - **`vanguard_cup_cvarrules`** (VanguardMod v0.8.1) in the "Network
   Settings" category next to `vanguard_netcode_profile`: bool, default
   `1`; `0` runs the cup netcode profile without the shipped client cvar
@@ -367,6 +402,12 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ### Added
 
+- **Fun mode, group D** (mod v0.13.0, `since_version` "v0.13.0", Fun
+  tab, English + German): 31 cvars for play dead (`vg_fun_playdead*`),
+  poison syringes (`vg_fun_poison*`), dog tags (`vg_fun_dogtags*`) and
+  hurt speed (`vg_fun_hurtspeed*`). Ranges equal the mod's clamps;
+  bitmasks for classes / cure / effects / announce; all require
+  `vg_fun 1` plus their feature switch.
 - **Severity levels for validation issues.** Every issue is now an
   `error` (config is broken: wrong type, unparseable value, out of
   range, invalid enum option, `increasing` rule violated) or a
@@ -404,6 +445,12 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ### Added
 
+- **Fun mode, group D** (mod v0.13.0, `since_version` "v0.13.0", Fun
+  tab, English + German): 31 cvars for play dead (`vg_fun_playdead*`),
+  poison syringes (`vg_fun_poison*`), dog tags (`vg_fun_dogtags*`) and
+  hurt speed (`vg_fun_hurtspeed*`). Ranges equal the mod's clamps;
+  bitmasks for classes / cure / effects / announce; all require
+  `vg_fun 1` plus their feature switch.
 - **`float` cvar type** (database schema, cfg parser, validator, GUI
   Spinbox). Needed for VanguardMod tunables such as `38.75` or `0.75`.
 - **"Fun Mode (vg_fun)" category** with all 21 VanguardMod `vg_fun`
@@ -487,6 +534,12 @@ and script the tool from CI / Ansible without touching Python.
 
 ### Added
 
+- **Fun mode, group D** (mod v0.13.0, `since_version` "v0.13.0", Fun
+  tab, English + German): 31 cvars for play dead (`vg_fun_playdead*`),
+  poison syringes (`vg_fun_poison*`), dog tags (`vg_fun_dogtags*`) and
+  hurt speed (`vg_fun_hurtspeed*`). Ranges equal the mod's clamps;
+  bitmasks for classes / cure / effects / announce; all require
+  `vg_fun 1` plus their feature switch.
 - **Externalized cvar database** at
   `data/cvars.yaml`. Schema-validated on load via pydantic v2
   (discriminated union over bool/int/string/enum, unknown-field
@@ -561,6 +614,12 @@ single-file with extension markers throughout — see the TODOs in
 
 ### Added
 
+- **Fun mode, group D** (mod v0.13.0, `since_version` "v0.13.0", Fun
+  tab, English + German): 31 cvars for play dead (`vg_fun_playdead*`),
+  poison syringes (`vg_fun_poison*`), dog tags (`vg_fun_dogtags*`) and
+  hurt speed (`vg_fun_hurtspeed*`). Ranges equal the mod's clamps;
+  bitmasks for classes / cure / effects / announce; all require
+  `vg_fun 1` plus their feature switch.
 - Tabbed GUI editor (Server Identity / Network / Match Rules /
   Hitbox / Anti-Cheat)
 - Three built-in profile templates: Cup/Tournament, Public Server,
