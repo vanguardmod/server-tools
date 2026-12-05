@@ -191,6 +191,15 @@ class StringCvar(_CvarBase):
 
     type: Literal["string"]
     default: str
+    # 0.7 (admin system): optional value format the validator checks.
+    # A string cvar is otherwise free text; these formats exist because
+    # the mod silently falls back (to its default file name, or to
+    # "warnings never expire") on a bad value, which an admin only
+    # notices much later. See core/admin_levels.py for the rules.
+    #   duration      -- "30m", "1h30m", "1d", "perm"/"0" (vg_admin_warnexpire)
+    #   mod_file      -- file name the mod accepts (vg_adminlevels, vg_admindb)
+    #   mod_file_or_empty -- same, empty allowed (= off, vg_adminlog)
+    format: Literal["duration", "mod_file", "mod_file_or_empty"] | None = None
 
 
 class EnumOption(BaseModel):
@@ -691,6 +700,8 @@ class CvarDatabase:
                 "flags":       [{"value", "label"}, ...] for bitmask / None,
                 "zero_label":  str | None (bitmask only),
                 "allow_percent": bool (int only, else False),
+                "format":      str | None (string only: duration /
+                               mod_file / mod_file_or_empty, 0.7),
             }
 
         ``since_version``, ``deprecated``, ``options``, ``requires`` and
@@ -723,12 +734,17 @@ class CvarDatabase:
                 "flags": None,
                 "zero_label": None,
                 "allow_percent": False,
+                # String value format (0.7, admin cvars); None = free text.
+                "format": None,
             }
             if isinstance(cvar, IntCvar):
                 entry["range"] = cvar.range
                 entry["allow_percent"] = cvar.allow_percent
             elif isinstance(cvar, FloatCvar):
                 entry["range"] = cvar.range
+            elif isinstance(cvar, StringCvar):
+                entry["range"] = None
+                entry["format"] = cvar.format
             elif isinstance(cvar, BitmaskCvar):
                 # (0, mask): every legal value lies in it, so code that
                 # only knows "int with range" still checks something

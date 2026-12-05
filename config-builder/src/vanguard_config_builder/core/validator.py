@@ -200,6 +200,26 @@ def validate(
             if problem:
                 error(f"{cvar}: {problem}")
 
+        elif meta["type"] == "string" and meta.get("format"):
+            # 0.7: value formats of the admin cvars. The mod does not
+            # refuse a bad value, it silently falls back (default file
+            # name / admin log off / warnings never expire), so the
+            # builder has to say it. Lazy import like bitmask_problem.
+            from .admin_levels import duration_seconds, safe_file_name
+            fmt = meta["format"]
+            text = str(value)
+            if fmt == "duration":
+                if duration_seconds(text) is None:
+                    error(_("{cvar}: '{value}' is not a duration like 30m, 1h30m, 1d or perm").format(
+                        cvar=cvar, value=text,
+                    ))
+            elif fmt == "mod_file_or_empty" and text == "":
+                pass  # empty = feature off (vg_adminlog)
+            elif not safe_file_name(text):
+                error(_("{cvar}: '{value}' is not a file name the server accepts "
+                        "(1-63 characters A-Z a-z 0-9 _ . / -, relative, no '..', "
+                        "no .pk3/.so/.dll/.dylib/.exe)").format(cvar=cvar, value=text))
+
         elif meta["type"] == "enum":
             options = meta["range"] or []
             if value not in options:

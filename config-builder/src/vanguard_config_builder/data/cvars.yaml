@@ -28,20 +28,24 @@ categories:
   - { id: identity,  label: "Server Identity", order: 1 }
   - { id: network,   label: "Network & Netcode", order: 2 }
   - { id: security,  label: "Security & Moderation", order: 3 }
-  - { id: match,     label: "Warmup & Match", order: 4 }
-  - { id: gameplay,  label: "Gameplay", order: 5 }
-  - { id: teams,     label: "Teams & Limits", order: 6 }
-  - { id: voting,    label: "Voting", order: 7 }
-  - { id: maps,      label: "Maps & Campaign", order: 8 }
-  - { id: progress,  label: "XP, Skills & Ratings", order: 9 }
-  - { id: logging,   label: "Logging, Demos & IRC", order: 10 }
-  - { id: downloads, label: "Downloads", order: 11 }
-  - { id: bots,      label: "Bots (Omni-bot)", order: 12 }
-  - { id: system,    label: "Engine, Lua & Debug", order: 13 }
-  - { id: hitbox,    label: "Hitbox / Combat", order: 14 }
-  - { id: anticheat, label: "Anti-Cheat & Dev", order: 15 }
-  - { id: fun,       label: "Fun Mode (vg_fun)", order: 16 }
-  - { id: wolfguard, label: "WolfGuard", order: 17 }
+  # 0.7: cvars of the VanguardMod admin system (!kick, !ban, levels).
+  # Next to "Security & Moderation" because admins look for it there;
+  # the levels file editor is its own entry right below in the GUI.
+  - { id: admin,     label: "Server Admin", order: 4 }
+  - { id: match,     label: "Warmup & Match", order: 5 }
+  - { id: gameplay,  label: "Gameplay", order: 6 }
+  - { id: teams,     label: "Teams & Limits", order: 7 }
+  - { id: voting,    label: "Voting", order: 8 }
+  - { id: maps,      label: "Maps & Campaign", order: 9 }
+  - { id: progress,  label: "XP, Skills & Ratings", order: 10 }
+  - { id: logging,   label: "Logging, Demos & IRC", order: 11 }
+  - { id: downloads, label: "Downloads", order: 12 }
+  - { id: bots,      label: "Bots (Omni-bot)", order: 13 }
+  - { id: system,    label: "Engine, Lua & Debug", order: 14 }
+  - { id: hitbox,    label: "Hitbox / Combat", order: 15 }
+  - { id: anticheat, label: "Anti-Cheat & Dev", order: 16 }
+  - { id: fun,       label: "Fun Mode (vg_fun)", order: 17 }
+  - { id: wolfguard, label: "WolfGuard", order: 18 }
 
 cvars:
 
@@ -727,6 +731,94 @@ cvars:
     description: "Allow extended ASCII characters in player names"
     archive: false
     secret: false
+
+  # ---------------------------------------------------------------------------
+  # Server Admin
+  # VanguardMod admin system (config-builder 0.7): !commands, levels,
+  # local bans. Source: src/game/g_cvars.c (all CVAR_ARCHIVE in the mod,
+  # emitted with `set` like every other entry) and docs/ADMIN.md of the
+  # mod. The levels FILE itself is edited on its own page (GUI) or with
+  # `admin-levels` (CLI); the admin database vg_admin.db is written by
+  # the server only and never by this tool.
+  # since_version v0.10.0: the mod release that ships admin phase 1.
+  # ---------------------------------------------------------------------------
+  vg_admin:
+    type: bool
+    default: 1
+    category: admin
+    description: "Admin system master switch: 0 = no admin commands and local bans are not enforced (applies at the next map)"
+    archive: false
+    secret: false
+    since_version: "v0.10.0"
+
+  # The three file cvars are read at map start / !readconfig. The mod
+  # replaces an unsafe name with its default (log: switched off), so
+  # the validator checks the same rule (format: mod_file).
+  vg_adminlevels:
+    type: string
+    default: "vg_adminlevels.cfg"
+    format: mod_file
+    category: admin
+    description: "Levels file in the mod's home directory (level names, greetings, permissions); written with the defaults when missing"
+    archive: false
+    secret: false
+    since_version: "v0.10.0"
+    requires:
+      - { cvar: vg_admin, value: 1 }
+
+  vg_admindb:
+    type: string
+    default: "vg_admin.db"
+    format: mod_file
+    category: admin
+    description: "Admin database (admins, local bans, mutes, warnings), written by the server; two servers on one host need different names"
+    archive: false
+    secret: false
+    since_version: "v0.10.0"
+    requires:
+      - { cvar: vg_admin, value: 1 }
+
+  vg_adminlog:
+    type: string
+    default: "vg_admin.log"
+    format: mod_file_or_empty
+    category: admin
+    description: "Admin action log, one line per command incl. refused ones; empty = off"
+    archive: false
+    secret: false
+    since_version: "v0.10.0"
+    requires:
+      - { cvar: vg_admin, value: 1 }
+
+  # Duration syntax of the mod (vg_Admin_ParseDuration): number + unit
+  # s/m/h/d/w, combinable; "perm" or "0" = warnings never expire. A
+  # bare number has no unit and is invalid (the mod then also treats
+  # warnings as never expiring), hence format: duration.
+  vg_admin_warnexpire:
+    type: string
+    default: "1d"
+    format: duration
+    category: admin
+    description: "How long a !warn counts towards the limit, e.g. 30m, 12h, 1d, 1w; perm = never expires"
+    archive: false
+    secret: false
+    since_version: "v0.10.0"
+    requires:
+      - { cvar: vg_admin, value: 1 }
+
+  # The mod has no upper bound (only > 0 matters); 100 keeps the GUI
+  # spinbox usable and no server needs more warnings before a kick.
+  vg_admin_warnlimit:
+    type: int
+    default: 0
+    range: [0, 100]
+    category: admin
+    description: "Active warnings that kick a player automatically; 0 = never"
+    archive: false
+    secret: false
+    since_version: "v0.10.0"
+    requires:
+      - { cvar: vg_admin, value: 1 }
 
   # ---------------------------------------------------------------------------
   # Warmup & Match

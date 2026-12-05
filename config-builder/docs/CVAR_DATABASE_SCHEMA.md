@@ -166,7 +166,11 @@ sv_hostname:
   archive: true
 ```
 
-No type-specific fields. `default` may be empty.
+`default` may be empty.
+
+| Field | Required | Description |
+|---|---|---|
+| `format` | optional (0.7) | Value format the validator checks (error on mismatch); omit for free text. `duration`: the admin system's duration syntax — number + unit `s`/`m`/`h`/`d`/`w`, combinable (`1h30m`), or `perm`/`0`; a bare number is refused. `mod_file`: a file name the mod accepts for its own files (1–63 characters `A-Z a-z 0-9 _ . / -`, relative, no `..`, not starting with `.`, no `.pk3/.so/.dll/.dylib/.exe`). `mod_file_or_empty`: the same, or empty (= feature off). Used by the `vg_admin*` cvars, because the mod silently falls back to a default on a bad value. |
 
 ### `enum`
 

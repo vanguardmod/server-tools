@@ -48,6 +48,7 @@ English regardless: the `[error]` / `[warning]` tags, `list-cvars
 | `list-profiles` | Print the bundled profiles |
 | `list-cvars` | Print the known cvar database |
 | `diff` | Compare two `server.cfg` files cvar-by-cvar |
+| `admin-levels generate` / `admin-levels validate` | Write or check the admin levels file `vg_adminlevels.cfg` (0.7) |
 
 `--help` works at every level:
 
@@ -345,6 +346,54 @@ $ vanguard-config-builder diff /etc/vanguard/server.cfg.before \
 Exit codes:
 - `0` — comparison done (regardless of whether differences were found)
 - `3` — file not found / unreadable
+
+---
+
+## `admin-levels` — the admin levels file (0.7)
+
+```text
+vanguard-config-builder admin-levels generate -o PATH [--from FILE]
+                                              [--warnings-as-errors]
+vanguard-config-builder admin-levels validate FILE [--format text|json]
+                                                   [--warnings-as-errors]
+```
+
+The VanguardMod admin system (mod v0.10.0, mod `docs/ADMIN.md`) reads
+its levels — number, name, greeting, permissions — from
+`vg_adminlevels.cfg` in the mod's home directory (cvar `vg_adminlevels`).
+
+- `generate` writes the mod's six default levels (Guest … Server Owner),
+  byte-for-byte the layout the server writes itself. With `--from FILE`
+  it reads an existing levels file, checks it and writes it back sorted
+  and normalised (the `letters`/`flags` notation of each level is kept).
+  Validation errors in FILE stop it with exit `2`; warnings go to stderr.
+- `validate` checks FILE the way the server reads it and reports, with
+  [severities](#severity-levels):
+  - errors: duplicate level numbers, numbers outside 0–999999, more than
+    32 levels, `[level]` without a valid `level =`, unknown permission
+    names or letters (e.g. `kik`), texts longer than the server's buffers
+    (name 39, greeting 127, letters/flags 255, line 511 characters);
+  - warnings: missing `# vg_adminlevels 1` first line, unknown keys or
+    sections, `[admin]`/`[ban]`/`[mute]`/`[warn]` records (they belong
+    in the database), characters the server replaces (`" ; \`), a level
+    without a name, no level 0.
+  `--format json` prints the same object as `validate --format json`,
+  with `level_count` instead of `cvar_count`.
+
+The admin **database** (`vg_admin.db`: admins, bans, mutes, warnings) is
+written by the server only; `generate` refuses an output name ending in
+`.db`.
+
+```bash
+$ vanguard-config-builder admin-levels generate -o ~/.etlegacy/vanguard/vg_adminlevels.cfg
+wrote /home/et/.etlegacy/vanguard/vg_adminlevels.cfg (6 levels)
+$ vanguard-config-builder admin-levels validate vg_adminlevels.cfg
+vg_adminlevels.cfg: FAILED (1 errors, 0 warnings):
+  - [error] level 2 (line 23): unknown permission(s): kik
+```
+
+Exit codes: `0` OK (possibly with warnings), `2` errors (or warnings with
+`--warnings-as-errors`), `3` file not found / unwritable / `.db` output.
 
 ---
 

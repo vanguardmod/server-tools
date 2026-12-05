@@ -75,13 +75,15 @@ class TestBundledDatabase:
         # ETLegacy server cvars and 25 VanguardMod cvars (hitbox mode +
         # 10 dmg multipliers, 2 diagnostics, 6 throwing-knife cvars,
         # 5 WolfGuard v0.9.0 cvars, vg_link_enable) = 307, plus the 18
-        # cvars of the mod's fun-mode feature pack (vanguard#44) = 325.
+        # cvars of the mod's fun-mode feature pack (vanguard#44) = 325,
+        # plus the 6 admin system cvars (0.7, mod v0.10.0) = 331.
         # Pinned on purpose: a lost entry must fail loudly.
-        assert len(db) == 325
+        assert len(db) == 331
 
     def test_bundled_database_categories(self) -> None:
         # The seven original ids (still used by scripts via
-        # `list-cvars --category`) plus the ten ETLegacy tabs of 0.6.
+        # `list-cvars --category`) plus the ten ETLegacy tabs of 0.6
+        # and the admin system tab of 0.7.
         db = load_cvar_database(default_database_path())
         cat_ids = {c.id for c in db.categories}
         assert cat_ids == {
@@ -89,6 +91,7 @@ class TestBundledDatabase:
             "wolfguard",
             "security", "gameplay", "teams", "voting", "maps", "progress",
             "logging", "downloads", "bots", "system",
+            "admin",
         }
 
     def test_vg_fun_subcvars_default_to_engine_values(self) -> None:

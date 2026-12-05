@@ -110,6 +110,17 @@ Severity levels exist since v0.4.0. Details: [CLI Usage](docs/CLI_USAGE.md#sever
     fixed physics, sockets, VanguardMod netcode profile
   - Security & Moderation — referee/shoutcaster/private passwords, IP
     bans, GUID check, flood and DRDoS protection, complaints, idle kicks
+  - Server Admin — the VanguardMod admin system (mod v0.10.0): master
+    switch, levels/database/log file names, warning expiry and limit
+    (0.7). Below it, **Admin levels file** edits `vg_adminlevels.cfg`:
+    a list of levels, name, greeting (`[n]` = player name, `[l]` = level
+    name, with a preview) and one checkbox per permission (`kick (k)`,
+    `ban (b)`, ... `immune (!)`; hover for what it grants). Starts with
+    the mod's six default levels; checks duplicate numbers, unknown
+    permissions and lengths live; imports/exports the file and by
+    default writes it next to `server.cfg` on export (under the name in
+    `vg_adminlevels`; asks before replacing a different file). The admin
+    database `vg_admin.db` is the server's and is never written
   - Warmup & Match — warmup, timelimit, match_* rules, stopwatch,
     intermission, Last Man Standing
   - Gameplay — respawn waves, charge times, lives, revives, shove,
@@ -155,6 +166,9 @@ Severity levels exist since v0.4.0. Details: [CLI Usage](docs/CLI_USAGE.md#sever
 - Cross-cvar checks declared in `data/cvars.yaml` (`requires` per cvar,
   `rules:` list) with a live "needs X=V" hint in the GUI
 - VanguardMod version badges and deprecation markers per cvar
+- `admin-levels generate|validate` on the CLI: write the default levels
+  file or check / normalise an existing one — see
+  [CLI Usage](docs/CLI_USAGE.md#admin-levels--the-admin-levels-file-07)
 - Live reload of `cvars.yaml` and the profile YAMLs (File → Reload
   cvars & profiles, Ctrl+R) without restarting the GUI
 - VanguardMod logo as window icon, and a Help → About window with the
@@ -276,9 +290,11 @@ src/vanguard_config_builder/
 │   ├── cfg_parser.py      server.cfg text -> values
 │   ├── validator.py       per-cvar checks, delegates to rules.py
 │   ├── rules.py           requires / deprecated / cross-cvar rules
+│   ├── admin_levels.py    admin levels file: parse / check / write
 │   └── issues.py          Issue type + error/warning severities
 ├── gui/              tkinter front-end
 │   ├── about.py           Help → About dialog (links, credits)
+│   ├── admin_levels_page.py  "Admin levels file" editor page
 │   └── branding.py        window icon / logo loading (Tk PNG, no Pillow)
 ├── assets/           brand images: emblem PNGs + favicon.ico
 └── data/             cvars.yaml + profiles/*.yaml + locale/de.yaml

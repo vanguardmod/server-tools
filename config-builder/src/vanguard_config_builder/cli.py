@@ -14,6 +14,8 @@ Subcommands:
   list-profiles  — print the bundled profiles
   list-cvars     — print the known cvar database (filterable / JSON)
   diff           — diff two cfg files cvar-by-cvar
+  admin-levels   — generate / validate the admin levels file
+                   (vg_adminlevels.cfg, 0.7)
 
 When invoked without a subcommand the GUI launches, preserving the
 v0.1.0 double-click behavior. The pyproject.toml ``[project.scripts]``
@@ -58,6 +60,7 @@ from pathlib import Path
 from typing import Any
 
 from . import __version__, i18n
+from .core.admin_levels import check_file, default_levels, write_levels
 from .core.cfg_generator import generate_cfg
 from .core.cfg_parser import parse_cfg
 from .core.cvar_database import (
@@ -338,6 +341,89 @@ def cmd_diff(
     return EXIT_SUCCESS
 
 
+def cmd_admin_levels(args: argparse.Namespace) -> int:
+    """``admin-levels generate|validate`` (0.7).
+
+    ``generate`` writes the mod's six default levels, or with ``--from``
+    a checked and re-formatted copy of an existing levels file.
+    ``validate`` checks a levels file like ``validate`` checks a cfg:
+    exit 2 on errors (or on warnings with ``--warnings-as-errors``).
+    The admin database (vg_admin.db) is never written: the server owns
+    it, so an output name ending in ``.db`` is refused.
+    """
+    if args.action == "generate":
+        if args.output.suffix.lower() == ".db":
+            print(_("error: {path} looks like the admin database; it is written by the "
+                    "server only").format(path=args.output), file=sys.stderr)
+            return EXIT_IO
+        if args.source is not None:
+            try:
+                text = args.source.read_text(encoding="utf-8", errors="replace")
+            except OSError as exc:
+                print(_("error: cannot read {path}: {message}").format(
+                    path=args.source, message=exc), file=sys.stderr)
+                return EXIT_IO
+            levels, issues = check_file(text)
+            if is_failure(issues, args.warnings_as_errors):
+                print(_("error: {path} has validation issues ({summary}):").format(
+                    path=args.source, summary=summarize(issues)), file=sys.stderr)
+                _print_issues(issues, sys.stderr)
+                return EXIT_VALIDATION
+            if issues:
+                _print_issues(issues, sys.stderr)
+        else:
+            levels = default_levels()
+        out_text = write_levels(levels)
+        try:
+            if args.output.parent != Path():
+                args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(out_text, encoding="utf-8")
+        except OSError as exc:
+            print(_("error: cannot write to {path}: {message}").format(
+                path=args.output, message=exc), file=sys.stderr)
+            return EXIT_IO
+        print(_("wrote {path} ({count} levels)").format(
+            path=args.output, count=len(levels)), file=sys.stderr)
+        return EXIT_SUCCESS
+
+    # validate
+    try:
+        text = args.file.read_text(encoding="utf-8", errors="replace")
+    except OSError as exc:
+        print(_("error: cannot read {path}: {message}").format(
+            path=args.file, message=exc), file=sys.stderr)
+        return EXIT_IO
+    levels, issues = check_file(text)
+    failed = is_failure(issues, args.warnings_as_errors)
+    if args.format == "json":
+        # Same shape as ``validate --format json``, with level_count
+        # instead of cvar_count; English like every JSON output.
+        json.dump(
+            {
+                "file": str(args.file),
+                "valid": not failed,
+                "warnings_as_errors": args.warnings_as_errors,
+                "error_count": len(errors_only(issues)),
+                "warning_count": len(warnings_only(issues)),
+                "issues": [{"severity": severity_of(i), "message": str(i)} for i in issues],
+                "level_count": len(levels),
+            },
+            sys.stdout,
+            indent=2,
+        )
+        sys.stdout.write("\n")
+    elif failed:
+        print(_("{path}: FAILED ({summary}):").format(path=args.file, summary=summarize(issues)))
+        _print_issues(issues, sys.stdout)
+    elif issues:
+        print(_("{path}: OK with warnings ({count} levels, {summary}):").format(
+            path=args.file, count=len(levels), summary=summarize(issues)))
+        _print_issues(issues, sys.stdout)
+    else:
+        print(_("{path}: OK ({count} levels)").format(path=args.file, count=len(levels)))
+    return EXIT_VALIDATION if failed else EXIT_SUCCESS
+
+
 # ---------------------------------------------------------------------------
 # Argparse setup
 # ---------------------------------------------------------------------------
@@ -489,6 +575,48 @@ def build_parser() -> argparse.ArgumentParser:
     d.add_argument("b", type=Path, metavar="B",
                    help=_("Second cfg file"))
 
+    # ---- admin-levels (0.7) --------------------------------------------
+    al = sub.add_parser(
+        "admin-levels",
+        parents=[lang],
+        help=_("Generate or validate the admin levels file (vg_adminlevels.cfg)"),
+        description=_(
+            "Work with the levels file of the VanguardMod admin system. The admin "
+            "database (vg_admin.db) is written by the server and never by this tool."
+        ),
+    )
+    al_sub = al.add_subparsers(dest="action", metavar="ACTION", required=True)
+    alg = al_sub.add_parser(
+        "generate",
+        parents=[lang],
+        help=_("Write the default levels, or a checked copy of a levels file"),
+        description=_(
+            "Write the six default levels of the mod to OUTPUT, or with --from "
+            "read, check and rewrite an existing levels file."
+        ),
+    )
+    alg.add_argument("-o", "--output", required=True, type=Path, metavar="PATH",
+                     help=_("Where to write the levels file"))
+    alg.add_argument("--from", dest="source", type=Path, metavar="FILE",
+                     help=_("Levels file to check and rewrite instead of the defaults"))
+    alg.add_argument("--warnings-as-errors", action="store_true",
+                     help=_("Exit 2 on warnings too, not only on errors"))
+    alv = al_sub.add_parser(
+        "validate",
+        parents=[lang],
+        help=_("Validate a levels file"),
+        description=_(
+            "Check FILE like the server reads it: sections, level numbers, "
+            "unknown permissions, lengths. Exits 2 when errors are found."
+        ),
+    )
+    alv.add_argument("file", type=Path, metavar="FILE",
+                     help=_("Path to a levels file"))
+    alv.add_argument("--format", choices=["text", "json"], default="text",
+                     help=_("Output format (default: text)"))
+    alv.add_argument("--warnings-as-errors", action="store_true",
+                     help=_("Exit 2 on warnings too, not only on errors"))
+
     return parser
 
 
@@ -509,6 +637,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command is None:
         from .gui.main_window import run_gui  # noqa: PLC0415 — intentional lazy
         return run_gui(cli_lang)
+
+    # The levels file needs neither the cvar database nor the profiles.
+    if args.command == "admin-levels":
+        return cmd_admin_levels(args)
 
     # Headless commands share a single load of the database + profile set.
     try:
