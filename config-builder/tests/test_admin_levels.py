@@ -59,7 +59,11 @@ def test_permission_table_matches_the_mod() -> None:
         ("lock", "K"), ("shuffle", "f"), ("swap", "W"), ("restart", "r"),
         ("map", "M"), ("nextmap", "n"), ("cancelvote", "c"), ("passvote", "V"),
         ("rename", "R"), ("finger", "F"), ("seen", "E"), ("adminchat", "A"),
-        ("report", "T"), ("immune", "!"),
+        ("report", "T"),
+        # mod v0.13.0 fun commands
+        ("slap", "x"), ("fling", "y"), ("launch", "L"), ("throw", "o"),
+        ("pip", "j"), ("pop", "O"), ("burn", "U"), ("lol", "D"),
+        ("immune", "!"),
     )
     letters = [letter for _n, letter in PERMISSIONS]
     assert len(set(letters)) == len(letters)
@@ -89,9 +93,10 @@ def test_resolve_permissions(letters: str, flags: str, expected: set[str]) -> No
 def test_unknown_tokens_are_reported() -> None:
     # "kik" is the misspelt name the docs warn about: as a flag it is
     # unknown, not "kick + listplayers".
-    perms, unknown = resolve_permissions("kx", "kik - map")
+    # (Q is an unused letter; x became "slap" in mod v0.13.0.)
+    perms, unknown = resolve_permissions("kQ", "kik - map")
     assert perms == {"kick", "map"}
-    assert unknown == ["x", "kik", "-"]
+    assert unknown == ["Q", "kik", "-"]
 
 
 def test_canonical_flags_round_trip() -> None:

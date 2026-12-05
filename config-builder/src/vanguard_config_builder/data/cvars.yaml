@@ -4313,6 +4313,109 @@ cvars:
       - { cvar: vg_fun, value: 1 }
       - { cvar: vg_fun_hurtspeed, value: 1 }
 
+  # Admin fun commands (mod v0.13.0, g_vg_fun_admin.c). CVAR_ARCHIVE in
+  # the mod. vg_fun_tyranny is cup-locked like every vg_fun_* cvar and
+  # not map-settable.
+  vg_fun_tyranny:
+    type: bool
+    default: 0
+    category: fun
+    description: "Admin fun commands (!slap, !fling, ...): needs vg_fun 1 as well; admins also need the command's permission"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_tyranny_cooldown:
+    type: int
+    default: 2000
+    range: [0, 60000]
+    category: fun
+    description: "Per-admin wait in ms between two fun commands"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_tyranny, value: 1 }
+
+  vg_fun_tyranny_all:
+    type: bool
+    default: 0
+    category: fun
+    description: "Allow \"all\" as target of the fun commands"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_tyranny, value: 1 }
+
+  vg_fun_tyranny_slap_damage:
+    type: int
+    default: 10
+    range: [0, 100]
+    category: fun
+    description: "Damage of !slap"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_tyranny, value: 1 }
+
+  vg_fun_tyranny_slap_kill:
+    type: bool
+    default: 0
+    category: fun
+    description: "!slap may kill (otherwise it leaves at least 1 HP)"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_tyranny, value: 1 }
+
+  vg_fun_tyranny_slap_force:
+    type: int
+    default: 400
+    range: [0, 2000]
+    category: fun
+    description: "Push of !slap in units/s"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_tyranny, value: 1 }
+
+  vg_fun_tyranny_fling_speed:
+    type: int
+    default: 1500
+    range: [100, 3000]
+    category: fun
+    description: "Speed of !fling, !throw and !launch in units/s"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_tyranny, value: 1 }
+
+  vg_fun_tyranny_lol_count:
+    type: int
+    default: 6
+    range: [1, 16]
+    category: fun
+    description: "Number of grenades of !lol"
+    archive: true
+    secret: false
+    since_version: "v0.13.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_tyranny, value: 1 }
+
   # ---------------------------------------------------------------------------
   # WolfGuard (server-side anti-cheat — VanguardMod v0.8.0+)
   # v0.9.0 added the enforcement path: wg_announce, wg_appeal_url,
