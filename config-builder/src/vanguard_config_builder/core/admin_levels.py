@@ -99,6 +99,17 @@ PERMISSIONS: tuple[tuple[str, str], ...] = (
     ("seen", "E"),
     ("adminchat", "A"),
     ("report", "T"),
+    # Mod v0.13.0 fun-mode commands (g_vg_fun_admin.c): appended after
+    # "report", before "immune". Only "*" grants them by default; they
+    # also need vg_fun 1 and vg_fun_tyranny 1 on the server.
+    ("slap", "x"),
+    ("fling", "y"),
+    ("launch", "L"),
+    ("throw", "o"),
+    ("pip", "j"),
+    ("pop", "O"),
+    ("burn", "U"),
+    ("lol", "D"),
     ("immune", "!"),
 )
 PERMISSION_NAMES: tuple[str, ...] = tuple(name for name, _letter in PERMISSIONS)
@@ -143,6 +154,15 @@ PERMISSION_LABELS: dict[str, str] = {
     "seen": N_("!seen: when a name was last on the server"),
     "adminchat": N_("!ac / /ac admin chat; also receives player reports"),
     "report": N_("!report a player to the online admins"),
+    # v0.13.0 fun commands (fun mode + vg_fun_tyranny only).
+    "slap": N_("!slap: a little damage and a push (fun mode)"),
+    "fling": N_("!fling a player in a random direction (fun mode)"),
+    "launch": N_("!launch a player into the air (fun mode)"),
+    "throw": N_("!throw a player forward (fun mode)"),
+    "pip": N_("!pip: harmless sparks at a player's feet (fun mode)"),
+    "pop": N_("!pop: knock a player's helmet off (fun mode)"),
+    "burn": N_("!burn: set a player on fire (fun mode)"),
+    "lol": N_("!lol: a player drops live grenades (fun mode)"),
     "immune": N_("immune: only the console can target this level"),
 }
 
