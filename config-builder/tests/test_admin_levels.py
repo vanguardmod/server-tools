@@ -28,6 +28,7 @@ from vanguard_config_builder.core.admin_levels import (
     AdminLevel,
     canonical_flags,
     check_file,
+    db_file_name,
     default_levels,
     duration_seconds,
     format_greeting,
@@ -356,6 +357,18 @@ def test_safe_file_name(name: str, ok: bool) -> None:
     assert safe_file_name(name) is ok
 
 
+# vg_progressdb (mod v0.15.0, G_DB_ValidFileName in src/game/g_db.c):
+# a plain name ending in .db; stricter than safe_file_name (no "/").
+@pytest.mark.parametrize(("name", "ok"), [
+    ("vg_progress.db", True), ("server-2.db", True), ("X.DB", True), ("a.db", True),
+    ("", False), (".db", False), ("sub/x.db", False), ("../etl.db", False), (".hidden.db", False),
+    ("x.sqlite", False), ("my file.db", False), ("a..b.db", False),
+    ("a" * 60 + ".db", True), ("a" * 61 + ".db", False),
+])
+def test_db_file_name(name: str, ok: bool) -> None:
+    assert db_file_name(name) is ok
+
+
 def test_levels_file_name_falls_back_like_the_mod() -> None:
     assert levels_file_name("admin/levels.cfg") == "admin/levels.cfg"
     assert levels_file_name("../evil.cfg") == "vg_adminlevels.cfg"
@@ -408,6 +421,12 @@ def test_admin_cvars_match_the_mod() -> None:
     ("vg_adminlevels", "", False),        # empty is not allowed here
     ("vg_admindb", "../shared.db", False),
     ("vg_admindb", "server2/vg_admin.db", True),
+    # vg_progressdb (mod v0.15.0, no vg_admin dependency; the helper
+    # adds vg_admin 1 anyway, harmless): plain .db name or empty.
+    ("vg_progressdb", "vg_progress.db", True),
+    ("vg_progressdb", "", True),               # empty = DB off (legal)
+    ("vg_progressdb", "server2/x.db", False),  # no paths, unlike vg_admindb
+    ("vg_progressdb", "progress.sqlite", False),
     ("vg_admin_warnlimit", 3, True),
     ("vg_admin_warnlimit", 101, False),
 ])

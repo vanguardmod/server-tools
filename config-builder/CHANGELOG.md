@@ -9,8 +9,43 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+### Changed
+
+- **`vg_fun_tripmines_classes` is deprecated** (mod: the trip mine is
+  engineer-only since the release after v0.15.0, owner decision
+  2026-12-06; the mod ignores the mask and logs one warning per map
+  when it is not `4`). The catalogue keeps the cvar with
+  `deprecated: true`, so a config that still sets it gets the
+  deprecation warning instead of "unknown cvar"; description EN + DE
+  updated. `vg_fun_tripmines` mentions "engineer-only, shares the
+  landmine key". Goldens regenerated; the pin test now lists the one
+  deprecated cvar and checks that no bundled preset uses it.
+
+## [0.11.0] — 2026-12-06
+
+Cvar database for mod v0.15.0 (released 2026-12-06).
+
 ### Added
 
+- **Hide 'n Seek (mod v0.16.0).** The catalogue knows the 29
+  `vg_fun_hns*` cvars of the new fun mode (one team hides, the other
+  seeks; seekers frozen and blind in the hide phase, infection, taunts,
+  XP, Omni-bot handling): master switch, phase times, round limit,
+  pick / team mode, infection, speeds, the two loadout words (weapon-war
+  words or `class`), taunt bitmask, sound and timing, XP rewards and the
+  bots mode. Defaults and ranges equal the mod's table
+  (`src/game/bg_vg_hns.c`); every sub-cvar requires `vg_fun 1` and
+  `vg_fun_hns 1`. EN + DE texts, goldens regenerated.
+- **`vg_progressdb`** (mod v0.15.0): VanguardMod's own SQLite file for
+  XP save, prestige and skill rating, default `vg_progress.db`. New
+  catalogue format `db_file_or_empty` checks the mod's rule
+  (`G_DB_ValidFileName`: 4–63 characters `A-Z a-z 0-9 _ . -`, no `/`,
+  no leading `.`, no `..`, ends in `.db`; empty is legal and switches
+  the three features off), in Python and Go with the same EN/DE message.
+- **`g_luaModuleList`** is offered (system category): a text file below
+  `fs_game` listing the Lua scripts; when set, `lua_modules` is ignored.
+  It was listed as "internal, written by the game", which was wrong:
+  the game only reads it (mod `src/game/g_lua.c`).
 - **Trip mines (mod v0.15.0).** The catalogue knows the eleven
   `vg_fun_tripmines*` cvars of the new fun feature (engineers mount a
   mine on a wall, a wire spans the corridor, enemies set it off): the
@@ -29,6 +64,23 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
   `* immune leveledit`, a level with everything is written as
   `* leveledit immune`, and the file header says what `*` leaves out.
   Goldens regenerated.
+
+### Changed
+
+- **Release marks follow mod v0.15.0**, whose release builds carry
+  SQLite and Lua: `g_xpSaver`, `g_xpSaverMaxAge`, `g_prestige`,
+  `g_skillRating`, `lua_modules` and `lua_allowedModules` are no longer
+  greyed, never-written-at-default or warned about (snapshot
+  `tests/data/release_status.json` re-synced from the manual's
+  `reference.json` of the mod branch). `db_mode` / `db_uri` stay
+  "no effect" with a new reason: the mod keeps its data in its own
+  file and never uses the engine's `etl.db`; their descriptions say so.
+- Descriptions (EN + DE): `g_xpSaverMaxAge` now says "older saves are
+  deleted at map start; 0 = forever" (VanguardMod deviation, upstream 0
+  expires at once); `g_xpSaver` names `vg_progressdb` and that a change
+  applies from the next map, its bit 4 label says XP is otherwise wiped
+  every new map / campaign, bit 8 reads "Duplicate GUID drops the old
+  client"; `lua_modules` warns that scripts get full io/os access.
 
 ## [0.10.2] — 2026-12-06
 

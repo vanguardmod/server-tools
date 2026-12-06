@@ -265,7 +265,36 @@
    "vg_fun_tripmines_per_player",
    "vg_fun_tripmines_per_team",
    "vg_fun_tripmines_wire_visible",
-   "vg_fun_tripmines_charge"
+   "vg_fun_tripmines_charge",
+   "vg_fun_hns",
+   "vg_fun_hns_hidetime",
+   "vg_fun_hns_seektime",
+   "vg_fun_hns_endtime",
+   "vg_fun_hns_maxrounds",
+   "vg_fun_hns_minplayers",
+   "vg_fun_hns_seekers",
+   "vg_fun_hns_seekerteam",
+   "vg_fun_hns_swap",
+   "vg_fun_hns_infect",
+   "vg_fun_hns_found_delay",
+   "vg_fun_hns_seeker_respawn",
+   "vg_fun_hns_blind",
+   "vg_fun_hns_hider_speed",
+   "vg_fun_hns_seeker_speed",
+   "vg_fun_hns_hider_tools",
+   "vg_fun_hns_hider_weapon",
+   "vg_fun_hns_seeker_weapon",
+   "vg_fun_hns_taunt",
+   "vg_fun_hns_taunt_interval",
+   "vg_fun_hns_taunt_start",
+   "vg_fun_hns_taunt_sound",
+   "vg_fun_hns_ping_time",
+   "vg_fun_hns_xp_find",
+   "vg_fun_hns_xp_survive",
+   "vg_fun_hns_survive_interval",
+   "vg_fun_hns_xp_round",
+   "vg_fun_hns_xp_seekwin",
+   "vg_fun_hns_bots"
   ]
  },
  {
@@ -358,6 +387,7 @@
    "g_intermissionTime",
    "g_intermissionReadyPercent",
    "vote_allow_cointoss",
+   "vg_progressdb",
    "sv_etltv_password",
    "vg_fun_doublejump_classes",
    "vg_fun_throwknives_classes",
@@ -411,6 +441,7 @@
    "g_minMapAge",
    "g_xpSaver",
    "g_countryflags",
+   "db_mode",
    "db_uri",
    "g_log",
    "sv_etltv_netblast",
@@ -479,6 +510,9 @@
    "vg_fun_tripmines_wire",
    "vg_fun_tripmines_damage",
    "vg_fun_tripmines_charge",
+   "vg_fun_hns_hider_tools",
+   "vg_fun_hns_hider_weapon",
+   "vg_fun_hns_seeker_weapon",
    "wg_appeal_url"
   ]
  },
@@ -503,7 +537,9 @@
    "vg_fun_throwknives_damage",
    "vg_fun_throwknives_lifetime",
    "vg_fun_weaponwar",
-   "vg_fun_drop_weapons"
+   "vg_fun_drop_weapons",
+   "vg_fun_hns_hider_weapon",
+   "vg_fun_hns_seeker_weapon"
   ]
  },
  {

@@ -7,6 +7,25 @@ Not released as a tool archive yet: hosts use a checkout of `main`
 
 ## [Unreleased]
 
+### Changed
+
+- `official-fun`: trip mines ON (`vg_fun_tripmines 1`, owner decision
+  2026-12-06). Engineers carry the trip mine next to their landmines
+  (same weapon key; the mod release after v0.15.0 also lists it in the
+  limbo loadout and makes it engineer-only). On v0.15.0 it already
+  works through the landmine key / `vg_tripmine`. `official-insanity`
+  inherits 1 as its base; every insanity map still sets the key in its
+  sidecar, so the per-map behaviour is unchanged. `profile.cfg` files
+  re-rendered.
+- FastDL for systemd servers (README "FastDL", `common/local.cfg`):
+  `sv_wwwDlDisconnected 1` instead of `0`. With `0` a player who
+  downloaded the 20+ MB mod pk3 while bots played was dropped with
+  "CL_GetServerCommand: a reliable command was cycled out" (more than
+  256 queued server commands); with `1` he disconnects for the download
+  and reconnects. Same change as the Pterodactyl egg v1.3.0.
+- `common/vg_adminlevels.cfg`: level 5 gets `leveledit` (mod v0.16.0
+  level editor; not part of `*`), tested offline.
+
 ### Added
 
 - Server banners (mod v0.16.0): `instances/<x>/vg_banners.cfg` per
@@ -14,12 +33,17 @@ Not released as a tool archive yet: hosts use a checkout of `main`
   Discord, `!help`, `/vg_funinfo` on fun/insanity only), installed by
   `install.sh` only when missing (admin-owned: the mod rewrites it on
   `!banner`); README (EN + DE) and offline tests.
-
-### Changed
-
-- `common/vg_adminlevels.cfg`: level 5 gets `leveledit` (mod v0.16.0
-  level editor; not part of `*`), tested offline.
-
+- Profiles: persistent player progress (needs mod v0.15.0, which
+  ships SQLite in the release builds). `official-fun` (and with it
+  `official-insanity`) sets `g_xpSaver 15` (save/restore by GUID, keep
+  over map_restart, never reset, duplicate GUID drops the old client)
+  and `g_xpSaverMaxAge 0` (keep forever, long-term ranks), plus
+  `g_prestige 1` and `g_skillRating "2"` stated explicitly.
+  `official-cup` states `g_xpSaver 0` (every match starts at 0 XP) and
+  keeps the upstream prestige/rating defaults (not updated in
+  stopwatch). The data lives in the mod's own `vanguard/vg_progress.db`,
+  not in the engine's `etl.db`. README (EN + DE) explains location,
+  backup and wipe. `profile.cfg` files re-rendered.
 - Match stats: `systemd/vanguard-stats@.service` runs the server-tools
   `stats-shipper` next to an instance (BindsTo/PartOf its
   `vanguard-official@` unit, starts only when

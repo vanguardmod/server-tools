@@ -3,7 +3,11 @@
 Desktop GUI tool for generating and validating VanguardMod `server.cfg`
 files. Save server admins the pain of hand-editing cvars in a text editor.
 
-**Status:** latest release **v0.10.2** (`config-builder-v0.10.2`: a
+**Status:** latest release **v0.11.0** (`config-builder-v0.11.0`: the
+cvar database follows mod v0.15.0 - the trip mine cvars
+`vg_fun_tripmines*`, the mod's own progress database `vg_progressdb`,
+`g_luaModuleList`, and XP save, prestige, skill rating and Lua scripts
+are no longer greyed out as "not in release builds"). v0.10.2: a
 live preview draws server name, MOTD and admin greetings in the real ET
 colours while you type; admin rights `war` and `insanity` for mod
 v0.14.0). v0.10.1: the
@@ -35,7 +39,7 @@ attached to every GitHub Release of this repository: pick the newest
 [Releases page](https://github.com/vanguardmod/server-tools/releases).
 Asset names follow `vanguard-config-builder-<platform>-<version>[.exe]`:
 
-| Platform | Asset (`<version>` e.g. `v0.10.2`) | GUI | Notes |
+| Platform | Asset (`<version>` e.g. `v0.11.0`) | GUI | Notes |
 |---|---|---|---|
 | Linux x64 | `vanguard-config-builder-linux-x64-<version>` | yes | always included; glibc 2.35+ (Ubuntu 22.04+, Debian 12+), desktop libraries see below |
 | Linux ARM64 (aarch64) | `vanguard-config-builder-linux-arm64-<version>` | yes | Raspberry Pi 3/4/5 with 64-bit OS, ARM servers; glibc 2.35+ |
@@ -74,9 +78,9 @@ Run the binary without arguments for the GUI, or with a subcommand for
 the CLI. On Linux and macOS make it executable first:
 
 ```bash
-chmod +x vanguard-config-builder-linux-x64-v0.10.2
-./vanguard-config-builder-linux-x64-v0.10.2 generate --profile cup -o server.cfg
-./vanguard-config-builder-linux-x64-v0.10.2 validate server.cfg
+chmod +x vanguard-config-builder-linux-x64-v0.11.0
+./vanguard-config-builder-linux-x64-v0.11.0 generate --profile cup -o server.cfg
+./vanguard-config-builder-linux-x64-v0.11.0 validate server.cfg
 ```
 
 The macOS binaries are not notarized by Apple. After downloading,
@@ -84,7 +88,7 @@ clear the quarantine flag once (or allow the binary under System
 Settings → Privacy & Security):
 
 ```bash
-xattr -d com.apple.quarantine vanguard-config-builder-macos-arm64-v0.10.2
+xattr -d com.apple.quarantine vanguard-config-builder-macos-arm64-v0.11.0
 ```
 
 The Windows x64 and x86 binaries are built as GUI programs: CLI
@@ -173,13 +177,17 @@ Severity levels exist since v0.4.0. Details: [CLI Usage](docs/CLI_USAGE.md#sever
   defaults)" for a full dump
 - Read-only / command-line-only / cheat-protected cvars are known: a cfg
   that sets one gets a warning that explains why the line does nothing
-- Cvars that VanguardMod release builds compile out or stub (Lua, skill
-  rating, prestige, XP save, the database, debug-only bot swap; Omni-Bot
-  on linux-armv7) are greyed with an orange note ("Not available in
+- Cvars that VanguardMod release builds compile out or ignore
+  (debug-only bot swap; the engine database `db_mode` / `db_uri`, which
+  the mod never uses because it keeps XP save, prestige and rating in
+  its own `vg_progressdb` file; Omni-Bot on linux-armv7) are greyed with an orange note ("Not available in
   VanguardMod release builds" / "No effect ..."), never written at their
   default, and the validator warns when one is set (0.8). The marks come
   from the manual's `reference.json`; `tools/sync_release_status.py`
-  refreshes the snapshot the tests compare against
+  refreshes the snapshot the tests compare against. Since mod v0.15.0
+  the release builds carry SQLite and Lua, so Lua, skill rating,
+  prestige and XP save are no longer marked; `vg_progressdb` is checked
+  against the mod's file-name rule (plain name ending in `.db`)
 - Three built-in profile templates: Cup/Tournament, Public Server,
   Practice/Scrim
 - Live preview pane that re-renders the `server.cfg` as you type

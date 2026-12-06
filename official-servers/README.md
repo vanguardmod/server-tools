@@ -12,7 +12,7 @@ opens a port or starts a server on its own: you run each step yourself.
 | Instance | Port (UDP) | Mode | Players | Bots | Leaderboard |
 |---|---|---|---|---|---|
 | **Official Cup** (`cup`) | 27960 | 6v6 stopwatch, cup rules, `vg_fun 0` | 12 + 2 private slots | none | cup |
-| **Official Fun** (`fun`) | 27961 | public fun mode: double jump, throwing knives, dog tags, kill sprees, killer info, goomba, shove, body drag, play dead, grenade kick, admin fun commands | 24 + 2 private | Omni-bot fills up to 12 players, difficulty 4 | fun |
+| **Official Fun** (`fun`) | 27961 | public fun mode: double jump, throwing knives, dog tags, kill sprees, killer info, goomba, shove, body drag, play dead, grenade kick, trip mines for engineers, admin fun commands | 24 + 2 private | Omni-bot fills up to 12 players, difficulty 4 | fun |
 | **Official Insanity/War** (`insanity`) | 27962 | fun base + a different weapon war and insanity switches on every map (`maps/<map>.vgfun`) | 20 + 2 private | Omni-bot fills up to 10 players, difficulty 5 | fun |
 
 Map rotation of all three: the six stock W:ET maps from `pak0.pk3`
@@ -80,6 +80,20 @@ server.cfg values (the local test caught the Cup preset losing its class
 limits and warmup, and the fun server getting friendly fire back). The
 official profiles set `g_customConfig ""` and state the wanted values
 themselves.
+
+Player progress (needs mod v0.15.0 or newer): **Fun** and
+**Insanity/War** save XP per player GUID and keep it forever
+(`g_xpSaver 15`, `g_xpSaverMaxAge 0`: restore on reconnect, kept over
+map restarts and new maps, a duplicate GUID drops the old client);
+prestige and skill rating are on (`g_prestige 1`, `g_skillRating 2`,
+the mod defaults). **Cup** has no XP save (`g_xpSaver 0`): every match
+starts at 0 XP; prestige and rating stay at the defaults, the engine
+does not update them in stopwatch anyway. All of it lives in the mod's
+own SQLite file `vanguard/vg_progress.db` inside the instance's
+fs_homepath (`vg_progressdb`; not the engine's `etl.db`, `db_mode` /
+`db_uri` do not matter). It is runtime data, never touched by an
+update: back that one file up to keep the ranks, delete it (server
+stopped) to wipe them. On an older mod the cvars do nothing.
 
 ## Requirements
 
@@ -469,7 +483,8 @@ Web space layout (ETLegacy requests `<URL>/<folder>/<file>`, exactly as
 the file is named on the game server; names are case-sensitive):
 
 ```
-https://dl.vanguardmod.com/vanguard/vanguard_v<version>.pk3   the mod (uploaded by the vanguard release workflow)
+https://dl.vanguardmod.com/vanguard/vanguard_v<version>.pk3   the mod (uploaded by the vanguard release workflow;
+                                                              since v0.15.1 zero-padded: vanguard_v000.015.001.pk3)
 https://dl.vanguardmod.com/etmain/<map>.pk3                   custom maps (uploaded by the owner)
 https://dl.vanguardmod.com/etmain/maps.txt                    sha256 manifest of the custom maps
 ```
@@ -504,16 +519,22 @@ Add to each instance's `vanguard/local.cfg`:
 set sv_allowDownload "1"
 set sv_wwwDownload "1"
 set sv_wwwBaseURL "https://dl.vanguardmod.com"
-set sv_wwwDlDisconnected "0"
+set sv_wwwDlDisconnected "1"
 ```
 
 Why these values: `sv_allowDownload 1` is required, or ETLegacy refuses
 every download before it looks at the rest; `sv_wwwBaseURL` has no
-trailing `/` (ETLegacy adds it); `sv_wwwDlDisconnected 0` keeps the
-player's slot while it downloads (the server waits up to
-`sv_dl_timeout`, 300 s). Leave `sv_wwwFallbackURL` empty: it would quit a
-client's game whose HTTP download failed and open a web page; without it
-the client falls back to the normal download from the server.
+trailing `/` (ETLegacy adds it); `sv_wwwDlDisconnected 1` makes the
+player leave the server while it downloads and reconnect by itself
+afterwards. With `0` the player stays connected, and the server queues
+every chat line, kill message and player update (the bots!) for him;
+after a long download (the mod pk3 is over 20 MB) more than the
+engine's 256 buffered commands piled up and the player was dropped with
+"CL_GetServerCommand: a reliable command was cycled out". The price of
+`1`: the slot is free meanwhile, and a failed HTTP download ends with an
+error instead of the slow UDP download from the server. Leave
+`sv_wwwFallbackURL` empty: it would quit a client's game whose HTTP
+download failed and open a web page.
 
 The systemd servers have no automatic map sync. The custom maps must be
 in `/opt/etlegacy/etmain/` (shared by all three instances): copy them

@@ -44,10 +44,28 @@ class TestDeprecatedValidation:
         issues = validate({"old": 3}, _CVARS, [])
         assert any("deprecated" in i for i in issues)
 
-    def test_no_bundled_cvar_is_deprecated_yet(self) -> None:
-        # Pin the current state; flip deliberately when a cvar is retired
+    def test_only_known_cvars_are_deprecated(self) -> None:
+        # Pin the current state; extend deliberately when a cvar is retired
         # (the bundled profiles must then stop using it).
-        assert not [n for n, meta in m.CVARS.items() if meta["deprecated"]]
+        # vg_fun_tripmines_classes: the trip mine is engineer-only since
+        # the mod release after v0.15.0 and the mod ignores the mask.
+        assert sorted(n for n, meta in m.CVARS.items() if meta["deprecated"]) == [
+            "vg_fun_tripmines_classes",
+        ]
+
+    def test_bundled_profiles_do_not_use_deprecated_cvars(self) -> None:
+        # A shipped preset that sets a retired cvar would greet every user
+        # with a deprecation warning on the first validation.
+        from pathlib import Path
+
+        data = Path(m.__file__).parent / "data"
+        deprecated = {n for n, meta in m.CVARS.items() if meta["deprecated"]}
+        for f in data.rglob("*"):
+            # cvars.yaml defines the cvar, locale/ only translates its text.
+            if f.suffix in (".yaml", ".yml", ".json", ".cfg") and f.name != "cvars.yaml" and "locale" not in f.parts:
+                text = f.read_text(encoding="utf-8", errors="replace")
+                for name in deprecated:
+                    assert name not in text, f"{f.name} uses deprecated {name}"
 
 
 class TestDeprecatedTooltip:

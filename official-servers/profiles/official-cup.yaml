@@ -44,6 +44,19 @@ overrides:
   # generated cfg states it and an archived 1 from a test run is
   # overwritten on every start.
   omnibot_enable: 0
+  # No XP save on the cup server: competitive matches start everyone
+  # at 0 XP (stopwatch fairness, nobody brings skills from a pub
+  # evening). 0 is the mod default; stated explicitly because the fun
+  # profile turns it on (g_xpSaver 15, mod >= v0.15.0) and admins copy
+  # profiles. Not latched, applies from the next map.
+  g_xpSaver: 0
+  # g_prestige / g_skillRating are deliberately NOT set: the upstream
+  # defaults (1 / "2", on since mod v0.15.0) stay. In Stopwatch the
+  # engine neither updates prestige nor rating (g_main.c / g_match.c
+  # skip GT_WOLF_STOPWATCH), so forcing them off would change nothing
+  # in a match, while leaving them on keeps players' ratings visible
+  # in the scoreboard and keeps this profile equal to the Cup preset
+  # for everything the cup does not need to override.
   # ETLegacy's server config system: g_customConfig (default
   # "defaultpublic") loads configs/defaultpublic.config at EVERY map load
   # and overwrites what server.cfg set: g_doWarmup 0, g_warmup 30,

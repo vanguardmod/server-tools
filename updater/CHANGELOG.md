@@ -9,6 +9,13 @@ Tags follow the monorepo prefix convention: `updater-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+### Changed
+
+- Versions read from the zero-padded pk3 names of VanguardMod v0.15.1+
+  (`vanguard_v000.015.001.pk3`) are printed like the release tag
+  (`v0.15.1`). Detection, comparison and cleanup already handled those
+  names; only the text was `v000.015.001`.
+
 ### Added
 
 - `vanguard-update`: checks GitHub for the latest VanguardMod release

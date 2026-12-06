@@ -13,7 +13,7 @@ führst du selbst aus.
 | Instanz | Port (UDP) | Modus | Spieler | Bots | Rangliste |
 |---|---|---|---|---|---|
 | **Official Cup** (`cup`) | 27960 | 6v6 Stopwatch, Cup-Regeln, `vg_fun 0` | 12 + 2 private Slots | keine | Cup |
-| **Official Fun** (`fun`) | 27961 | Public-Fun-Modus: Doppelsprung, Wurfmesser, Dog Tags, Kill-Serien, Killer-Info, Goomba, Schubsen, Verwundete ziehen, tot stellen, Granaten wegkicken, Admin-Spaßbefehle | 24 + 2 private | Omni-bot füllt bis 12 Spieler auf, Stärke 4 | Fun |
+| **Official Fun** (`fun`) | 27961 | Public-Fun-Modus: Doppelsprung, Wurfmesser, Dog Tags, Kill-Serien, Killer-Info, Goomba, Schubsen, Verwundete ziehen, tot stellen, Granaten wegkicken, Stolperdraht-Minen für Pioniere, Admin-Spaßbefehle | 24 + 2 private | Omni-bot füllt bis 12 Spieler auf, Stärke 4 | Fun |
 | **Official Insanity/War** (`insanity`) | 27962 | Fun-Basis + auf jeder Map ein anderer Waffenkrieg und andere Insanity-Schalter (`maps/<map>.vgfun`) | 20 + 2 private | Omni-bot füllt bis 10 Spieler auf, Stärke 5 | Fun |
 
 Map-Rotation aller drei: die sechs Original-W:ET-Maps aus `pak0.pk3`
@@ -81,6 +81,22 @@ server.cfg (im lokalen Test verlor das Cup-Preset seine Klassenlimits und
 das Warmup, der Fun-Server bekam Friendly Fire zurück). Die offiziellen
 Profile setzen `g_customConfig ""` und geben die gewünschten Werte selbst
 an.
+
+Spielerfortschritt (braucht Mod v0.15.0 oder neuer): **Fun** und
+**Insanity/War** speichern die XP pro Spieler-GUID und behalten sie für
+immer (`g_xpSaver 15`, `g_xpSaverMaxAge 0`: Wiederherstellung beim
+Reconnect, bleibt über Map-Restarts und neue Maps erhalten, eine doppelte
+GUID trennt den alten Client); Prestige und Skill-Rating sind an
+(`g_prestige 1`, `g_skillRating 2`, die Mod-Standardwerte). **Cup** hat
+keine XP-Speicherung (`g_xpSaver 0`): jedes Match beginnt bei 0 XP;
+Prestige und Rating bleiben auf den Standardwerten, im Stopwatch
+aktualisiert die Engine sie ohnehin nicht. Alles liegt in der eigenen
+SQLite-Datei der Mod, `vanguard/vg_progress.db` im fs_homepath der
+Instanz (`vg_progressdb`; nicht die `etl.db` der Engine, `db_mode` /
+`db_uri` spielen keine Rolle). Das sind Laufzeitdaten, die ein Update nie
+anfasst: diese eine Datei sichern, um die Ränge zu behalten, oder (bei
+gestopptem Server) löschen, um sie zurückzusetzen. Mit einer älteren Mod
+bewirken die Cvars nichts.
 
 ## Voraussetzungen
 
@@ -480,7 +496,8 @@ so geschrieben wie die Datei auf dem Gameserver heißt; Groß-/Kleinschreibung
 zählt):
 
 ```
-https://dl.vanguardmod.com/vanguard/vanguard_v<version>.pk3   die Mod (lädt der Release-Workflow von vanguard hoch)
+https://dl.vanguardmod.com/vanguard/vanguard_v<version>.pk3   die Mod (lädt der Release-Workflow von vanguard hoch;
+                                                              seit v0.15.1 mit Nullen aufgefüllt: vanguard_v000.015.001.pk3)
 https://dl.vanguardmod.com/etmain/<map>.pk3                   eigene Maps (lädt der Owner hoch)
 https://dl.vanguardmod.com/etmain/maps.txt                    sha256-Manifest der eigenen Maps
 ```
@@ -517,17 +534,23 @@ In die `vanguard/local.cfg` jeder Instanz:
 set sv_allowDownload "1"
 set sv_wwwDownload "1"
 set sv_wwwBaseURL "https://dl.vanguardmod.com"
-set sv_wwwDlDisconnected "0"
+set sv_wwwDlDisconnected "1"
 ```
 
 Warum diese Werte: `sv_allowDownload 1` ist Pflicht, sonst lehnt
 ETLegacy jeden Download ab, bevor es den Rest ansieht; `sv_wwwBaseURL`
 ohne abschließendes `/` (ETLegacy hängt es selbst an);
-`sv_wwwDlDisconnected 0` hält den Slot des Spielers während des
-Downloads (der Server wartet bis zu `sv_dl_timeout`, 300 s).
-`sv_wwwFallbackURL` leer lassen: es würde bei einem gescheiterten
-HTTP-Download das Spiel des Clients beenden und eine Webseite öffnen;
-ohne fällt der Client auf den normalen Download vom Server zurück.
+`sv_wwwDlDisconnected 1` lässt den Spieler den Server während des
+Downloads verlassen; danach verbindet er sich von selbst neu. Mit `0`
+bleibt er verbunden, und der Server sammelt für ihn jede Chatzeile,
+Kill-Meldung und Spieler-Änderung (die Bots!); nach einem langen
+Download (die Mod-pk3 ist über 20 MB groß) waren mehr als die 256
+Befehle aufgelaufen, die die Engine puffert, und der Spieler flog mit
+„CL_GetServerCommand: a reliable command was cycled out". Der Preis von
+`1`: Der Slot ist währenddessen frei, und ein gescheiterter HTTP-Download
+endet mit einer Fehlermeldung statt mit dem langsamen UDP-Download vom
+Server. `sv_wwwFallbackURL` leer lassen: es würde bei einem gescheiterten
+HTTP-Download das Spiel des Clients beenden und eine Webseite öffnen.
 
 Die systemd-Server haben keinen automatischen Map-Abgleich. Die eigenen
 Maps müssen in `/opt/etlegacy/etmain/` liegen (gemeinsam für alle drei

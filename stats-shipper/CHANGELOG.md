@@ -6,6 +6,12 @@ All notable changes to `vanguard-stats-shipper`. Format:
 
 ## [Unreleased]
 
+### Changed
+
+- README (EN + DE): the Hide 'n Seek lines `VG_HnS:` of mod v0.16.0 are
+  named as not shipped yet (the parser skips them); format in the mod's
+  `docs/VG_FUN_MODE.md`.
+
 ## [0.1.0] - 2026-12-06
 
 ### Added

@@ -164,6 +164,16 @@ func Validate(values *value.Values, db *catalog.DB) []issues.Issue {
 				if !adminlevels.HistoryDurationOK(text) {
 					errorf(tr("{cvar}: '{value}' is not a duration like 30m, 12h, 90d, perm or off", map[string]string{"cvar": name, "value": text}))
 				}
+			case c.Format == "db_file_or_empty":
+				// vg_progressdb (mod v0.15.0): empty = no DB (legal, the
+				// mod logs that XP save/prestige/rating are off); any
+				// other value must pass the mod's own name check, else
+				// the mod disables the DB just the same. Mirrors Python.
+				if text != "" && !adminlevels.DBFileName(text) {
+					errorf(tr("{cvar}: '{value}' is not a database file name the server accepts "+
+						"(4-63 characters A-Z a-z 0-9 _ . -, no '/', no leading '.', "+
+						"no '..', must end in .db)", map[string]string{"cvar": name, "value": text}))
+				}
 			case c.Format == "mod_file_or_empty" && text == "":
 				// empty = feature off (vg_adminlog)
 			case !adminlevels.SafeFileName(text):

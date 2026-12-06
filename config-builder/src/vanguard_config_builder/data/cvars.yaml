@@ -1995,9 +1995,12 @@ cvars:
     description: "Skill rating system (latched, needs the database)"
     archive: false
     secret: false
-    # Release builds (mod v0.10.0, manual reference.json; synced
-    # snapshot: tests/data/release_status.json).
-    release: { status: unavailable, reason: "FEATURE_RATING" }
+    # No `release:` mark since mod v0.15.0: release builds carry SQLite
+    # (FEATURE_RATING on), and the rating lives in the mod's own DB
+    # (vg_progressdb). Before v0.15.0 the cvar was compiled out; the
+    # snapshot tests/data/release_status.json follows the manual's
+    # reference.json. Default "2" is the upstream default, so every
+    # server has it on after the update.
 
   g_prestige:
     type: bool
@@ -2006,9 +2009,9 @@ cvars:
     description: "Prestige system (latched, needs the database)"
     archive: false
     secret: false
-    # Release builds (mod v0.10.0, manual reference.json; synced
-    # snapshot: tests/data/release_status.json).
-    release: { status: unavailable, reason: "FEATURE_PRESTIGE" }
+    # No `release:` mark since mod v0.15.0 (FEATURE_PRESTIGE on in the
+    # release builds, data in the mod's own DB, vg_progressdb). Default
+    # 1 = upstream: on for every server after the update.
 
   g_xpSaver:
     type: bitmask
@@ -2016,29 +2019,33 @@ cvars:
     flags:
       - { value: 1, label: "Save XP on disconnect" }
       - { value: 2, label: "Do not reset on map restart" }
-      - { value: 4, label: "Never reset" }
-      - { value: 8, label: "Disconnect a duplicate GUID" }
+      - { value: 4, label: "Never reset (else wiped every new map / campaign)" }
+      - { value: 8, label: "Duplicate GUID drops the old client" }
       - { value: 16, label: "Not in stopwatch" }
       - { value: 32, label: "Import old .xp files" }
     category: progress
-    description: "Keep players' XP across reconnects (needs the database)"
+    description: "Keep players' XP across reconnects (needs the database, vg_progressdb); applies from the next map"
     archive: false
     secret: false
-    # Release builds (mod v0.10.0, manual reference.json; synced
-    # snapshot: tests/data/release_status.json).
-    release: { status: no_effect, reason: "g_xp_saver_stub.c" }
+    # No `release:` mark since mod v0.15.0: the release builds use the
+    # real XP saver (before: g_xp_saver_stub.c, no effect). Not latched,
+    # but the mod opens its DB at map start, so a change applies from
+    # the next map; the description says so because admins otherwise
+    # expect it at once. Without bit 4 the saved XP is still wiped on
+    # every new map (Objective/Stopwatch/map vote) and campaign.
 
   g_xpSaverMaxAge:
     type: int
     default: 86400
     range: [0, 31536000]
     category: progress
-    description: "Seconds saved XP is kept"
+    description: "Seconds saved XP is kept; older saves are deleted at map start; 0 = forever"
     archive: false
     secret: false
-    # Release builds (mod v0.10.0, manual reference.json; synced
-    # snapshot: tests/data/release_status.json).
-    release: { status: no_effect, reason: "g_xp_saver_stub.c" }
+    # No `release:` mark since mod v0.15.0 (real XP saver in release
+    # builds). 0 = keep forever is a VanguardMod deviation: upstream
+    # ETLegacy treats 0 as "expire at once", which nobody wants. The
+    # mod deletes expired rows once per map start, not continuously.
 
   g_countryflags:
     type: bitmask
@@ -2059,23 +2066,46 @@ cvars:
       - { value: "1", label: "In memory" }
       - { value: "2", label: "File" }
     category: progress
-    description: "SQLite database for rating, prestige and XP save (latched)"
+    description: "Engine SQLite database etl.db (latched); VanguardMod does not use it (XP save, prestige and rating: vg_progressdb)"
     archive: false
     secret: false
-    # Release builds (mod v0.10.0, manual reference.json; synced
-    # snapshot: tests/data/release_status.json).
-    release: { status: no_effect, reason: "FEATURE_DBMS=OFF" }
+    # Still no effect for VanguardMod, with a new reason since mod
+    # v0.15.0: the release builds have SQLite now, but the mod keeps XP
+    # save / prestige / rating in its own file (vg_progressdb) and never
+    # touches the engine's etl.db, which db_mode/db_uri control. Reason
+    # string from the manual's reference.json (synced snapshot:
+    # tests/data/release_status.json); v0.10.0-v0.14.x said
+    # "FEATURE_DBMS=OFF".
+    release: { status: no_effect, reason: "own database (vg_progressdb), engine etl.db unused" }
 
   db_uri:
     type: string
     default: "etl.db"
     category: progress
-    description: "Database file name below fs_homepath; must end in .db (latched)"
+    description: "Engine database file etl.db below fs_homepath (latched); VanguardMod does not use it (see vg_progressdb)"
     archive: false
     secret: false
-    # Release builds (mod v0.10.0, manual reference.json; synced
-    # snapshot: tests/data/release_status.json).
-    release: { status: no_effect, reason: "FEATURE_DBMS=OFF" }
+    # Same as db_mode: only the engine's etl.db, which the mod does not
+    # read or write since v0.15.0 (own DB, vg_progressdb).
+    release: { status: no_effect, reason: "own database (vg_progressdb), engine etl.db unused" }
+
+  # VanguardMod's own SQLite file for XP save, prestige and skill rating
+  # (mod v0.15.0, src/game/g_db.c), in fs_homepath/<fs_game>/. Own file
+  # instead of the engine's etl.db so the mod controls schema and
+  # expiry, and so two mods on one engine cannot clash. Latched (and
+  # archived by the mod). format db_file_or_empty mirrors the mod's
+  # G_DB_ValidFileName: a plain name ending in .db, no path. Empty or an
+  # invalid name disables the DB, and the mod then forces g_xpSaver,
+  # g_prestige and g_skillRating to 0 with a log warning.
+  vg_progressdb:
+    type: string
+    default: "vg_progress.db"
+    format: db_file_or_empty
+    category: progress
+    description: "VanguardMod's database for XP save, prestige and skill rating (plain file name ending in .db, latched); empty = all three off; two servers on one host need different names"
+    archive: false
+    secret: false
+    since_version: "v0.15.0"
 
   # ---------------------------------------------------------------------------
   # Logging, Demos & IRC
@@ -2466,12 +2496,14 @@ cvars:
     type: string
     default: ""
     category: system
-    description: "Lua modules to load, space-separated (paths relative to fs_game)"
+    description: "Lua modules to load, space-separated (paths relative to fs_game); trusted scripts only, they get full io/os"
     archive: false
     secret: false
-    # Release builds (mod v0.10.0, manual reference.json; synced
-    # snapshot: tests/data/release_status.json).
-    release: { status: unavailable, reason: "FEATURE_LUA" }
+    # No `release:` mark since mod v0.15.0: release builds carry Lua
+    # (FEATURE_LUA on). Empty default = nothing loads. Native C modules
+    # are disabled on every platform, but scripts keep Lua's io/os
+    # libraries (file and process access), hence the warning in the
+    # description: only load scripts you trust.
 
   lua_allowedModules:
     type: string
@@ -2480,9 +2512,21 @@ cvars:
     description: "SHA-1 checksums of the Lua modules allowed to load; empty = all"
     archive: false
     secret: false
-    # Release builds (mod v0.10.0, manual reference.json; synced
-    # snapshot: tests/data/release_status.json).
-    release: { status: unavailable, reason: "FEATURE_LUA" }
+    # No `release:` mark since mod v0.15.0 (Lua in the release builds).
+
+  # Was listed under not_configurable as "internal, written by the
+  # game" until mod v0.15.0 put Lua into the release builds; that was
+  # wrong: the game only READS it (src/game/g_lua.c G_LuaInit): a text
+  # file below fs_game that lists the scripts, and when it is set
+  # lua_modules is ignored. Offered now so admins with many scripts can
+  # use it. Not latched, read at map start like lua_modules.
+  g_luaModuleList:
+    type: string
+    default: ""
+    category: system
+    description: "Text file (relative to fs_game) listing the Lua modules to load; when set, lua_modules is ignored"
+    archive: false
+    secret: false
 
   sv_serverTimeReset:
     type: bool
@@ -5893,14 +5937,23 @@ cvars:
     type: bool
     default: 0
     category: fun
-    description: "Trip mines: engineers mount a mine on a wall, a wire spans the corridor and enemies who touch it set it off (also the !insanity switch tripmines)"
+    # Engineer only since the mod release after v0.15.0 (owner decision
+    # 2026-12-06): the trip mine shares the landmine's weapon key and is
+    # shown in the engineer's limbo loadout. The class mask below is
+    # deprecated and ignored by the mod.
+    description: "Trip mines: engineers mount a mine on a wall, a wire spans the corridor and enemies who touch it set it off; engineer-only, shares the landmine key (also the !insanity switch tripmines)"
     archive: true
     secret: false
     since_version: "v0.15.0"
     requires:
       - { cvar: vg_fun, value: 1 }
 
-  # Same class bits as the other fun class masks; 0 = all classes.
+  # DEPRECATED (mod release after v0.15.0): the trip mine is engineer-only
+  # and the mod ignores this mask (it stays registered so old configs and
+  # .vgfun files load silently; a value other than 4 logs one warning per
+  # map). Kept in the catalogue, marked deprecated, so a config that still
+  # sets it gets the validator's deprecation warning instead of an
+  # "unknown cvar" one. Same class bits as the other fun class masks.
   vg_fun_tripmines_classes:
     type: bitmask
     default: 4
@@ -5912,9 +5965,10 @@ cvars:
       - { value: 16, label: "Covert ops" }
     zero_label: "all classes"
     category: fun
-    description: "Trip mines: classes that get a trip mine (default engineer only)"
+    description: "Trip mines: DEPRECATED and ignored - trip mines are engineer-only now (was: classes that get a trip mine)"
     archive: true
     secret: false
+    deprecated: true
     since_version: "v0.15.0"
     requires:
       - { cvar: vg_fun, value: 1 }
@@ -6044,6 +6098,451 @@ cvars:
     requires:
       - { cvar: vg_fun, value: 1 }
       - { cvar: vg_fun_tripmines, value: 1 }
+
+  # ---------------------------------------------------------------------------
+  # Fun mode: Hide 'n Seek (VanguardMod v0.16.0, settings table in
+  # src/game/bg_vg_hns.c, text settings in bg_vg_hns.h, registered in
+  # g_vg_fun_hns.c). Rounds: hide phase (seekers frozen and blind), seek
+  # phase (found hiders join the seekers), round banner, next round. All
+  # are CVAR_ARCHIVE in the mod, ignored in cup mode (vg_fun 0) and
+  # settable per map except vg_fun_hns_taunt_sound; defaults and ranges
+  # equal the mod's table, which clamps every value. Nothing else is
+  # written while the mode runs (friendly fire, respawn and objective wins
+  # are overridden in code), so no other cvar depends on it.
+  # ---------------------------------------------------------------------------
+  # Master switch; switching it off cancels the round and puts every player back on his team.
+  vg_fun_hns:
+    type: bool
+    default: 0
+    category: fun
+    description: "Hide 'n Seek: one team hides, the other seeks; seekers are frozen and blind while the hiders hide (also !hns and the !insanity switch hns)"
+    archive: true
+    secret: false
+    since_version: "v0.16.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  # Seekers frozen and blind meanwhile.
+  vg_fun_hns_hidetime:
+    type: int
+    default: 60
+    range: [5, 600]
+    category: fun
+    description: "Hide 'n Seek: seconds of the hide phase"
+    archive: true
+    secret: false
+    since_version: "v0.16.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_hns, value: 1 }
+
+  # When it runs out with a hider alive, the hiders win.
+  vg_fun_hns_seektime:
+    type: int
+    default: 300
+    range: [30, 3600]
+    category: fun
+    description: "Hide 'n Seek: seconds of the seek phase"
+    archive: true
+    secret: false
+    since_version: "v0.16.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_hns, value: 1 }
+
+  # The round banner stays this long.
+  vg_fun_hns_endtime:
+    type: int
+    default: 8
+    range: [3, 60]
+    category: fun
+    description: "Hide 'n Seek: seconds between two rounds"
+    archive: true
+    secret: false
+    since_version: "v0.16.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_hns, value: 1 }
+
+  # Rounds are counted per map.
+  vg_fun_hns_maxrounds:
+    type: int
+    default: 0
+    range: [0, 100]
+    category: fun
+    description: "Hide 'n Seek: end the map after this many rounds (0 = only the timelimit)"
+    archive: true
+    secret: false
+    since_version: "v0.16.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_hns, value: 1 }
+
+  # Until then everybody plays freely.
+  vg_fun_hns_minplayers:
+    type: int
+    default: 2
+    range: [2, 64]
+    category: fun
+    description: "Hide 'n Seek: players needed for a round"
+    archive: true
+    secret: false
+    since_version: "v0.16.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_hns, value: 1 }
+
+  # Pick mode moves players between the teams each round; team mode keeps them.
+  vg_fun_hns_seekers:
+    type: int
+    default: 2
+    range: [0, 32]
+    category: fun
+    description: "Hide 'n Seek: seekers per round, picked in rotation; 0 = team mode (the seeking team seeks)"
+    archive: true
+    secret: false
+    since_version: "v0.16.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_hns, value: 1 }
+
+  # With swap the teams alternate from here.
+  vg_fun_hns_seekerteam:
+    type: enum
+    default: "1"
+    options:
+      - { value: "1", label: "Axis" }
+      - { value: "2", label: "Allies" }
+    category: fun
+    description: "Hide 'n Seek: team that seeks first"
+    archive: true
+    secret: false
+    since_version: "v0.16.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_hns, value: 1 }
+
+  # Fair over a map: each team seeks every other round.
+  vg_fun_hns_swap:
+    type: bool
+    default: 1
+    category: fun
+    description: "Hide 'n Seek: the seeking team alternates every round"
+    archive: true
+    secret: false
+    since_version: "v0.16.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_hns, value: 1 }
+
+  # 0 = found hiders watch until the round ends.
+  vg_fun_hns_infect:
+    type: bool
+    default: 1
+    category: fun
+    description: "Hide 'n Seek: found hiders become seekers (infection)"
+    archive: true
+    secret: false
+    since_version: "v0.16.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_hns, value: 1 }
+
+  # A medic hider can revive in time.
+  vg_fun_hns_found_delay:
+    type: int
+    default: 2000
+    range: [0, 10000]
+    category: fun
+    description: "Hide 'n Seek: ms from a hider's death to \"found\""
+    archive: true
+    secret: false
+    since_version: "v0.16.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_hns, value: 1 }
+
+  # Also for infected hiders.
+  vg_fun_hns_seeker_respawn:
+    type: int
+    default: 3000
+    range: [0, 30000]
+    category: fun
+    description: "Hide 'n Seek: ms a dead seeker waits before respawning"
+    archive: true
+    secret: false
+    since_version: "v0.16.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_hns, value: 1 }
+
+  # The server does not even send the hiders to blind seekers.
+  vg_fun_hns_blind:
+    type: bool
+    default: 1
+    category: fun
+    description: "Hide 'n Seek: seekers see nothing during the hide phase (0 = only frozen)"
+    archive: true
+    secret: false
+    since_version: "v0.16.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_hns, value: 1 }
+
+  # Percent of the normal speed.
+  vg_fun_hns_hider_speed:
+    type: int
+    default: 110
+    range: [50, 200]
+    category: fun
+    description: "Hide 'n Seek: hiders' speed in percent"
+    archive: true
+    secret: false
+    since_version: "v0.16.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_hns, value: 1 }
+
+  # Percent of the normal speed.
+  vg_fun_hns_seeker_speed:
+    type: int
+    default: 100
+    range: [50, 200]
+    category: fun
+    description: "Hide 'n Seek: seekers' speed in percent"
+    archive: true
+    secret: false
+    since_version: "v0.16.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_hns, value: 1 }
+
+  # Syringe, pliers, ... next to the hider weapon.
+  vg_fun_hns_hider_tools:
+    type: bool
+    default: 0
+    category: fun
+    description: "Hide 'n Seek: hiders keep their class tools"
+    archive: true
+    secret: false
+    since_version: "v0.16.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_hns, value: 1 }
+
+  # A weapon-war word or class; the mod treats an unknown word as knife.
+  vg_fun_hns_hider_weapon:
+    type: enum
+    default: "knife"
+    options:
+      - { value: "class", label: "Normal class weapons (a running weapon war included)" }
+      - { value: "knife", label: "Knife only" }
+      - { value: "pistol", label: "Luger / Colt (mod v0.14.0+)" }
+      - { value: "smg", label: "MP40 / Thompson (mod v0.14.0+)" }
+      - { value: "rifle", label: "Kar98 / M1 Carbine (no rifle grenades)" }
+      - { value: "sniper", label: "Scoped K43 / Garand" }
+      - { value: "panzer", label: "Panzerfaust / Bazooka" }
+      - { value: "grenade", label: "Hand grenades, 4 for every class, +1 every 5 s (mod v0.14.0+)" }
+      - { value: "riflenade", label: "GPG40 / M7 rifle grenades, +1 every 5 s (mod v0.14.0+)" }
+      - { value: "flamethrower", label: "Flamethrower (mod v0.14.0+)" }
+      - { value: "poison", label: "Poison syringe for every class, +1 every 5 s (mod v0.14.0+)" }
+      - { value: "smoke", label: "Choking smoke grenades (mod v0.14.0+)" }
+      - { value: "binoculars", label: "Binocular artillery for every class (mod v0.14.0+)" }
+      - { value: "pliers", label: "Pliers instead of the knife (mod v0.14.0+)" }
+      - { value: "mortar", label: "Mortar (mod v0.14.0+)" }
+      - { value: "mg", label: "Mobile MG42 / Browning (mod v0.14.0+)" }
+      - { value: "venom", label: "Venom rotary gun, once its weapon assets are installed (mod v0.14.0+)" }
+    category: fun
+    description: "Hide 'n Seek: hiders' loadout"
+    archive: true
+    secret: false
+    since_version: "v0.16.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_hns, value: 1 }
+
+  # A weapon-war word or class.
+  vg_fun_hns_seeker_weapon:
+    type: enum
+    default: "class"
+    options:
+      - { value: "class", label: "Normal class weapons (a running weapon war included)" }
+      - { value: "knife", label: "Knife only" }
+      - { value: "pistol", label: "Luger / Colt (mod v0.14.0+)" }
+      - { value: "smg", label: "MP40 / Thompson (mod v0.14.0+)" }
+      - { value: "rifle", label: "Kar98 / M1 Carbine (no rifle grenades)" }
+      - { value: "sniper", label: "Scoped K43 / Garand" }
+      - { value: "panzer", label: "Panzerfaust / Bazooka" }
+      - { value: "grenade", label: "Hand grenades, 4 for every class, +1 every 5 s (mod v0.14.0+)" }
+      - { value: "riflenade", label: "GPG40 / M7 rifle grenades, +1 every 5 s (mod v0.14.0+)" }
+      - { value: "flamethrower", label: "Flamethrower (mod v0.14.0+)" }
+      - { value: "poison", label: "Poison syringe for every class, +1 every 5 s (mod v0.14.0+)" }
+      - { value: "smoke", label: "Choking smoke grenades (mod v0.14.0+)" }
+      - { value: "binoculars", label: "Binocular artillery for every class (mod v0.14.0+)" }
+      - { value: "pliers", label: "Pliers instead of the knife (mod v0.14.0+)" }
+      - { value: "mortar", label: "Mortar (mod v0.14.0+)" }
+      - { value: "mg", label: "Mobile MG42 / Browning (mod v0.14.0+)" }
+      - { value: "venom", label: "Venom rotary gun, once its weapon assets are installed (mod v0.14.0+)" }
+    category: fun
+    description: "Hide 'n Seek: seekers' loadout"
+    archive: true
+    secret: false
+    since_version: "v0.16.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_hns, value: 1 }
+
+  # Anti-camping: hidden hiders give themselves away.
+  vg_fun_hns_taunt:
+    type: bitmask
+    default: 1
+    flags:
+      - { value: 1, label: "Sound at the hider" }
+      - { value: 2, label: "Radar ping for the seekers" }
+    zero_label: "no taunts"
+    category: fun
+    description: "Hide 'n Seek: taunts against camping"
+    archive: true
+    secret: false
+    since_version: "v0.16.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_hns, value: 1 }
+
+  vg_fun_hns_taunt_interval:
+    type: int
+    default: 30
+    range: [5, 300]
+    category: fun
+    description: "Hide 'n Seek: seconds between two taunts"
+    archive: true
+    secret: false
+    since_version: "v0.16.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_hns, value: 1 }
+
+  vg_fun_hns_taunt_start:
+    type: int
+    default: 60
+    range: [0, 3600]
+    category: fun
+    description: "Hide 'n Seek: seconds of seeking before the first taunt"
+    archive: true
+    secret: false
+    since_version: "v0.16.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_hns, value: 1 }
+
+  # Operator only (not a map setting); the stock rooster when empty or invalid.
+  vg_fun_hns_taunt_sound:
+    type: string
+    default: "sound/world/rooster.wav"
+    category: fun
+    description: "Hide 'n Seek: taunt sound, a sound/...wav or .ogg file the clients have"
+    archive: true
+    secret: false
+    since_version: "v0.16.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_hns, value: 1 }
+
+  vg_fun_hns_ping_time:
+    type: int
+    default: 3000
+    range: [500, 10000]
+    category: fun
+    description: "Hide 'n Seek: ms a radar ping stays on the seekers' screens"
+    archive: true
+    secret: false
+    since_version: "v0.16.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_hns, value: 1 }
+
+  # Battle sense XP, like every Hide 'n Seek reward.
+  vg_fun_hns_xp_find:
+    type: int
+    default: 5
+    range: [0, 100]
+    category: fun
+    description: "Hide 'n Seek: XP for the seeker per found hider"
+    archive: true
+    secret: false
+    since_version: "v0.16.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_hns, value: 1 }
+
+  vg_fun_hns_xp_survive:
+    type: int
+    default: 1
+    range: [0, 100]
+    category: fun
+    description: "Hide 'n Seek: XP per survived interval of seeking"
+    archive: true
+    secret: false
+    since_version: "v0.16.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_hns, value: 1 }
+
+  vg_fun_hns_survive_interval:
+    type: int
+    default: 30
+    range: [5, 600]
+    category: fun
+    description: "Hide 'n Seek: seconds per survive interval"
+    archive: true
+    secret: false
+    since_version: "v0.16.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_hns, value: 1 }
+
+  vg_fun_hns_xp_round:
+    type: int
+    default: 10
+    range: [0, 100]
+    category: fun
+    description: "Hide 'n Seek: XP for every surviving hider when the hiders win"
+    archive: true
+    secret: false
+    since_version: "v0.16.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_hns, value: 1 }
+
+  vg_fun_hns_xp_seekwin:
+    type: int
+    default: 2
+    range: [0, 100]
+    category: fun
+    description: "Hide 'n Seek: XP for every seeker when all hiders are found"
+    archive: true
+    secret: false
+    since_version: "v0.16.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_hns, value: 1 }
+
+  # Omni-bot cannot hide; its own balancing is off while the mode runs and restored after.
+  vg_fun_hns_bots:
+    type: enum
+    default: "1"
+    options:
+      - { value: "0", label: "Kicked while Hide 'n Seek runs" }
+      - { value: "1", label: "Always seekers" }
+      - { value: "2", label: "Both roles (tests, bot-only servers)" }
+    category: fun
+    description: "Hide 'n Seek: Omni-bots"
+    archive: true
+    secret: false
+    since_version: "v0.16.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_hns, value: 1 }
 
   # ---------------------------------------------------------------------------
   # WolfGuard (server-side anti-cheat — VanguardMod v0.8.0+)
@@ -6243,7 +6742,6 @@ not_configurable:
   g_userTimeLimit: "runtime override set by referee/vote commands; use timelimit instead"
   g_userAlliedRespawnTime: "runtime override set by referee/vote commands; use g_bluelimbotime instead"
   g_userAxisRespawnTime: "runtime override set by referee/vote commands; use g_redlimbotime instead"
-  g_luaModuleList: "internal: list of loaded Lua modules, written by the game (use lua_modules)"
   nextcampaign: "internal: written by the campaign code"
   sv_killserver: "internal engine flag; use the killserver/quit commands"
   P: "internal: player/team list in the serverinfo, written by the game"

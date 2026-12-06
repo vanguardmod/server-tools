@@ -81,6 +81,12 @@
     }
    ],
    [
+    "vg_progressdb",
+    {
+     "str": "../etl.db"
+    }
+   ],
+   [
     "vg_admin_warnexpire",
     {
      "str": "7"
@@ -185,6 +191,12 @@
     }
    ],
    [
+    "vg_progressdb",
+    {
+     "str": "../etl.db"
+    }
+   ],
+   [
     "vg_admin_warnexpire",
     {
      "str": "7"
@@ -209,8 +221,8 @@
     }
    ]
   ],
-  "regenerated": "seta sv_maxclients \"99999999999999999999\"\n// WARNING: unknown cvar \"sv_maxclients2\" (preserved verbatim)\nset sv_maxclients2 \"1\"\nseta sv_fps \"999\"\nset timelimit \"nan\"\nset g_moverScale \"1000.5\"\nseta g_friendlyFire \"yes\"\nseta vanguard_netcode_profile \"ultra\"\nset sv_advert \"999\"\nset g_protect \"-1\"\nset net_enabled \"1.5\"\nset vg_adminlevels \"../etc/passwd\"\nset vg_admindb \"admin.so\"\nset vg_adminlog \"\"\nset vg_admin_warnexpire \"7\"\nset vg_admin_historyexpire \"OFF\"\nset vg_fun_gravity \"50\"\nseta team_maxSoldiers \"x%\"\n",
-  "regenerated_changed": "seta sv_maxclients \"99999999999999999999\"\n// WARNING: unknown cvar \"sv_maxclients2\" (preserved verbatim)\nset sv_maxclients2 \"1\"\nseta sv_fps \"999\"\nset timelimit \"nan\"\nset g_moverScale \"1000.5\"\nseta g_friendlyFire \"yes\"\nseta vanguard_netcode_profile \"ultra\"\nset sv_advert \"999\"\nset g_protect \"-1\"\nset net_enabled \"1.5\"\nset vg_adminlevels \"../etc/passwd\"\nset vg_admindb \"admin.so\"\nset vg_adminlog \"\"\nset vg_admin_warnexpire \"7\"\nset vg_admin_historyexpire \"OFF\"\nset vg_fun_gravity \"50\"\nseta team_maxSoldiers \"x%\"\n",
+  "regenerated": "seta sv_maxclients \"99999999999999999999\"\n// WARNING: unknown cvar \"sv_maxclients2\" (preserved verbatim)\nset sv_maxclients2 \"1\"\nseta sv_fps \"999\"\nset timelimit \"nan\"\nset g_moverScale \"1000.5\"\nseta g_friendlyFire \"yes\"\nseta vanguard_netcode_profile \"ultra\"\nset sv_advert \"999\"\nset g_protect \"-1\"\nset net_enabled \"1.5\"\nset vg_adminlevels \"../etc/passwd\"\nset vg_admindb \"admin.so\"\nset vg_adminlog \"\"\nset vg_progressdb \"../etl.db\"\nset vg_admin_warnexpire \"7\"\nset vg_admin_historyexpire \"OFF\"\nset vg_fun_gravity \"50\"\nseta team_maxSoldiers \"x%\"\n",
+  "regenerated_changed": "seta sv_maxclients \"99999999999999999999\"\n// WARNING: unknown cvar \"sv_maxclients2\" (preserved verbatim)\nset sv_maxclients2 \"1\"\nseta sv_fps \"999\"\nset timelimit \"nan\"\nset g_moverScale \"1000.5\"\nseta g_friendlyFire \"yes\"\nseta vanguard_netcode_profile \"ultra\"\nset sv_advert \"999\"\nset g_protect \"-1\"\nset net_enabled \"1.5\"\nset vg_adminlevels \"../etc/passwd\"\nset vg_admindb \"admin.so\"\nset vg_adminlog \"\"\nset vg_progressdb \"../etl.db\"\nset vg_admin_warnexpire \"7\"\nset vg_admin_historyexpire \"OFF\"\nset vg_fun_gravity \"50\"\nseta team_maxSoldiers \"x%\"\n",
   "issues_en": [
    [
     "error",
@@ -259,6 +271,10 @@
    [
     "error",
     "vg_admindb: 'admin.so' is not a file name the server accepts (1-63 characters A-Z a-z 0-9 _ . / -, relative, no '..', no .pk3/.so/.dll/.dylib/.exe)"
+   ],
+   [
+    "error",
+    "vg_progressdb: '../etl.db' is not a database file name the server accepts (4-63 characters A-Z a-z 0-9 _ . -, no '/', no leading '.', no '..', must end in .db)"
    ],
    [
     "error",
@@ -325,6 +341,10 @@
    [
     "error",
     "vg_admindb: 'admin.so' ist kein Dateiname, den der Server akzeptiert (1-63 Zeichen A-Z a-z 0-9 _ . / -, relativ, kein '..', kein .pk3/.so/.dll/.dylib/.exe)"
+   ],
+   [
+    "error",
+    "vg_progressdb: '../etl.db' ist kein Datenbank-Dateiname, den der Server akzeptiert (4-63 Zeichen A-Z a-z 0-9 _ . -, kein '/', kein '.' am Anfang, kein '..', muss auf .db enden)"
    ],
    [
     "error",
@@ -1106,8 +1126,8 @@
     }
    ]
   ],
-  "regenerated": "seta sv_hostname \"^1Vanguard ^7Public // EU\"\nseta sv_maxclients \"24\"\nset g_gametype \"4\"\nseta sv_fps \"20\"\nset timelimit \"20.0\"\nset g_moverScale \"1.0\"\nseta team_maxSoldiers \"25%\"\nseta team_maxMedics \"30%-\"\nseta team_maxEngineers \"150%\"\nset rconpassword \"s3cr3t pass\"\nset g_password \"\"\nseta g_doWarmup \"0\"\nseta g_warmup \"45\"\nseta vg_fun \"0\"\nset vg_fun_gravity \"400\"\n// NOTE: g_xpSaver has no effect in VanguardMod release builds\nset g_xpSaver \"1\"\nset omnibot_flags \"4\"\n// WARNING: unknown cvar \"my_custom_cvar\" (preserved verbatim)\nset my_custom_cvar \"keep me\"\n// WARNING: unknown cvar \"gamename\" (preserved verbatim)\nset gamename \"etmain\"\nset sv_wwwBaseURL \"https://dl.example.org/etmain\"\n// WARNING: unknown cvar \"cl_ignored\" (preserved verbatim)\nset cl_ignored \"x\"\n// WARNING: unknown cvar \"sv_tags\" (preserved verbatim)\nset sv_tags \"eu public\"\nseta vanguard_netcode_profile \"cup\"\nset vanguard_cup_cvarrules \"0\"\nseta g_antilag \"0\"\n",
-  "regenerated_changed": "seta sv_hostname \"^1Vanguard ^7Public // EU\"\nseta sv_maxclients \"24\"\nset timelimit \"20.0\"\nseta team_maxSoldiers \"25%\"\nseta team_maxMedics \"30%-\"\nseta team_maxEngineers \"150%\"\nset rconpassword \"s3cr3t pass\"\nset g_password \"\"\nseta g_warmup \"45\"\nset vg_fun_gravity \"400\"\n// NOTE: g_xpSaver has no effect in VanguardMod release builds\nset g_xpSaver \"1\"\nset omnibot_flags \"4\"\n// WARNING: unknown cvar \"my_custom_cvar\" (preserved verbatim)\nset my_custom_cvar \"keep me\"\n// WARNING: unknown cvar \"gamename\" (preserved verbatim)\nset gamename \"etmain\"\nset sv_wwwBaseURL \"https://dl.example.org/etmain\"\n// WARNING: unknown cvar \"cl_ignored\" (preserved verbatim)\nset cl_ignored \"x\"\n// WARNING: unknown cvar \"sv_tags\" (preserved verbatim)\nset sv_tags \"eu public\"\nseta vanguard_netcode_profile \"cup\"\nset vanguard_cup_cvarrules \"0\"\nseta g_antilag \"0\"\n",
+  "regenerated": "seta sv_hostname \"^1Vanguard ^7Public // EU\"\nseta sv_maxclients \"24\"\nset g_gametype \"4\"\nseta sv_fps \"20\"\nset timelimit \"20.0\"\nset g_moverScale \"1.0\"\nseta team_maxSoldiers \"25%\"\nseta team_maxMedics \"30%-\"\nseta team_maxEngineers \"150%\"\nset rconpassword \"s3cr3t pass\"\nset g_password \"\"\nseta g_doWarmup \"0\"\nseta g_warmup \"45\"\nseta vg_fun \"0\"\nset vg_fun_gravity \"400\"\nset g_skillRating \"2\"\nset g_xpSaver \"1\"\nset omnibot_flags \"4\"\n// WARNING: unknown cvar \"my_custom_cvar\" (preserved verbatim)\nset my_custom_cvar \"keep me\"\n// WARNING: unknown cvar \"gamename\" (preserved verbatim)\nset gamename \"etmain\"\nset sv_wwwBaseURL \"https://dl.example.org/etmain\"\n// WARNING: unknown cvar \"cl_ignored\" (preserved verbatim)\nset cl_ignored \"x\"\n// WARNING: unknown cvar \"sv_tags\" (preserved verbatim)\nset sv_tags \"eu public\"\nseta vanguard_netcode_profile \"cup\"\nset vanguard_cup_cvarrules \"0\"\nseta g_antilag \"0\"\n",
+  "regenerated_changed": "seta sv_hostname \"^1Vanguard ^7Public // EU\"\nseta sv_maxclients \"24\"\nset timelimit \"20.0\"\nseta team_maxSoldiers \"25%\"\nseta team_maxMedics \"30%-\"\nseta team_maxEngineers \"150%\"\nset rconpassword \"s3cr3t pass\"\nset g_password \"\"\nseta g_warmup \"45\"\nset vg_fun_gravity \"400\"\nset g_xpSaver \"1\"\nset omnibot_flags \"4\"\n// WARNING: unknown cvar \"my_custom_cvar\" (preserved verbatim)\nset my_custom_cvar \"keep me\"\n// WARNING: unknown cvar \"gamename\" (preserved verbatim)\nset gamename \"etmain\"\nset sv_wwwBaseURL \"https://dl.example.org/etmain\"\n// WARNING: unknown cvar \"cl_ignored\" (preserved verbatim)\nset cl_ignored \"x\"\n// WARNING: unknown cvar \"sv_tags\" (preserved verbatim)\nset sv_tags \"eu public\"\nseta vanguard_netcode_profile \"cup\"\nset vanguard_cup_cvarrules \"0\"\nseta g_antilag \"0\"\n",
   "issues_en": [
    [
     "error",
@@ -1136,10 +1156,6 @@
    [
     "warning",
     "vg_fun_gravity is set but vg_fun=0 — vg_fun_gravity will be ignored (requires vg_fun=1)"
-   ],
-   [
-    "warning",
-    "g_xpSaver is set, but it has no effect in VanguardMod release builds"
    ],
    [
     "warning",
@@ -1182,10 +1198,6 @@
    [
     "warning",
     "vg_fun_gravity ist gesetzt, aber vg_fun=0 — vg_fun_gravity wird ignoriert (benötigt vg_fun=1)"
-   ],
-   [
-    "warning",
-    "g_xpSaver ist gesetzt, hat in VanguardMod-Release-Builds aber keine Wirkung"
    ],
    [
     "warning",

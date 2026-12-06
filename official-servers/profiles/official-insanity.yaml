@@ -18,6 +18,13 @@
 # instantspawn / infiniteammo / nocharge / crazygravity / headshotonly /
 # instagib / infinitesprint 0, lowgrav 1.0), so a map without a sidecar
 # is a plain fun map, never a leftover war of the previous map.
+#
+# Trip mines are the exception that follows the same rule: official-fun
+# turns them ON (vg_fun_tripmines 1, engineer-only in the mod), so the
+# base here is 1 as well, i.e. "a plain fun map" has them. Every map of
+# the rotation still sets the key in its sidecar (1 on railgun /
+# fueldump, 0 on the weapon-war maps, where a war refuses them anyway),
+# so the per-map behaviour does not change.
 # =============================================================================
 
 profile_name: "Official Insanity / War (per-map chaos)"

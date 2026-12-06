@@ -4,8 +4,12 @@ Desktop-GUI und CLI, um `server.cfg`-Dateien für VanguardMod zu erzeugen und zu
 prüfen — ohne Cvars von Hand im Texteditor zu pflegen. Die ausführliche
 Dokumentation ist auf Englisch: [README.md](README.md).
 
-**Stand:** aktuelles Release **v0.10.2** (`config-builder-v0.10.2`: eine
-Live-Vorschau zeigt Servername, MOTD und Admin-Begrüßungen beim Tippen in
+**Stand:** aktuelles Release **v0.11.0** (`config-builder-v0.11.0`: die
+Cvar-Datenbank folgt Mod v0.15.0 - die Stolperdraht-Minen-Cvars
+`vg_fun_tripmines*`, die eigene Fortschritts-Datenbank `vg_progressdb`,
+`g_luaModuleList`, und XP speichern, Prestige, Skill-Rating und
+Lua-Skripte sind nicht mehr als „nicht in Release-Builds“ ausgegraut).
+v0.10.2: eine Live-Vorschau zeigt Servername, MOTD und Admin-Begrüßungen beim Tippen in
 den echten ET-Farben; Admin-Rechte `war` und `insanity` für Mod
 v0.14.0). v0.10.1: die
 Presets schreiben `g_customConfig ""`, damit ETLegacys
@@ -115,10 +119,14 @@ Map mitbringt, gelten. `vg_fun_weaponwar` akzeptiert zusätzlich `off` und
 ## Cvars, die Release-Builds nicht haben (ab 0.8)
 
 Einige ETLegacy-Cvars schalten die VanguardMod-Release-Builds ab oder
-ersetzen sie durch Platzhalter: Lua (`lua_modules`, `lua_allowedModules`),
-Skill-Rating, Prestige, `g_allowBotSwap` (nur Debug-Builds), XP-Speicher und
-Datenbank (`g_xpSaver*`, `db_*`: ohne Wirkung) sowie Omni-Bot unter
-linux-armv7. Sie sind ausgegraut mit einem orangen Hinweis („In
+ignorieren sie: `g_allowBotSwap` (nur Debug-Builds), die Engine-Datenbank
+(`db_mode`, `db_uri`: ohne Wirkung, weil die Mod ihre eigene Datei
+`vg_progressdb` nutzt und nie die `etl.db` der Engine) sowie Omni-Bot unter
+linux-armv7. Seit Mod v0.15.0 haben die Release-Builds SQLite und Lua, daher
+sind Lua (`lua_modules`, `lua_allowedModules`), Skill-Rating, Prestige und
+XP-Speicherung (`g_xpSaver`, `g_xpSaverMaxAge`, 0 = für immer) nicht mehr
+markiert; neu ist `vg_progressdb` (reiner Dateiname mit Endung `.db`, der
+Validator prüft die Regel der Mod). Die markierten Cvars sind ausgegraut mit einem orangen Hinweis („In
 VanguardMod-Release-Builds nicht verfügbar“), werden mit ihrem Standardwert
 nie in die `server.cfg` geschrieben, und der Validator warnt, wenn eine davon
 gesetzt ist. Quelle ist die `reference.json` des Handbuchs;
@@ -132,7 +140,7 @@ Fertige Programme gibt es unter
 `config-builder-v*`), je eine eigenständige Datei pro Plattform, nichts
 zu installieren:
 
-| Plattform | Datei (`<version>` z. B. `v0.10.2`) | GUI | Hinweise |
+| Plattform | Datei (`<version>` z. B. `v0.11.0`) | GUI | Hinweise |
 |---|---|---|---|
 | Linux x64 | `vanguard-config-builder-linux-x64-<version>` | ja | in jedem Release; glibc 2.35+ (Ubuntu 22.04+, Debian 12+), Desktop-Bibliotheken siehe unten |
 | Linux ARM64 | `vanguard-config-builder-linux-arm64-<version>` | ja | Raspberry Pi 3/4/5 mit 64-Bit-System, ARM-Server; glibc 2.35+ |
