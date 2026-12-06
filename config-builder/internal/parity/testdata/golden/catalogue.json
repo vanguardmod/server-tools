@@ -31797,6 +31797,7 @@
   "!pop: knock a player's helmet off (fun mode)": "!pop: einem Spieler den Helm abschlagen (Fun-Mode)",
   "!burn: set a player on fire (fun mode)": "!burn: einen Spieler anzünden (Fun-Mode)",
   "!lol: a player drops live grenades (fun mode)": "!lol: ein Spieler lässt scharfe Granaten fallen (Fun-Mode)",
+  "!bot: Omni-bot control (add/kick bots, bot count, difficulty)": "!bot: Omni-Bot-Steuerung (Bots hinzufügen/kicken, Bot-Anzahl, Schwierigkeit)",
   "Admin fun commands (!slap, !fling, ...): needs vg_fun 1 as well; admins also need the command's permission": "Admin-Spaßbefehle (!slap, !fling, ...): braucht auch vg_fun 1; Admins brauchen außerdem die Berechtigung des Befehls",
   "Per-admin wait in ms between two fun commands": "Wartezeit pro Admin in ms zwischen zwei Spaßbefehlen",
   "Allow \"all\" as target of the fun commands": "\"all\" als Ziel der Spaßbefehle erlauben",

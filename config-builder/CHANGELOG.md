@@ -33,6 +33,12 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ### Added
 
+- **Admin right `bot` (letter `I`)** for VanguardMod v0.14.0
+  (vanguard#90): "!bot: Omni-bot control (add/kick bots, bot count,
+  difficulty)", English + German, in the admin levels editor, parser and
+  validator of both the Go and the Python tool (no more "unknown token
+  bot" warning). Like the mod it comes right before `immune`, and only
+  `*` grants it by default (levels 4 and 5).
 - **Go port, step 1: core + CLI** (Go code next to the Python package,
   module root `config-builder/`, entry point
   `cmd/vanguard-config-builder`). Every core module is ported
