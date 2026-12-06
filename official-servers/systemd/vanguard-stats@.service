@@ -1,0 +1,70 @@
+# =============================================================================
+# vanguard-stats@.service — match stats shipper next to one official server
+# -----------------------------------------------------------------------------
+# Runs server-tools/stats-shipper for instance %i: follows
+# @ROOT@/%i/vanguard/games.log and sends every finished match to
+# vanguardmod.com (POST /api/v1/matches). install.sh fills the @...@
+# placeholders. Enable it per instance AFTER the key file exists:
+#   install -m 0600 -o root -g root /dev/stdin /etc/vanguard-official/cup.stats-key
+#   systemctl enable --now vanguard-stats@cup
+#   journalctl -u vanguard-stats@cup -f
+#
+# Coupling to the game server (why these three lines):
+#   BindsTo + After: the shipper starts after the server and is stopped
+#     when the server stops or fails — no orphan process tailing a dead log.
+#   PartOf: `systemctl restart vanguard-official@cup` restarts it too.
+#   WantedBy=vanguard-official@%i.service: enabling it makes every start of
+#     the server pull the shipper in.
+# The shipper never blocks the server: it only reads games.log, so a failed
+# shipper (bad key, website down) never affects the game.
+# =============================================================================
+
+[Unit]
+Description=VanguardMod match stats shipper (%i)
+Documentation=https://github.com/vanguardmod/server-tools/tree/main/stats-shipper
+BindsTo=vanguard-official@%i.service
+After=vanguard-official@%i.service network-online.target
+Wants=network-online.target
+PartOf=vanguard-official@%i.service
+# No key, no shipper: an instance without stats stays quiet instead of
+# restarting in a loop with "no API key".
+ConditionPathExists=/etc/vanguard-official/%i.stats-key
+
+[Service]
+Type=simple
+User=@USER@
+Group=@USER@
+EnvironmentFile=-/etc/default/vanguard-official
+# The key reaches the process as a systemd credential: the file stays
+# root-only (0600) and the key never appears on a command line or in the
+# environment (`ps`, /proc/<pid>/environ). %d = the credentials directory.
+LoadCredential=stats-key:/etc/vanguard-official/%i.stats-key
+ExecStart=/usr/local/bin/vanguard-stats-shipper \
+    -log @ROOT@/%i/vanguard/games.log \
+    -key-file %d/stats-key \
+    -state-dir @ROOT@/%i/.stats-shipper \
+    -url ${VG_STATS_URL}
+# Network hiccups are handled inside (spool + backoff); a restart is only
+# for crashes. Exit 2 = bad configuration (key format, non-https URL):
+# retrying cannot fix that.
+Restart=on-failure
+RestartSec=30
+RestartPreventExitStatus=2
+# SIGTERM: the shipper tries one last send (max 5 s) and exits.
+TimeoutStopSec=15
+
+# Hardening: read the instance's games.log, write only its state dir.
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+ReadWritePaths=@ROOT@/%i
+
+[Install]
+WantedBy=vanguard-official@%i.service

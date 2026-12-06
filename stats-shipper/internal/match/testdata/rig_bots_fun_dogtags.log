@@ -1,0 +1,588 @@
+       0 ------------------------------------------------------------
+       0 InitGame: \c0\-1\c1\-1\c2\-1\c3\-1\c4\-1\w0\-1\w1\-1\w2\-1\w3\-1\w4\-1\w5\10\m\0 mode=fun
+       0 map: oasis
+       0 gametype: Objective
+       0 gametime: Sun Dec 06 12:00:23 2026
+    1000 WolfGuard: integrity weak:sv_pure,sv_wh_active
+    2250 WolfGuard: global ban list serial 1796498807 installed (0 entries, key 5ee0d0066f265c08, expires 2026-12-12 19:26 UTC)
+    4600 ClientConnect: 1 mode=fun
+    4600 ClientUserinfoChanged: 1 n\^o[BOT]^7Halfwit\t\3\c\0\lc\0\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\ref\1\u\255
+    4600 ClientUserinfoChanged: 1 n\^o[BOT]^7Halfwit\t\1\c\0\lc\0\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\lw\5\lsw\2\ref\1\u\255
+    4600 ClientUserinfoChanged: 1 n\^o[BOT]^7Halfwit\t\1\c\0\lc\0\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\lw\5\lsw\2\ref\1\u\255
+    4600 ClientUserinfoChanged: 1 n\^o[BOT]^7Halfwit\t\1\c\0\lc\0\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\5\lw\5\sw\2\lsw\2\ref\1\u\255
+    4600 ClientBegin: 1
+    4600 VG_Player: client=1 guid=bot team=axis
+    4700 ClientUserinfoChanged: 1 n\^o[BOT]^7Halfwit\t\1\c\2\lc\2\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\23\lw\23\sw\2\lsw\2\ref\1\u\255
+    5100 ClientConnect: 2 mode=fun
+    5100 ClientUserinfoChanged: 2 n\^o[BOT]^7Beelz\t\3\c\0\lc\0\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\ref\1\u\255
+    5100 ClientUserinfoChanged: 2 n\^o[BOT]^7Beelz\t\2\c\0\lc\0\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\lw\30\lsw\7\ref\1\u\255
+    5100 ClientUserinfoChanged: 2 n\^o[BOT]^7Beelz\t\2\c\0\lc\0\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\lw\30\lsw\7\ref\1\u\255
+    5100 ClientUserinfoChanged: 2 n\^o[BOT]^7Beelz\t\2\c\0\lc\0\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\30\lw\30\sw\7\lsw\7\ref\1\u\255
+    5100 ClientBegin: 2
+    5100 VG_Player: client=2 guid=bot team=allies
+    5200 ClientUserinfoChanged: 2 n\^o[BOT]^7Beelz\t\2\c\2\lc\2\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\24\lw\24\sw\7\lsw\7\ref\1\u\255
+    5600 ClientConnect: 3 mode=fun
+    5600 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\3\c\0\lc\0\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\ref\1\u\255
+    5600 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\1\c\0\lc\0\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\lw\3\lsw\2\ref\1\u\255
+    5600 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\1\c\0\lc\0\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\lw\3\lsw\2\ref\1\u\255
+    5600 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\1\c\0\lc\0\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+    5600 ClientBegin: 3
+    5600 VG_Player: client=3 guid=bot team=axis
+    5700 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\1\c\1\lc\1\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+    6100 ClientConnect: 4 mode=fun
+    6100 ClientUserinfoChanged: 4 n\^o[BOT]^7Merki\t\3\c\0\lc\0\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\ref\1\u\255
+    6100 ClientUserinfoChanged: 4 n\^o[BOT]^7Merki\t\2\c\0\lc\0\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\lw\34\lsw\7\ref\1\u\255
+    6100 ClientUserinfoChanged: 4 n\^o[BOT]^7Merki\t\2\c\0\lc\0\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\lw\34\lsw\7\ref\1\u\255
+    6100 ClientUserinfoChanged: 4 n\^o[BOT]^7Merki\t\2\c\0\lc\0\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\34\lw\34\sw\7\lsw\7\ref\1\u\255
+    6100 ClientBegin: 4
+    6100 VG_Player: client=4 guid=bot team=allies
+    6200 ClientUserinfoChanged: 4 n\^o[BOT]^7Merki\t\2\c\1\lc\1\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+    6600 ClientConnect: 5 mode=fun
+    6600 ClientUserinfoChanged: 5 n\^o[BOT]^7Fullmonty\t\3\c\0\lc\0\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\ref\1\u\255
+    6600 ClientUserinfoChanged: 5 n\^o[BOT]^7Fullmonty\t\1\c\0\lc\0\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\lw\5\lsw\2\ref\1\u\255
+    6600 ClientUserinfoChanged: 5 n\^o[BOT]^7Fullmonty\t\1\c\0\lc\0\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\lw\5\lsw\2\ref\1\u\255
+    6600 ClientUserinfoChanged: 5 n\^o[BOT]^7Fullmonty\t\1\c\0\lc\0\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\5\lw\5\sw\2\lsw\2\ref\1\u\255
+    6600 ClientBegin: 5
+    6600 VG_Player: client=5 guid=bot team=axis
+    6700 ClientUserinfoChanged: 5 n\^o[BOT]^7Fullmonty\t\1\c\3\lc\3\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+    7100 ClientConnect: 6 mode=fun
+    7100 ClientUserinfoChanged: 6 n\^o[BOT]^7CraigChrist\t\3\c\0\lc\0\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\ref\1\u\255
+    7100 ClientUserinfoChanged: 6 n\^o[BOT]^7CraigChrist\t\2\c\0\lc\0\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\lw\6\lsw\7\ref\1\u\255
+    7100 ClientUserinfoChanged: 6 n\^o[BOT]^7CraigChrist\t\2\c\0\lc\0\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\lw\6\lsw\7\ref\1\u\255
+    7100 ClientUserinfoChanged: 6 n\^o[BOT]^7CraigChrist\t\2\c\0\lc\0\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\6\lw\6\sw\7\lsw\7\ref\1\u\255
+    7100 ClientBegin: 6
+    7100 VG_Player: client=6 guid=bot team=allies
+    7200 ClientUserinfoChanged: 6 n\^o[BOT]^7CraigChrist\t\2\c\3\lc\3\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+    7600 ClientConnect: 7 mode=fun
+    7600 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\3\c\0\lc\0\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\ref\1\u\255
+    7600 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\0\lc\0\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\lw\30\lsw\2\ref\1\u\255
+    7600 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\0\lc\0\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\lw\30\lsw\2\ref\1\u\255
+    7600 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\0\lc\0\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\30\lw\30\sw\2\lsw\2\ref\1\u\255
+    7600 ClientBegin: 7
+    7600 VG_Player: client=7 guid=bot team=axis
+    8100 ClientConnect: 8 mode=fun
+    8100 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\3\c\0\lc\0\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\ref\1\u\255
+    8100 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\2\c\0\lc\0\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\lw\5\lsw\7\ref\1\u\255
+    8100 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\2\c\0\lc\0\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\lw\5\lsw\7\ref\1\u\255
+    8100 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\2\c\0\lc\0\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\5\lw\5\sw\7\lsw\7\ref\1\u\255
+    8100 ClientBegin: 8
+    8100 VG_Player: client=8 guid=bot team=allies
+   31050 ShutdownGame:
+   31050 ------------------------------------------------------------
+   31050 ------------------------------------------------------------
+   31050 InitGame: \c0\-1\c1\-1\c2\-1\c3\-1\c4\-1\w0\-1\w1\-1\w2\-1\w3\-1\w4\-1\w5\10\m\0 mode=fun
+   31050 map: oasis
+   31050 gametype: Objective
+   31050 gametime: Sun Dec 06 12:00:53 2026
+   31550 ClientConnect: 1 mode=fun
+   31550 ClientUserinfoChanged: 1 n\^o[BOT]^7Halfwit\t\1\c\2\lc\2\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\23\lw\23\sw\2\lsw\2\ref\1\u\255
+   31550 ClientUserinfoChanged: 1 n\^o[BOT]^7Halfwit\t\1\c\2\lc\2\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\23\lw\23\sw\2\lsw\2\ref\1\u\255
+   31550 ClientBegin: 1
+   31550 VG_Player: client=1 guid=bot team=axis
+   31550 ClientConnect: 2 mode=fun
+   31550 ClientUserinfoChanged: 2 n\^o[BOT]^7Beelz\t\2\c\2\lc\2\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\24\lw\24\sw\7\lsw\7\ref\1\u\255
+   31550 ClientUserinfoChanged: 2 n\^o[BOT]^7Beelz\t\2\c\2\lc\2\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\24\lw\24\sw\7\lsw\7\ref\1\u\255
+   31550 ClientBegin: 2
+   31550 VG_Player: client=2 guid=bot team=allies
+   31550 ClientConnect: 3 mode=fun
+   31550 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\1\c\1\lc\1\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+   31550 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\1\c\1\lc\1\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+   31550 ClientBegin: 3
+   31550 VG_Player: client=3 guid=bot team=axis
+   31550 ClientConnect: 4 mode=fun
+   31550 ClientUserinfoChanged: 4 n\^o[BOT]^7Merki\t\2\c\1\lc\1\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+   31550 ClientUserinfoChanged: 4 n\^o[BOT]^7Merki\t\2\c\1\lc\1\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+   31550 ClientBegin: 4
+   31550 VG_Player: client=4 guid=bot team=allies
+   31550 ClientConnect: 5 mode=fun
+   31550 ClientUserinfoChanged: 5 n\^o[BOT]^7Fullmonty\t\1\c\3\lc\3\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+   31550 ClientUserinfoChanged: 5 n\^o[BOT]^7Fullmonty\t\1\c\3\lc\3\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+   31550 ClientBegin: 5
+   31550 VG_Player: client=5 guid=bot team=axis
+   31550 ClientConnect: 6 mode=fun
+   31550 ClientUserinfoChanged: 6 n\^o[BOT]^7CraigChrist\t\2\c\3\lc\3\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+   31550 ClientUserinfoChanged: 6 n\^o[BOT]^7CraigChrist\t\2\c\3\lc\3\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+   31550 ClientBegin: 6
+   31550 VG_Player: client=6 guid=bot team=allies
+   31550 ClientConnect: 7 mode=fun
+   31550 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\0\lc\0\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\51\lw\51\sw\2\lsw\2\ref\1\u\255
+   31550 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\0\lc\0\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\51\lw\51\sw\2\lsw\2\ref\1\u\255
+   31550 ClientBegin: 7
+   31550 VG_Player: client=7 guid=bot team=axis
+   31550 ClientConnect: 8 mode=fun
+   31550 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\2\c\0\lc\0\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\53\lw\53\sw\7\lsw\7\ref\1\u\255
+   31550 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\2\c\0\lc\0\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\53\lw\53\sw\7\lsw\7\ref\1\u\255
+   31550 ClientBegin: 8
+   31550 VG_Player: client=8 guid=bot team=allies
+   32050 WolfGuard: integrity weak:sv_pure,sv_wh_active
+   35400 Item: 4 item_health
+   35550 Item: 3 item_health
+   49200 Item: 4 weapon_magicammo
+   49200 Ammo_Pack: 6 4
+   50500 Item: 6 weapon_magicammo
+   54800 Kill: 8 6 64: ^7^o[BOT]^7Zarna^7 killed ^o[BOT]^7CraigChrist^7 by MOD_BAZOOKA mode=fun
+   54800 Kill: 8 8 64: ^7^o[BOT]^7Zarna^7 killed ^o[BOT]^7Zarna^7 by MOD_BAZOOKA mode=fun
+   57050 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\2\c\4\lc\4\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\10\lw\10\sw\39\lsw\39\ref\1\u\255
+   58150 vanguard announce: "^7Allies have built the Oasis Water Pump!"
+   58150 Repair: 2
+   62000 Kill: 1 4 41: ^7^o[BOT]^7Halfwit^7 killed ^o[BOT]^7Merki^7 by MOD_LANDMINE mode=fun
+   73950 Item: 8 weapon_magicammo
+   73950 Ammo_Pack: 6 8
+   82600 Kill: 8 3 10: ^7^o[BOT]^7Zarna^7 killed ^o[BOT]^7NoAmmo^7 by MOD_STEN mode=fun
+   88150 vanguard announce: "^7Allied Command Post constructed. Charge speed increased!"
+   88150 Repair: 2
+   90650 Kill: 2 5 37: ^7^o[BOT]^7Beelz^7 killed ^o[BOT]^7Fullmonty^7 by MOD_CARBINE mode=fun
+   92650 Kill: 6 3 9: ^7^o[BOT]^7CraigChrist^7 killed ^o[BOT]^7NoAmmo^7 by MOD_THOMPSON mode=fun
+   92850 VG_DogTag: deny 1 3: ^o[BOT]^7Halfwit denied the tag of ^o[BOT]^7NoAmmo
+   96950 Item: 6 weapon_thompson
+   97850 VG_DogTag: deny 7 5: ^o[BOT]^7Vic denied the tag of ^o[BOT]^7Fullmonty
+   99550 vanguard announce: "^7Allies capture the Old City!"
+   99550 ClientUserinfoChanged: 5 n\^o[BOT]^7Fullmonty\t\1\c\3\lc\3\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+   99550 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\1\c\1\lc\1\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+   99550 ClientUserinfoChanged: 1 n\^o[BOT]^7Halfwit\t\1\c\2\lc\2\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\23\lw\23\sw\2\lsw\2\ref\1\u\255
+   99550 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\0\lc\0\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\51\lw\51\sw\2\lsw\2\ref\1\u\255
+   99550 ClientUserinfoChanged: 2 n\^o[BOT]^7Beelz\t\2\c\2\lc\2\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\24\lw\24\sw\7\lsw\7\ref\1\u\255
+   99550 ClientUserinfoChanged: 6 n\^o[BOT]^7CraigChrist\t\2\c\3\lc\3\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+   99550 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\2\c\4\lc\4\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\10\lw\10\sw\39\lsw\39\ref\1\u\255
+   99550 ClientUserinfoChanged: 4 n\^o[BOT]^7Merki\t\2\c\1\lc\1\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  103550 Kill: 4 1 9: ^7^o[BOT]^7Merki^7 killed ^o[BOT]^7Halfwit^7 by MOD_THOMPSON mode=fun
+  105500 Kill: 1 2 41: ^7^o[BOT]^7Halfwit^7 killed ^o[BOT]^7Beelz^7 by MOD_LANDMINE mode=fun
+  111000 VG_DogTag: confirm 7 2: ^o[BOT]^7Vic collected the tag of ^o[BOT]^7Beelz
+  113000 vanguard announce: "^7Axis reclaim the Old City!"
+  113000 ClientUserinfoChanged: 2 n\^o[BOT]^7Beelz\t\2\c\2\lc\2\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\24\lw\24\sw\7\lsw\7\ref\1\u\255
+  113000 ClientUserinfoChanged: 6 n\^o[BOT]^7CraigChrist\t\2\c\3\lc\3\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  113000 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\2\c\4\lc\4\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\10\lw\10\sw\39\lsw\39\ref\1\u\255
+  113000 ClientUserinfoChanged: 4 n\^o[BOT]^7Merki\t\2\c\1\lc\1\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  113000 ClientUserinfoChanged: 1 n\^o[BOT]^7Halfwit\t\1\c\2\lc\2\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\23\lw\23\sw\2\lsw\2\ref\1\u\255
+  113000 ClientUserinfoChanged: 5 n\^o[BOT]^7Fullmonty\t\1\c\3\lc\3\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  113000 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\1\c\1\lc\1\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  113000 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\0\lc\0\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\51\lw\51\sw\2\lsw\2\ref\1\u\255
+  116250 Medic_Revive: 4 2
+  116750 Kill: 3 8 8: ^7^o[BOT]^7NoAmmo^7 killed ^o[BOT]^7Zarna^7 by MOD_MP40 mode=fun
+  116800 VG_DogTag: confirm 3 8: ^o[BOT]^7NoAmmo collected the tag of ^o[BOT]^7Zarna
+  118950 vanguard announce: "^7Allies capture the Old City!"
+  118950 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\1\c\1\lc\1\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  118950 ClientUserinfoChanged: 1 n\^o[BOT]^7Halfwit\t\1\c\2\lc\2\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\23\lw\23\sw\2\lsw\2\ref\1\u\255
+  118950 ClientUserinfoChanged: 5 n\^o[BOT]^7Fullmonty\t\1\c\3\lc\3\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  118950 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\0\lc\0\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\51\lw\51\sw\2\lsw\2\ref\1\u\255
+  118950 ClientUserinfoChanged: 2 n\^o[BOT]^7Beelz\t\2\c\2\lc\2\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\24\lw\24\sw\7\lsw\7\ref\1\u\255
+  118950 ClientUserinfoChanged: 6 n\^o[BOT]^7CraigChrist\t\2\c\3\lc\3\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  118950 ClientUserinfoChanged: 4 n\^o[BOT]^7Merki\t\2\c\1\lc\1\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  118950 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\2\c\4\lc\4\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\10\lw\10\sw\39\lsw\39\ref\1\u\255
+  119700 Kill: 1 2 41: ^7^o[BOT]^7Halfwit^7 killed ^o[BOT]^7Beelz^7 by MOD_LANDMINE mode=fun
+  119700 VG_DogTag: confirm 5 2: ^o[BOT]^7Fullmonty collected the tag of ^o[BOT]^7Beelz
+  119750 Kill: 6 7 9: ^7^o[BOT]^7CraigChrist^7 killed ^o[BOT]^7Vic^7 by MOD_THOMPSON mode=fun
+  119900 Kill: 3 6 8: ^7^o[BOT]^7NoAmmo^7 killed ^o[BOT]^7CraigChrist^7 by MOD_MP40 mode=fun
+  120700 vanguard announce: "^7Axis reclaim the Old City!"
+  120700 ClientUserinfoChanged: 2 n\^o[BOT]^7Beelz\t\2\c\2\lc\2\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\24\lw\24\sw\7\lsw\7\ref\1\u\255
+  120700 ClientUserinfoChanged: 6 n\^o[BOT]^7CraigChrist\t\2\c\3\lc\3\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  120700 ClientUserinfoChanged: 4 n\^o[BOT]^7Merki\t\2\c\1\lc\1\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  120700 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\2\c\4\lc\4\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\10\lw\10\sw\39\lsw\39\ref\1\u\255
+  120700 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\1\c\1\lc\1\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  120700 ClientUserinfoChanged: 1 n\^o[BOT]^7Halfwit\t\1\c\2\lc\2\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\23\lw\23\sw\2\lsw\2\ref\1\u\255
+  120700 ClientUserinfoChanged: 5 n\^o[BOT]^7Fullmonty\t\1\c\3\lc\3\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  120700 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\0\lc\4\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\32\lw\32\sw\2\lsw\14\ref\1\u\255
+  121050 VG_DogTag: confirm 3 6: ^o[BOT]^7NoAmmo collected the tag of ^o[BOT]^7CraigChrist
+  121350 Kill: 1 4 38: ^7^o[BOT]^7Halfwit^7 killed ^o[BOT]^7Merki^7 by MOD_KAR98 mode=fun
+  121550 VG_DogTag: confirm 1 4: ^o[BOT]^7Halfwit collected the tag of ^o[BOT]^7Merki
+  144800 Kill: 1 8 39: ^7^o[BOT]^7Halfwit^7 killed ^o[BOT]^7Zarna^7 by MOD_GPG40 mode=fun
+  145050 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\4\lc\4\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\32\lw\32\sw\14\lsw\14\ref\1\u\255
+  146500 VG_DogTag: deny 7 7: ^o[BOT]^7Vic denied the tag of ^o[BOT]^7Vic
+  148050 VG_DogTag: confirm 3 8: ^o[BOT]^7NoAmmo collected the tag of ^o[BOT]^7Zarna
+  151050 Kill: 3 1 8: ^7^o[BOT]^7NoAmmo^7 killed ^o[BOT]^7Halfwit^7 by MOD_MP40 mode=fun
+  151800 Medic_Revive: 3 1
+  152850 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\4\lc\4\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\8\w\32\lw\32\sw\14\lsw\14\ref\1\u\255
+  153450 Item: 1 item_health
+  153450 Health_Pack: 3 1
+  154450 Item: 1 item_health
+  154450 Health_Pack: 3 1
+  160100 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\1\c\1\lc\1\sp\3\msp\-1\r\1\m\0000000\s\1000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  160900 Kill: 5 2 8: ^7^o[BOT]^7Fullmonty^7 killed ^o[BOT]^7Beelz^7 by MOD_MP40 mode=fun
+  161350 VG_DogTag: deny 6 2: ^o[BOT]^7CraigChrist denied the tag of ^o[BOT]^7Beelz
+  162100 Kill: 6 1 9: ^7^o[BOT]^7CraigChrist^7 killed ^o[BOT]^7Halfwit^7 by MOD_THOMPSON mode=fun
+  162550 VG_DogTag: confirm 6 1: ^o[BOT]^7CraigChrist collected the tag of ^o[BOT]^7Halfwit
+  163100 Kill: 3 6 8: ^7^o[BOT]^7NoAmmo^7 killed ^o[BOT]^7CraigChrist^7 by MOD_MP40 mode=fun
+  163350 Kill: 4 5 9: ^7^o[BOT]^7Merki^7 killed ^o[BOT]^7Fullmonty^7 by MOD_THOMPSON mode=fun
+  164700 Medic_Revive: 4 2
+  165350 Kill: 3 4 8: ^7^o[BOT]^7NoAmmo^7 killed ^o[BOT]^7Merki^7 by MOD_MP40 mode=fun
+  167200 VG_DogTag: deny 2 4: ^o[BOT]^7Beelz denied the tag of ^o[BOT]^7Merki
+  167850 VG_DogTag: deny 2 6: ^o[BOT]^7Beelz denied the tag of ^o[BOT]^7CraigChrist
+  168000 VG_DogTag: deny 3 5: ^o[BOT]^7NoAmmo denied the tag of ^o[BOT]^7Fullmonty
+  170700 vanguard announce: "^7Axis team has destroyed the Allied Command Post!"
+  171100 Kill: 2 3 9: ^7^o[BOT]^7Beelz^7 killed ^o[BOT]^7NoAmmo^7 by MOD_THOMPSON mode=fun
+  180250 VG_DogTag: confirm 8 3: ^o[BOT]^7Zarna collected the tag of ^o[BOT]^7NoAmmo
+  185750 Kill: 3 8 8: ^7^o[BOT]^7NoAmmo^7 killed ^o[BOT]^7Zarna^7 by MOD_MP40 mode=fun
+  186500 Item: 3 item_health
+  187250 ClientUserinfoChanged: 2 n\^o[BOT]^7Beelz\t\2\c\2\lc\2\sp\2\msp\-1\r\1\m\0000000\s\0100000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  188100 Item: 3 item_health
+  189300 vanguard announce: "^7Allied Command Post constructed. Charge speed increased!"
+  189300 Repair: 2
+  197650 Kill: 5 2 8: ^7^o[BOT]^7Fullmonty^7 killed ^o[BOT]^7Beelz^7 by MOD_MP40 mode=fun
+  202400 Item: 6 weapon_thompson
+  204000 Item: 6 weapon_thompson
+  205550 VG_DogTag: deny 4 2: ^o[BOT]^7Merki denied the tag of ^o[BOT]^7Beelz
+  205650 Medic_Revive: 4 2
+  208250 Item: 2 item_health
+  208250 Health_Pack: 4 2
+  208550 Item: 2 item_health
+  208550 Health_Pack: 4 2
+  208900 Kill: 7 6 13: ^7^o[BOT]^7Vic^7 killed ^o[BOT]^7CraigChrist^7 by MOD_FG42 mode=fun
+  212050 VG_DogTag: confirm 7 6: ^o[BOT]^7Vic collected the tag of ^o[BOT]^7CraigChrist
+  212700 Item: 5 item_health
+  212700 Health_Pack: 3 5
+  213750 Item: 5 item_health
+  213750 Health_Pack: 3 5
+  215500 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\4\lc\4\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\6\w\32\lw\32\sw\14\lsw\14\ref\1\u\255
+  216100 Kill: 1 4 41: ^7^o[BOT]^7Halfwit^7 killed ^o[BOT]^7Merki^7 by MOD_LANDMINE mode=fun
+  217350 Item: 7 item_health
+  217350 Health_Pack: 3 7
+  218750 vanguard announce: "^7Allies capture the Old City!"
+  218750 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\1\c\1\lc\1\sp\1\msp\-1\r\1\m\0000000\s\1000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  218750 ClientUserinfoChanged: 5 n\^o[BOT]^7Fullmonty\t\1\c\3\lc\3\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  218750 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\4\lc\4\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\6\w\32\lw\32\sw\14\lsw\14\ref\1\u\255
+  218750 ClientUserinfoChanged: 1 n\^o[BOT]^7Halfwit\t\1\c\2\lc\2\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  218750 ClientUserinfoChanged: 2 n\^o[BOT]^7Beelz\t\2\c\2\lc\2\sp\3\msp\-1\r\1\m\0000000\s\0100000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  218750 ClientUserinfoChanged: 4 n\^o[BOT]^7Merki\t\2\c\1\lc\1\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  218750 ClientUserinfoChanged: 6 n\^o[BOT]^7CraigChrist\t\2\c\3\lc\3\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  218750 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\2\c\4\lc\4\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\32\lw\32\sw\39\lsw\39\ref\1\u\255
+  219700 VG_DogTag: confirm 1 4: ^o[BOT]^7Halfwit collected the tag of ^o[BOT]^7Merki
+  220100 ClientUserinfoChanged: 5 n\^o[BOT]^7Fullmonty\t\1\c\3\lc\3\sp\1\msp\-1\r\1\m\0000000\s\1000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  220850 Item: 4 item_health
+  221850 Kill: 8 3 13: ^7^o[BOT]^7Zarna^7 killed ^o[BOT]^7NoAmmo^7 by MOD_FG42 mode=fun
+  223550 Kill: 5 2 8: ^7^o[BOT]^7Fullmonty^7 killed ^o[BOT]^7Beelz^7 by MOD_MP40 mode=fun
+  223750 VG_DogTag: confirm 8 3: ^o[BOT]^7Zarna collected the tag of ^o[BOT]^7NoAmmo
+  225850 Kill: 8 5 13: ^7^o[BOT]^7Zarna^7 killed ^o[BOT]^7Fullmonty^7 by MOD_FG42 mode=fun
+  225950 vanguard announce: "^7Axis reclaim the Old City!"
+  225950 ClientUserinfoChanged: 2 n\^o[BOT]^7Beelz\t\2\c\2\lc\2\sp\2\msp\-1\r\1\m\0000000\s\0100000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  225950 ClientUserinfoChanged: 4 n\^o[BOT]^7Merki\t\2\c\1\lc\1\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  225950 ClientUserinfoChanged: 6 n\^o[BOT]^7CraigChrist\t\2\c\3\lc\3\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  225950 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\2\c\4\lc\4\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\32\lw\32\sw\39\lsw\39\ref\1\u\255
+  225950 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\1\c\1\lc\1\sp\3\msp\-1\r\1\m\0000000\s\1000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  225950 ClientUserinfoChanged: 5 n\^o[BOT]^7Fullmonty\t\1\c\3\lc\3\sp\3\msp\-1\r\1\m\0000000\s\1000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  225950 ClientUserinfoChanged: 1 n\^o[BOT]^7Halfwit\t\1\c\2\lc\2\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  225950 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\4\lc\4\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\6\w\32\lw\32\sw\14\lsw\14\ref\1\u\255
+  232100 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\2\c\4\lc\4\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\5\w\32\lw\32\sw\39\lsw\39\ref\1\u\255
+  234600 Kill: 1 8 8: ^7^o[BOT]^7Halfwit^7 killed ^o[BOT]^7Zarna^7 by MOD_MP40 mode=fun
+  234800 VG_DogTag: confirm 1 8: ^o[BOT]^7Halfwit collected the tag of ^o[BOT]^7Zarna
+  235300 Item: 1 weapon_mp40
+  236750 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\4\lc\4\sp\3\msp\-1\r\1\m\0000000\s\0000001\dn\6\w\32\lw\32\sw\14\lsw\14\ref\1\u\255
+  236750 vanguard announce: "^7Axis team has destroyed the Allied Command Post!"
+  237100 Item: 1 weapon_mp40
+  240250 Kill: 6 1 9: ^7^o[BOT]^7CraigChrist^7 killed ^o[BOT]^7Halfwit^7 by MOD_THOMPSON mode=fun
+  242650 Kill: 6 3 9: ^7^o[BOT]^7CraigChrist^7 killed ^o[BOT]^7NoAmmo^7 by MOD_THOMPSON mode=fun
+  242850 VG_DogTag: confirm 6 3: ^o[BOT]^7CraigChrist collected the tag of ^o[BOT]^7NoAmmo
+  248050 Kill: 4 6 9: ^7^o[BOT]^7Merki^7 killed ^o[BOT]^7CraigChrist^7 by MOD_THOMPSON mode=fun
+  248800 Medic_Revive: 4 6
+  250400 Item: 6 item_health
+  250400 Health_Pack: 4 6
+  252900 Item: 4 item_health
+  252950 vanguard announce: "^7Allies capture the Old City!"
+  252950 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\1\c\1\lc\1\sp\1\msp\-1\r\1\m\0000000\s\1000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  252950 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\4\lc\4\sp\1\msp\-1\r\1\m\0000000\s\0000001\dn\6\w\32\lw\32\sw\14\lsw\14\ref\1\u\255
+  252950 ClientUserinfoChanged: 5 n\^o[BOT]^7Fullmonty\t\1\c\3\lc\3\sp\1\msp\-1\r\1\m\0000000\s\1000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  252950 ClientUserinfoChanged: 1 n\^o[BOT]^7Halfwit\t\1\c\2\lc\2\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  252950 ClientUserinfoChanged: 2 n\^o[BOT]^7Beelz\t\2\c\2\lc\2\sp\3\msp\-1\r\1\m\0000000\s\0100000\dn\-1\w\24\lw\24\sw\7\lsw\7\ref\1\u\255
+  252950 ClientUserinfoChanged: 6 n\^o[BOT]^7CraigChrist\t\2\c\3\lc\3\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  252950 ClientUserinfoChanged: 4 n\^o[BOT]^7Merki\t\2\c\1\lc\1\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  252950 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\2\c\4\lc\4\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\10\lw\10\sw\39\lsw\39\ref\1\u\255
+  258000 vanguard announce: "^7Axis reclaim the Old City!"
+  258000 ClientUserinfoChanged: 2 n\^o[BOT]^7Beelz\t\2\c\2\lc\2\sp\2\msp\-1\r\1\m\0000000\s\0100000\dn\-1\w\24\lw\24\sw\7\lsw\7\ref\1\u\255
+  258000 ClientUserinfoChanged: 6 n\^o[BOT]^7CraigChrist\t\2\c\3\lc\3\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  258000 ClientUserinfoChanged: 4 n\^o[BOT]^7Merki\t\2\c\1\lc\1\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  258000 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\2\c\4\lc\4\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\10\lw\10\sw\39\lsw\39\ref\1\u\255
+  258000 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\1\c\1\lc\1\sp\3\msp\-1\r\1\m\0000000\s\1000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  258000 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\4\lc\4\sp\3\msp\-1\r\1\m\0000000\s\0000001\dn\-1\w\32\lw\32\sw\14\lsw\14\ref\1\u\255
+  258000 ClientUserinfoChanged: 5 n\^o[BOT]^7Fullmonty\t\1\c\3\lc\3\sp\3\msp\-1\r\1\m\0000000\s\1000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  258000 ClientUserinfoChanged: 1 n\^o[BOT]^7Halfwit\t\1\c\2\lc\2\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  258450 Item: 6 item_health
+  258450 Health_Pack: 4 6
+  259600 Kill: 7 6 13: ^7^o[BOT]^7Vic^7 killed ^o[BOT]^7CraigChrist^7 by MOD_FG42 mode=fun
+  262800 Kill: 4 7 9: ^7^o[BOT]^7Merki^7 killed ^o[BOT]^7Vic^7 by MOD_THOMPSON mode=fun
+  264500 Medic_Revive: 4 6
+  264500 ClientUserinfoChanged: 4 n\^o[BOT]^7Merki\t\2\c\1\lc\1\sp\2\msp\-1\r\1\m\0000000\s\0010000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  266850 Item: 6 item_health
+  266850 Health_Pack: 4 6
+  267000 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\1\c\1\lc\1\sp\3\msp\-1\r\1\m\0000000\s\1000100\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  267000 Kill: 3 4 8: ^7^o[BOT]^7NoAmmo^7 killed ^o[BOT]^7Merki^7 by MOD_MP40 mode=fun
+  267000 VG_DogTag: deny 6 4: ^o[BOT]^7CraigChrist denied the tag of ^o[BOT]^7Merki
+  268600 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\2\c\4\lc\4\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\3\w\10\lw\10\sw\39\lsw\39\ref\1\u\255
+  270050 ClientUserinfoChanged: 6 n\^o[BOT]^7CraigChrist\t\2\c\3\lc\3\sp\2\msp\-1\r\1\m\0000000\s\1000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  270050 vanguard announce: "^7Allies capture the Old City!"
+  270050 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\1\c\1\lc\1\sp\1\msp\-1\r\1\m\0000000\s\1000100\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  270050 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\4\lc\4\sp\1\msp\-1\r\1\m\0000000\s\0000001\dn\-1\w\31\lw\31\sw\14\lsw\14\ref\1\u\255
+  270050 ClientUserinfoChanged: 5 n\^o[BOT]^7Fullmonty\t\1\c\3\lc\3\sp\1\msp\-1\r\1\m\0000000\s\1000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  270050 ClientUserinfoChanged: 1 n\^o[BOT]^7Halfwit\t\1\c\2\lc\2\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\23\lw\23\sw\2\lsw\2\ref\1\u\255
+  270050 ClientUserinfoChanged: 4 n\^o[BOT]^7Merki\t\2\c\1\lc\1\sp\3\msp\-1\r\1\m\0000000\s\0010000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  270050 ClientUserinfoChanged: 6 n\^o[BOT]^7CraigChrist\t\2\c\3\lc\3\sp\3\msp\-1\r\1\m\0000000\s\1000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  270050 ClientUserinfoChanged: 2 n\^o[BOT]^7Beelz\t\2\c\2\lc\2\sp\3\msp\-1\r\1\m\0000000\s\0100000\dn\-1\w\24\lw\24\sw\7\lsw\7\ref\1\u\255
+  270050 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\2\c\4\lc\4\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\3\w\10\lw\10\sw\39\lsw\39\ref\1\u\255
+  273700 Kill: 1 2 41: ^7^o[BOT]^7Halfwit^7 killed ^o[BOT]^7Beelz^7 by MOD_LANDMINE mode=fun
+  274250 Kill: 7 6 50: ^7^o[BOT]^7Vic^7 killed ^o[BOT]^7CraigChrist^7 by MOD_K43 mode=fun
+  275000 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\4\lc\4\sp\1\msp\-1\r\1\m\0000000\s\1000001\dn\-1\w\31\lw\31\sw\14\lsw\14\ref\1\u\255
+  275000 vanguard announce: "^7Axis reclaim the Old City!"
+  275000 ClientUserinfoChanged: 4 n\^o[BOT]^7Merki\t\2\c\1\lc\1\sp\2\msp\-1\r\1\m\0000000\s\0010000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  275000 ClientUserinfoChanged: 6 n\^o[BOT]^7CraigChrist\t\2\c\3\lc\3\sp\2\msp\-1\r\1\m\0000000\s\1000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  275000 ClientUserinfoChanged: 2 n\^o[BOT]^7Beelz\t\2\c\2\lc\2\sp\2\msp\-1\r\1\m\0000000\s\0100000\dn\-1\w\24\lw\24\sw\7\lsw\7\ref\1\u\255
+  275000 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\2\c\4\lc\4\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\3\w\10\lw\10\sw\39\lsw\39\ref\1\u\255
+  275000 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\1\c\1\lc\1\sp\3\msp\-1\r\1\m\0000000\s\1000100\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  275000 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\4\lc\4\sp\3\msp\-1\r\1\m\0000000\s\1000001\dn\-1\w\31\lw\31\sw\14\lsw\14\ref\1\u\255
+  275000 ClientUserinfoChanged: 5 n\^o[BOT]^7Fullmonty\t\1\c\3\lc\3\sp\3\msp\-1\r\1\m\0000000\s\1000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  275000 ClientUserinfoChanged: 1 n\^o[BOT]^7Halfwit\t\1\c\2\lc\2\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\23\lw\23\sw\2\lsw\2\ref\1\u\255
+  279450 VG_DogTag: deny 7 7: ^o[BOT]^7Vic denied the tag of ^o[BOT]^7Vic
+  279800 vanguard announce: "^7Allies capture the Old City!"
+  279800 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\1\c\1\lc\1\sp\1\msp\-1\r\1\m\0000000\s\1000100\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  279800 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\4\lc\4\sp\1\msp\-1\r\1\m\0000000\s\1000001\dn\-1\w\31\lw\31\sw\14\lsw\14\ref\1\u\255
+  279800 ClientUserinfoChanged: 5 n\^o[BOT]^7Fullmonty\t\1\c\3\lc\3\sp\1\msp\-1\r\1\m\0000000\s\1000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  279800 ClientUserinfoChanged: 1 n\^o[BOT]^7Halfwit\t\1\c\2\lc\2\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\23\lw\23\sw\2\lsw\2\ref\1\u\255
+  279800 ClientUserinfoChanged: 4 n\^o[BOT]^7Merki\t\2\c\1\lc\1\sp\3\msp\-1\r\1\m\0000000\s\0010000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  279800 ClientUserinfoChanged: 6 n\^o[BOT]^7CraigChrist\t\2\c\3\lc\3\sp\3\msp\-1\r\1\m\0000000\s\1000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  279800 ClientUserinfoChanged: 2 n\^o[BOT]^7Beelz\t\2\c\2\lc\2\sp\3\msp\-1\r\1\m\0000000\s\0100000\dn\-1\w\24\lw\24\sw\7\lsw\7\ref\1\u\255
+  279800 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\2\c\4\lc\4\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\10\lw\10\sw\39\lsw\39\ref\1\u\255
+  280850 Item: 4 item_health
+  280950 VG_DogTag: confirm 7 6: ^o[BOT]^7Vic collected the tag of ^o[BOT]^7CraigChrist
+  283850 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\4\lc\4\sp\1\msp\-1\r\1\m\0000000\s\1000001\dn\6\w\31\lw\31\sw\14\lsw\14\ref\1\u\255
+  285200 vanguard announce: "^7Axis reclaim the Old City!"
+  285200 ClientUserinfoChanged: 4 n\^o[BOT]^7Merki\t\2\c\1\lc\1\sp\2\msp\-1\r\1\m\0000000\s\0010000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  285200 ClientUserinfoChanged: 6 n\^o[BOT]^7CraigChrist\t\2\c\3\lc\3\sp\2\msp\-1\r\1\m\0000000\s\1000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  285200 ClientUserinfoChanged: 2 n\^o[BOT]^7Beelz\t\2\c\2\lc\2\sp\2\msp\-1\r\1\m\0000000\s\0100000\dn\-1\w\24\lw\24\sw\7\lsw\7\ref\1\u\255
+  285200 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\2\c\4\lc\4\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\10\lw\10\sw\39\lsw\39\ref\1\u\255
+  285200 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\1\c\1\lc\1\sp\3\msp\-1\r\1\m\0000000\s\1000100\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  285200 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\4\lc\4\sp\3\msp\-1\r\1\m\0000000\s\1000001\dn\6\w\31\lw\31\sw\14\lsw\14\ref\1\u\255
+  285200 ClientUserinfoChanged: 5 n\^o[BOT]^7Fullmonty\t\1\c\3\lc\3\sp\3\msp\-1\r\1\m\0000000\s\1000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  285200 ClientUserinfoChanged: 1 n\^o[BOT]^7Halfwit\t\1\c\2\lc\2\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\23\lw\23\sw\2\lsw\2\ref\1\u\255
+  287450 Kill: 3 8 8: ^7^o[BOT]^7NoAmmo^7 killed ^o[BOT]^7Zarna^7 by MOD_MP40 mode=fun
+  300350 ClientUserinfoChanged: 1 n\^o[BOT]^7Halfwit\t\1\c\2\lc\2\sp\3\msp\-1\r\1\m\0000000\s\0100000\dn\-1\w\23\lw\23\sw\2\lsw\2\ref\1\u\255
+  300350 Kill: 1 4 41: ^7^o[BOT]^7Halfwit^7 killed ^o[BOT]^7Merki^7 by MOD_LANDMINE mode=fun
+  301700 VG_DogTag: deny 6 4: ^o[BOT]^7CraigChrist denied the tag of ^o[BOT]^7Merki
+  308950 Kill: 1 6 39: ^7^o[BOT]^7Halfwit^7 killed ^o[BOT]^7CraigChrist^7 by MOD_GPG40 mode=fun
+  311350 ClientUserinfoChanged: 1 n\^o[BOT]^7Halfwit\t\1\c\2\lc\2\sp\3\msp\-1\r\1\m\0000000\s\1100000\dn\-1\w\23\lw\23\sw\2\lsw\2\ref\1\u\255
+  311350 Kill: 5 2 8: ^7^o[BOT]^7Fullmonty^7 killed ^o[BOT]^7Beelz^7 by MOD_MP40 mode=fun
+  313450 VG_DogTag: confirm 1 2: ^o[BOT]^7Halfwit collected the tag of ^o[BOT]^7Beelz
+  323950 Kill: 8 1 13: ^7^o[BOT]^7Zarna^7 killed ^o[BOT]^7Halfwit^7 by MOD_FG42 mode=fun
+  324000 VG_DogTag: confirm 8 1: ^o[BOT]^7Zarna collected the tag of ^o[BOT]^7Halfwit
+  324550 VG_DogTag: confirm 5 6: ^o[BOT]^7Fullmonty collected the tag of ^o[BOT]^7CraigChrist
+  327550 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\2\c\4\lc\4\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\1\w\32\lw\32\sw\39\lsw\39\ref\1\u\255
+  336000 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\2\c\4\lc\4\sp\2\msp\-1\r\1\m\0000000\s\1000000\dn\-1\w\32\lw\32\sw\39\lsw\39\ref\1\u\255
+  336000 vanguard announce: "^7Allies capture the Old City!"
+  336000 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\1\c\1\lc\1\sp\1\msp\-1\r\1\m\0000000\s\1000100\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  336000 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\4\lc\4\sp\1\msp\-1\r\1\m\0000000\s\1000001\dn\-1\w\31\lw\31\sw\14\lsw\14\ref\1\u\255
+  336000 ClientUserinfoChanged: 1 n\^o[BOT]^7Halfwit\t\1\c\2\lc\2\sp\1\msp\-1\r\1\m\0000000\s\1100000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  336000 ClientUserinfoChanged: 5 n\^o[BOT]^7Fullmonty\t\1\c\3\lc\3\sp\1\msp\-1\r\1\m\0000000\s\1000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  336000 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\2\c\4\lc\4\sp\3\msp\-1\r\1\m\0000000\s\1000000\dn\-1\w\32\lw\32\sw\39\lsw\39\ref\1\u\255
+  336000 ClientUserinfoChanged: 4 n\^o[BOT]^7Merki\t\2\c\1\lc\1\sp\3\msp\-1\r\1\m\0000000\s\0010000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  336000 ClientUserinfoChanged: 2 n\^o[BOT]^7Beelz\t\2\c\2\lc\2\sp\3\msp\-1\r\1\m\0000000\s\0100000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  336000 ClientUserinfoChanged: 6 n\^o[BOT]^7CraigChrist\t\2\c\3\lc\3\sp\3\msp\-1\r\1\m\0000000\s\1000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  336650 vanguard announce: "^7Allied Command Post constructed. Charge speed increased!"
+  336650 Repair: 2
+  337800 vanguard announce: "^7Axis reclaim the Old City!"
+  337800 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\2\c\4\lc\4\sp\2\msp\-1\r\1\m\0000000\s\1000000\dn\-1\w\32\lw\32\sw\39\lsw\39\ref\1\u\255
+  337800 ClientUserinfoChanged: 2 n\^o[BOT]^7Beelz\t\2\c\2\lc\2\sp\2\msp\-1\r\1\m\0000000\s\0100000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  337800 ClientUserinfoChanged: 4 n\^o[BOT]^7Merki\t\2\c\1\lc\1\sp\2\msp\-1\r\1\m\0000000\s\0010000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  337800 ClientUserinfoChanged: 6 n\^o[BOT]^7CraigChrist\t\2\c\3\lc\3\sp\2\msp\-1\r\1\m\0000000\s\1000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  337800 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\1\c\1\lc\1\sp\3\msp\-1\r\1\m\0000000\s\1000100\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  337800 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\4\lc\4\sp\3\msp\-1\r\1\m\0000000\s\1000001\dn\-1\w\31\lw\31\sw\14\lsw\14\ref\1\u\255
+  337800 ClientUserinfoChanged: 1 n\^o[BOT]^7Halfwit\t\1\c\2\lc\2\sp\3\msp\-1\r\1\m\0000000\s\1100000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  337800 ClientUserinfoChanged: 5 n\^o[BOT]^7Fullmonty\t\1\c\3\lc\3\sp\3\msp\-1\r\1\m\0000000\s\1000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  339150 Kill: 3 8 8: ^7^o[BOT]^7NoAmmo^7 killed ^o[BOT]^7Zarna^7 by MOD_MP40 mode=fun
+  341150 Item: 6 weapon_thompson
+  345200 VG_DogTag: confirm 1 8: ^o[BOT]^7Halfwit collected the tag of ^o[BOT]^7Zarna
+  346400 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\1\c\1\lc\1\sp\3\msp\-1\r\2\m\0000000\s\2000100\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  346400 Kill: 1 6 41: ^7^o[BOT]^7Halfwit^7 killed ^o[BOT]^7CraigChrist^7 by MOD_LANDMINE mode=fun
+  347750 Kill: 7 4 50: ^7^o[BOT]^7Vic^7 killed ^o[BOT]^7Merki^7 by MOD_K43 mode=fun
+  348250 VG_DogTag: confirm 1 6: ^o[BOT]^7Halfwit collected the tag of ^o[BOT]^7CraigChrist
+  349100 VG_DogTag: confirm 5 4: ^o[BOT]^7Fullmonty collected the tag of ^o[BOT]^7Merki
+  356200 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\4\lc\4\sp\3\msp\-1\r\1\m\0000000\s\1000001\dn\4\w\31\lw\31\sw\14\lsw\14\ref\1\u\255
+  360200 vanguard announce: "^7Allies capture the Old City!"
+  360200 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\4\lc\4\sp\1\msp\-1\r\1\m\0000000\s\1000001\dn\4\w\31\lw\31\sw\14\lsw\14\ref\1\u\255
+  360200 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\1\c\1\lc\1\sp\1\msp\-1\r\2\m\0000000\s\2000100\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  360200 ClientUserinfoChanged: 1 n\^o[BOT]^7Halfwit\t\1\c\2\lc\2\sp\1\msp\-1\r\1\m\0000000\s\1100000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  360200 ClientUserinfoChanged: 5 n\^o[BOT]^7Fullmonty\t\1\c\3\lc\3\sp\1\msp\-1\r\1\m\0000000\s\1000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  360200 ClientUserinfoChanged: 2 n\^o[BOT]^7Beelz\t\2\c\2\lc\2\sp\3\msp\-1\r\1\m\0000000\s\0100000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  360200 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\2\c\4\lc\4\sp\3\msp\-1\r\1\m\0000000\s\1000000\dn\-1\w\10\lw\10\sw\39\lsw\39\ref\1\u\255
+  360200 ClientUserinfoChanged: 4 n\^o[BOT]^7Merki\t\2\c\1\lc\1\sp\3\msp\-1\r\1\m\0000000\s\0010000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  360200 ClientUserinfoChanged: 6 n\^o[BOT]^7CraigChrist\t\2\c\3\lc\3\sp\3\msp\-1\r\1\m\0000000\s\1000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  360350 Kill: 2 3 9: ^7^o[BOT]^7Beelz^7 killed ^o[BOT]^7NoAmmo^7 by MOD_THOMPSON mode=fun
+  361750 Item: 2 weapon_thompson
+  367400 Kill: 5 2 8: ^7^o[BOT]^7Fullmonty^7 killed ^o[BOT]^7Beelz^7 by MOD_MP40 mode=fun
+  371550 VG_DogTag: deny 5 3: ^o[BOT]^7Fullmonty denied the tag of ^o[BOT]^7NoAmmo
+  371750 vanguard announce: "^7Axis reclaim the Old City!"
+  371750 ClientUserinfoChanged: 2 n\^o[BOT]^7Beelz\t\2\c\2\lc\2\sp\2\msp\-1\r\1\m\0000000\s\0100000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  371750 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\2\c\4\lc\4\sp\2\msp\-1\r\1\m\0000000\s\1000000\dn\-1\w\10\lw\10\sw\39\lsw\39\ref\1\u\255
+  371750 ClientUserinfoChanged: 4 n\^o[BOT]^7Merki\t\2\c\1\lc\1\sp\2\msp\-1\r\1\m\0000000\s\0010000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  371750 ClientUserinfoChanged: 6 n\^o[BOT]^7CraigChrist\t\2\c\3\lc\3\sp\2\msp\-1\r\1\m\0000000\s\1000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  371750 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\4\lc\4\sp\3\msp\-1\r\1\m\0000000\s\1000001\dn\4\w\31\lw\31\sw\14\lsw\14\ref\1\u\255
+  371750 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\1\c\1\lc\1\sp\3\msp\-1\r\2\m\0000000\s\2000100\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  371750 ClientUserinfoChanged: 5 n\^o[BOT]^7Fullmonty\t\1\c\3\lc\3\sp\3\msp\-1\r\1\m\0000000\s\1000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  371750 ClientUserinfoChanged: 1 n\^o[BOT]^7Halfwit\t\1\c\2\lc\2\sp\3\msp\-1\r\1\m\0000000\s\1100000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  377950 vanguard announce: "^7Axis team has destroyed the Allied Command Post!"
+  381100 Kill: 1 4 41: ^7^o[BOT]^7Halfwit^7 killed ^o[BOT]^7Merki^7 by MOD_LANDMINE mode=fun
+  381100 Kill: 1 8 41: ^7^o[BOT]^7Halfwit^7 killed ^o[BOT]^7Zarna^7 by MOD_LANDMINE mode=fun
+  385150 Item: 3 weapon_mp40
+  387450 Kill: 1 6 8: ^7^o[BOT]^7Halfwit^7 killed ^o[BOT]^7CraigChrist^7 by MOD_MP40 mode=fun
+  388050 VG_DogTag: confirm 7 4: ^o[BOT]^7Vic collected the tag of ^o[BOT]^7Merki
+  388500 VG_DogTag: confirm 7 8: ^o[BOT]^7Vic collected the tag of ^o[BOT]^7Zarna
+  391050 Exit: Timelimit hit.
+  391050 score: 103  ping: 0  client: 7 ^o[BOT]^7Vic
+  391050 score: 91  ping: 0  client: 3 ^o[BOT]^7NoAmmo
+  391050 score: 74  ping: 0  client: 1 ^o[BOT]^7Halfwit
+  391050 score: 65  ping: 0  client: 5 ^o[BOT]^7Fullmonty
+  391050 score: 62  ping: 0  client: 2 ^o[BOT]^7Beelz
+  391050 score: 47  ping: 0  client: 8 ^o[BOT]^7Zarna
+  391050 score: 45  ping: 0  client: 4 ^o[BOT]^7Merki
+  391050 score: 40  ping: 0  client: 6 ^o[BOT]^7CraigChrist
+  391050 axis:328  allies:159
+  391050 ClientUserinfoChanged: 1 n\^o[BOT]^7Halfwit\t\1\c\2\lc\2\sp\3\msp\-1\r\1\m\0100000\s\1100000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  391050 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\1\c\1\lc\1\sp\3\msp\-1\r\2\m\0000100\s\2000100\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  391050 ClientUserinfoChanged: 4 n\^o[BOT]^7Merki\t\2\c\1\lc\1\sp\2\msp\-1\r\1\m\0010000\s\0010000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  391150 VG_Player: client=1 guid=bot team=axis
+  391150 VG_Player: client=2 guid=bot team=allies
+  391150 VG_Player: client=3 guid=bot team=axis
+  391150 VG_Player: client=4 guid=bot team=allies
+  391150 VG_Player: client=5 guid=bot team=axis
+  391150 VG_Player: client=6 guid=bot team=allies
+  391150 VG_Player: client=7 guid=bot team=axis
+  391150 VG_Player: client=8 guid=bot team=allies
+  391150 VG_DogTag: ranking 1. ^o[BOT]^7Halfwit^7 6^7, 2. ^o[BOT]^7Vic^7 5^7, 3. ^o[BOT]^7NoAmmo^7 3
+  391150 VG_DogTag: stats client=1 team=axis collected=6 denied=1 guid=bot mode=fun name=^o[BOT]^7Halfwit
+  391150 VG_DogTag: stats client=2 team=allies collected=0 denied=2 guid=bot mode=fun name=^o[BOT]^7Beelz
+  391150 VG_DogTag: stats client=3 team=axis collected=3 denied=1 guid=bot mode=fun name=^o[BOT]^7NoAmmo
+  391150 VG_DogTag: stats client=4 team=allies collected=0 denied=1 guid=bot mode=fun name=^o[BOT]^7Merki
+  391150 VG_DogTag: stats client=5 team=axis collected=3 denied=1 guid=bot mode=fun name=^o[BOT]^7Fullmonty
+  391150 VG_DogTag: stats client=6 team=allies collected=2 denied=3 guid=bot mode=fun name=^o[BOT]^7CraigChrist
+  391150 VG_DogTag: stats client=7 team=axis collected=5 denied=3 guid=bot mode=fun name=^o[BOT]^7Vic
+  391150 VG_DogTag: stats client=8 team=allies collected=3 denied=0 guid=bot mode=fun name=^o[BOT]^7Zarna
+  391150 VG_DogTag: stats end players=8
+  391450 WeaponStats: 7 0 33693861 0 2 0 0 0 3 14 0 0 0 0 0 0 2 0 8 44 2 0 3 0 3 0 0 0 0 3 0 0 0 5 20 2 0 1 393 301 0 17 3 2 0 0 0 92.3 81 45 16 42
+  391450 WeaponStats: 3 0 134217972 1 13 0 0 0 62 227 8 0 12 0 0 0 4 0 0 0 0 1 0 0 0 0 1 0 1 1 0 0 0 1179 983 32 0 0 6 0 1 0 75.2 21 54 5 32
+  391450 WeaponStats: 1 0 9175216 14 29 2 0 4 0 0 0 3 0 0 0 0 1 0 3 4 2 0 0 13 17 9 0 0 5 24 1 0 2 1405 425 97 110 1 2 0 0 0 85.8 19 26 33 15
+  391450 WeaponStats: 5 0 4260016 35 170 5 0 5 0 0 0 1 0 0 0 0 1 0 0 8 0 0 0 0 0 0 1 0 565 442 78 80 0 3 0 0 0 87.4 17 46 19
+  391450 WeaponStats: 2 0 4718640 0 0 0 5 0 19 70 2 0 4 0 0 0 3 0 3 24 1 0 2 486 755 0 0 1 0 0 0 0 79.9 19 17 34 11
+  391450 WeaponStats: 8 0 787154 0 2 0 0 0 0 0 0 5 0 17 92 1 0 1 27 101 3 0 2 0 1 0 0 0 0 0 0 1 0 0 0 0 1 0 623 770 72 0 1 1 1 1 1 81.6 81 20 12 15
+  391450 WeaponStats: 4 0 176685104 0 0 0 2 0 22 112 3 0 5 0 0 0 4 0 0 0 0 1 0 0 0 0 1 0 5 5 0 0 0 418 1103 64 0 0 1 0 1 0 75.1 21 13 21 11
+  391450 WeaponStats: 6 0 34373808 0 0 0 3 0 38 134 5 0 6 0 0 0 2 0 0 1 0 0 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 624 914 0 136 0 2 0 0 0 79.9 25 21 2 17
+  451100 ExitLevel: executed
+  451100 ShutdownGame:
+  451100 ------------------------------------------------------------
+  451100 ------------------------------------------------------------
+  451100 InitGame: \c0\-1\c1\-1\c2\-1\c3\-1\c4\-1\w0\-1\w1\-1\w2\-1\w3\-1\w4\-1\w5\10\m\0 mode=fun
+  451100 map: oasis
+  451100 gametype: Objective
+  451100 gametime: Sun Dec 06 12:07:52 2026
+  451600 ClientConnect: 1 mode=fun
+  451600 ClientUserinfoChanged: 1 n\^o[BOT]^7Halfwit\t\1\c\2\lc\2\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  451600 ClientUserinfoChanged: 1 n\^o[BOT]^7Halfwit\t\1\c\2\lc\2\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  451600 ClientBegin: 1
+  451600 VG_Player: client=1 guid=bot team=axis
+  451600 ClientConnect: 2 mode=fun
+  451600 ClientUserinfoChanged: 2 n\^o[BOT]^7Beelz\t\2\c\2\lc\2\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  451600 ClientUserinfoChanged: 2 n\^o[BOT]^7Beelz\t\2\c\2\lc\2\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  451600 ClientBegin: 2
+  451600 VG_Player: client=2 guid=bot team=allies
+  451600 ClientConnect: 3 mode=fun
+  451600 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\1\c\1\lc\1\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  451600 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\1\c\1\lc\1\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  451600 ClientBegin: 3
+  451600 VG_Player: client=3 guid=bot team=axis
+  451600 ClientConnect: 4 mode=fun
+  451600 ClientUserinfoChanged: 4 n\^o[BOT]^7Merki\t\2\c\1\lc\1\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  451600 ClientUserinfoChanged: 4 n\^o[BOT]^7Merki\t\2\c\1\lc\1\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  451600 ClientBegin: 4
+  451600 VG_Player: client=4 guid=bot team=allies
+  451600 ClientConnect: 5 mode=fun
+  451600 ClientUserinfoChanged: 5 n\^o[BOT]^7Fullmonty\t\1\c\3\lc\3\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  451600 ClientUserinfoChanged: 5 n\^o[BOT]^7Fullmonty\t\1\c\3\lc\3\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  451600 ClientBegin: 5
+  451600 VG_Player: client=5 guid=bot team=axis
+  451600 ClientConnect: 6 mode=fun
+  451600 ClientUserinfoChanged: 6 n\^o[BOT]^7CraigChrist\t\2\c\3\lc\3\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  451600 ClientUserinfoChanged: 6 n\^o[BOT]^7CraigChrist\t\2\c\3\lc\3\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  451600 ClientBegin: 6
+  451600 VG_Player: client=6 guid=bot team=allies
+  451600 ClientConnect: 7 mode=fun
+  451600 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\4\lc\4\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\31\lw\31\sw\14\lsw\14\ref\1\u\255
+  451600 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\4\lc\4\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\31\lw\31\sw\14\lsw\14\ref\1\u\255
+  451600 ClientBegin: 7
+  451600 VG_Player: client=7 guid=bot team=axis
+  451600 ClientConnect: 8 mode=fun
+  451600 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\2\c\4\lc\4\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\10\lw\10\sw\39\lsw\39\ref\1\u\255
+  451600 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\2\c\4\lc\4\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\10\lw\10\sw\39\lsw\39\ref\1\u\255
+  451600 ClientBegin: 8
+  451600 VG_Player: client=8 guid=bot team=allies
+  452100 WolfGuard: integrity weak:sv_pure,sv_wh_active
+  468650 Ammo_Pack: 6 8
+  482150 ShutdownGame:
+  482150 ------------------------------------------------------------
+  482150 ------------------------------------------------------------
+  482150 InitGame: \c0\-1\c1\-1\c2\-1\c3\-1\c4\-1\w0\-1\w1\-1\w2\-1\w3\-1\w4\-1\w5\10\m\0 mode=fun
+  482150 map: oasis
+  482150 gametype: Objective
+  482150 gametime: Sun Dec 06 12:08:23 2026
+  482650 ClientConnect: 1 mode=fun
+  482650 ClientUserinfoChanged: 1 n\^o[BOT]^7Halfwit\t\1\c\2\lc\2\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  482650 ClientUserinfoChanged: 1 n\^o[BOT]^7Halfwit\t\1\c\2\lc\2\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  482650 ClientBegin: 1
+  482650 VG_Player: client=1 guid=bot team=axis
+  482650 ClientConnect: 2 mode=fun
+  482650 ClientUserinfoChanged: 2 n\^o[BOT]^7Beelz\t\2\c\2\lc\2\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  482650 ClientUserinfoChanged: 2 n\^o[BOT]^7Beelz\t\2\c\2\lc\2\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  482650 ClientBegin: 2
+  482650 VG_Player: client=2 guid=bot team=allies
+  482650 ClientConnect: 3 mode=fun
+  482650 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\1\c\1\lc\1\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  482650 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\1\c\1\lc\1\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  482650 ClientBegin: 3
+  482650 VG_Player: client=3 guid=bot team=axis
+  482650 ClientConnect: 4 mode=fun
+  482650 ClientUserinfoChanged: 4 n\^o[BOT]^7Merki\t\2\c\1\lc\1\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  482650 ClientUserinfoChanged: 4 n\^o[BOT]^7Merki\t\2\c\1\lc\1\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  482650 ClientBegin: 4
+  482650 VG_Player: client=4 guid=bot team=allies
+  482650 ClientConnect: 5 mode=fun
+  482650 ClientUserinfoChanged: 5 n\^o[BOT]^7Fullmonty\t\1\c\3\lc\3\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  482650 ClientUserinfoChanged: 5 n\^o[BOT]^7Fullmonty\t\1\c\3\lc\3\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  482650 ClientBegin: 5
+  482650 VG_Player: client=5 guid=bot team=axis
+  482650 ClientConnect: 6 mode=fun
+  482650 ClientUserinfoChanged: 6 n\^o[BOT]^7CraigChrist\t\2\c\3\lc\3\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  482650 ClientUserinfoChanged: 6 n\^o[BOT]^7CraigChrist\t\2\c\3\lc\3\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  482650 ClientBegin: 6
+  482650 VG_Player: client=6 guid=bot team=allies
+  482650 ClientConnect: 7 mode=fun
+  482650 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\4\lc\4\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\31\lw\31\sw\14\lsw\14\ref\1\u\255
+  482650 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\4\lc\4\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\31\lw\31\sw\14\lsw\14\ref\1\u\255
+  482650 ClientBegin: 7
+  482650 VG_Player: client=7 guid=bot team=axis
+  482650 ClientConnect: 8 mode=fun
+  482650 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\2\c\4\lc\4\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\10\lw\10\sw\39\lsw\39\ref\1\u\255
+  482650 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\2\c\4\lc\4\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\10\lw\10\sw\39\lsw\39\ref\1\u\255
+  482650 ClientBegin: 8
+  482650 VG_Player: client=8 guid=bot team=allies
+  483150 WolfGuard: integrity weak:sv_pure,sv_wh_active
+  486450 Item: 4 item_health
+  486500 Item: 3 item_health
+  499500 Item: 8 weapon_magicammo
+  499500 Ammo_Pack: 6 8
+  499750 Item: 6 weapon_magicammo
+  509050 vanguard announce: "^7Allies have built the Oasis Water Pump!"
+  509050 Repair: 2
+  511400 Kill: 1 6 41: ^7^o[BOT]^7Halfwit^7 killed ^o[BOT]^7CraigChrist^7 by MOD_LANDMINE mode=fun
+  512650 VG_DogTag: deny 8 6: ^o[BOT]^7Zarna denied the tag of ^o[BOT]^7CraigChrist
+  516750 vanguard announce: "^7Allies capture the Old City!"
+  516750 ClientUserinfoChanged: 1 n\^o[BOT]^7Halfwit\t\1\c\2\lc\2\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  516750 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\1\c\1\lc\1\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  516750 ClientUserinfoChanged: 5 n\^o[BOT]^7Fullmonty\t\1\c\3\lc\3\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  516750 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\4\lc\4\sp\1\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\31\lw\31\sw\14\lsw\14\ref\1\u\255
+  516750 ClientUserinfoChanged: 2 n\^o[BOT]^7Beelz\t\2\c\2\lc\2\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  516750 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\2\c\4\lc\4\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\10\lw\10\sw\39\lsw\39\ref\1\u\255
+  516750 ClientUserinfoChanged: 6 n\^o[BOT]^7CraigChrist\t\2\c\3\lc\3\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  516750 ClientUserinfoChanged: 4 n\^o[BOT]^7Merki\t\2\c\1\lc\1\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  519450 vanguard announce: "^7Axis reclaim the Old City!"
+  519450 ClientUserinfoChanged: 2 n\^o[BOT]^7Beelz\t\2\c\2\lc\2\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  519450 ClientUserinfoChanged: 8 n\^o[BOT]^7Zarna\t\2\c\4\lc\4\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\10\lw\10\sw\39\lsw\39\ref\1\u\255
+  519450 ClientUserinfoChanged: 6 n\^o[BOT]^7CraigChrist\t\2\c\3\lc\3\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  519450 ClientUserinfoChanged: 4 n\^o[BOT]^7Merki\t\2\c\1\lc\1\sp\2\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\8\lw\8\sw\7\lsw\7\ref\1\u\255
+  519450 ClientUserinfoChanged: 1 n\^o[BOT]^7Halfwit\t\1\c\2\lc\2\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  519450 ClientUserinfoChanged: 3 n\^o[BOT]^7NoAmmo\t\1\c\1\lc\1\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  519450 ClientUserinfoChanged: 5 n\^o[BOT]^7Fullmonty\t\1\c\3\lc\3\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\3\lw\3\sw\2\lsw\2\ref\1\u\255
+  519450 ClientUserinfoChanged: 7 n\^o[BOT]^7Vic\t\1\c\4\lc\4\sp\3\msp\-1\r\0\m\0000000\s\0000000\dn\-1\w\31\lw\31\sw\14\lsw\14\ref\1\u\255
+  521850 Kill: 4 3 9: ^7^o[BOT]^7Merki^7 killed ^o[BOT]^7NoAmmo^7 by MOD_THOMPSON mode=fun

@@ -13,5 +13,9 @@ VG_OFFICIAL_ROOT=@ROOT@
 VG_ETLDED=etlded.x86_64
 # 2 = internet (listed on the master servers), 1 = LAN only.
 VG_DEDICATED=2
+# Website endpoint of the match stats shipper (vanguard-stats@ units,
+# server-tools/stats-shipper). Only used when an instance has a key file
+# /etc/vanguard-official/<instance>.stats-key.
+VG_STATS_URL=https://vanguardmod.com
 # OS user that owns the files (update.sh runs the updater as this user).
 VG_USER=@USER@

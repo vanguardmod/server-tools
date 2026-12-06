@@ -20,6 +20,14 @@ Not released as a tool archive yet: hosts use a checkout of `main`
   stopwatch). The data lives in the mod's own `vanguard/vg_progress.db`,
   not in the engine's `etl.db`. README (EN + DE) explains location,
   backup and wipe. `profile.cfg` files re-rendered.
+- Match stats: `systemd/vanguard-stats@.service` runs the server-tools
+  `stats-shipper` next to an instance (BindsTo/PartOf its
+  `vanguard-official@` unit, starts only when
+  `/etc/vanguard-official/<instance>.stats-key` exists, key passed as a
+  systemd credential), installed by `install.sh`; `VG_STATS_URL` in
+  `/etc/default/vanguard-official`; README section "Match stats" (EN +
+  DE); offline tests for the unit.
+
 - Trip mines (mod v0.15.0): the insanity server turns them on for
   railgun and fueldump (the two maps without a weapon war; a war
   refuses them anyway) via the map sidecars, which now list ten
