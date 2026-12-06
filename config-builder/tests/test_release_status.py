@@ -74,7 +74,9 @@ def test_snapshot_matches_the_known_list() -> None:
     assert set(_marked()) == {
         "g_allowBotSwap", "db_mode", "db_uri", "omnibot_path", "omnibot_flags",
     }
-    for name in ("g_luaModuleList", "g_synchronousClients", "omnibot_playing"):
+    # g_luaModuleList left this list with mod v0.15.0: it is an admin
+    # setting (file of Lua script names), now offered in the catalogue.
+    for name in ("g_synchronousClients", "omnibot_playing"):
         assert name in m.NOT_CONFIGURABLE
 
 

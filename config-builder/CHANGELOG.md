@@ -17,6 +17,10 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
   (`G_DB_ValidFileName`: 4–63 characters `A-Z a-z 0-9 _ . -`, no `/`,
   no leading `.`, no `..`, ends in `.db`; empty is legal and switches
   the three features off), in Python and Go with the same EN/DE message.
+- **`g_luaModuleList`** is offered (system category): a text file below
+  `fs_game` listing the Lua scripts; when set, `lua_modules` is ignored.
+  It was listed as "internal, written by the game", which was wrong:
+  the game only reads it (mod `src/game/g_lua.c`).
 
 ### Changed
 

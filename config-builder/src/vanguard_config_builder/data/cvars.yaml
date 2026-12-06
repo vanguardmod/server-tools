@@ -2461,6 +2461,20 @@ cvars:
     secret: false
     # No `release:` mark since mod v0.15.0 (Lua in the release builds).
 
+  # Was listed under not_configurable as "internal, written by the
+  # game" until mod v0.15.0 put Lua into the release builds; that was
+  # wrong: the game only READS it (src/game/g_lua.c G_LuaInit): a text
+  # file below fs_game that lists the scripts, and when it is set
+  # lua_modules is ignored. Offered now so admins with many scripts can
+  # use it. Not latched, read at map start like lua_modules.
+  g_luaModuleList:
+    type: string
+    default: ""
+    category: system
+    description: "Text file (relative to fs_game) listing the Lua modules to load; when set, lua_modules is ignored"
+    archive: false
+    secret: false
+
   sv_serverTimeReset:
     type: bool
     default: 0
@@ -6045,7 +6059,6 @@ not_configurable:
   g_userTimeLimit: "runtime override set by referee/vote commands; use timelimit instead"
   g_userAlliedRespawnTime: "runtime override set by referee/vote commands; use g_bluelimbotime instead"
   g_userAxisRespawnTime: "runtime override set by referee/vote commands; use g_redlimbotime instead"
-  g_luaModuleList: "internal: list of loaded Lua modules, written by the game (use lua_modules)"
   nextcampaign: "internal: written by the campaign code"
   sv_killserver: "internal engine flag; use the killserver/quit commands"
   P: "internal: player/team list in the serverinfo, written by the game"
