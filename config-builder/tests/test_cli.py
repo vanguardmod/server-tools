@@ -144,7 +144,7 @@ class TestListProfiles:
 # list-cvars
 # ---------------------------------------------------------------------------
 class TestListCvars:
-    def test_lists_all_486_in_text_mode(
+    def test_lists_all_493_in_text_mode(
         self, capsys: pytest.CaptureFixture[str],
     ) -> None:
         rc = cli.main(["list-cvars"])
@@ -162,9 +162,10 @@ class TestListCvars:
         # + 8 vg_fun_tyranny* cvars (admin fun commands, v0.13.0) = 451;
         # + 35 fun group A cvars (drop, pickany, packthrow, adrenshare,
         # classsteal, livesteal; v0.13.0) = 486;
+        # + 4 weapon-war sub-cvars and 3 fun camera cvars (v0.14.0) = 493;
         # each non-empty line starts with the cvar name.
         cvar_lines = [ln for ln in out.splitlines() if ln and not ln.startswith(" ")]
-        assert len(cvar_lines) == 486
+        assert len(cvar_lines) == 493
 
     def test_category_filter(
         self, capsys: pytest.CaptureFixture[str],
@@ -194,8 +195,9 @@ class TestListCvars:
         assert isinstance(data, list)
         # 48 up to 0.5 + 259 (0.6 import) + 18 fun pack + 6 admin (0.7) + 3 (0.8)
         # + 35 fun group C + 31 fun group D + 43 fun group B + 8 tyranny
-        # + 35 fun group A (mod v0.13.0)
-        assert len(data) == 486
+        # + 35 fun group A (mod v0.13.0) + 4 weapon-war sub-cvars and
+        # 3 fun camera cvars (mod v0.14.0)
+        assert len(data) == 493
         names = {entry["name"] for entry in data}
         assert "sv_fps" in names
 
