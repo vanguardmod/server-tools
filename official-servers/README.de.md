@@ -80,6 +80,22 @@ das Warmup, der Fun-Server bekam Friendly Fire zurück). Die offiziellen
 Profile setzen `g_customConfig ""` und geben die gewünschten Werte selbst
 an.
 
+Spielerfortschritt (braucht Mod v0.15.0 oder neuer): **Fun** und
+**Insanity/War** speichern die XP pro Spieler-GUID und behalten sie für
+immer (`g_xpSaver 15`, `g_xpSaverMaxAge 0`: Wiederherstellung beim
+Reconnect, bleibt über Map-Restarts und neue Maps erhalten, eine doppelte
+GUID trennt den alten Client); Prestige und Skill-Rating sind an
+(`g_prestige 1`, `g_skillRating 2`, die Mod-Standardwerte). **Cup** hat
+keine XP-Speicherung (`g_xpSaver 0`): jedes Match beginnt bei 0 XP;
+Prestige und Rating bleiben auf den Standardwerten, im Stopwatch
+aktualisiert die Engine sie ohnehin nicht. Alles liegt in der eigenen
+SQLite-Datei der Mod, `vanguard/vg_progress.db` im fs_homepath der
+Instanz (`vg_progressdb`; nicht die `etl.db` der Engine, `db_mode` /
+`db_uri` spielen keine Rolle). Das sind Laufzeitdaten, die ein Update nie
+anfasst: diese eine Datei sichern, um die Ränge zu behalten, oder (bei
+gestopptem Server) löschen, um sie zurückzusetzen. Mit einer älteren Mod
+bewirken die Cvars nichts.
+
 ## Voraussetzungen
 
 - Linux x86_64 mit systemd (Debian 12/13, Ubuntu 22.04+), root für die

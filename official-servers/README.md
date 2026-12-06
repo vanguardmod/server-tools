@@ -79,6 +79,20 @@ limits and warmup, and the fun server getting friendly fire back). The
 official profiles set `g_customConfig ""` and state the wanted values
 themselves.
 
+Player progress (needs mod v0.15.0 or newer): **Fun** and
+**Insanity/War** save XP per player GUID and keep it forever
+(`g_xpSaver 15`, `g_xpSaverMaxAge 0`: restore on reconnect, kept over
+map restarts and new maps, a duplicate GUID drops the old client);
+prestige and skill rating are on (`g_prestige 1`, `g_skillRating 2`,
+the mod defaults). **Cup** has no XP save (`g_xpSaver 0`): every match
+starts at 0 XP; prestige and rating stay at the defaults, the engine
+does not update them in stopwatch anyway. All of it lives in the mod's
+own SQLite file `vanguard/vg_progress.db` inside the instance's
+fs_homepath (`vg_progressdb`; not the engine's `etl.db`, `db_mode` /
+`db_uri` do not matter). It is runtime data, never touched by an
+update: back that one file up to keep the ranks, delete it (server
+stopped) to wipe them. On an older mod the cvars do nothing.
+
 ## Requirements
 
 - Linux x86_64 with systemd (Debian 12/13, Ubuntu 22.04+ tested family),

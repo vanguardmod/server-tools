@@ -53,6 +53,46 @@ overrides:
   # unprone lock), vanguard docs/CUP_VS_PUBLIC.md.
   g_pronedelay: 1
   omnibot_enable: 1
+  # --- persistent progress (owner request 2026-12-06: "mit xp save") ---
+  # Needs mod >= v0.15.0: older release builds had no SQLite, so these
+  # keys were dead there (g_xpSaver was a stub). The mod keeps XP,
+  # prestige and skill rating in its OWN SQLite file,
+  # <fs_homepath>/vanguard/vg_progress.db (name from vg_progressdb,
+  # default "vg_progress.db", left at the default here) — NOT in the
+  # engine's etl.db, so db_mode/db_uri do nothing for this. If that DB
+  # cannot be used the mod forces all three to 0 and logs a warning.
+  # Backups / wipes of player progress = that one file.
+  #
+  # XP save bits (engine default 0 = everyone starts at 0 XP on every
+  # connect):
+  #   1 = save on disconnect, restore on reconnect (by GUID)
+  #   2 = keep XP over map_restart / warmup restart
+  #   4 = never reset (without it XP is wiped on every new map in
+  #       Objective, which is this server's g_gametype)
+  #   8 = a second connect with the same GUID drops the old client, so
+  #       one GUID cannot hold two copies of the same skills
+  # 15 = all four: a fun server is about long-term ranks (also
+  # inherited by official-insanity). Bit 16 (not in stopwatch) does not
+  # matter in Objective, bit 32 (import old .xp files) is a one-off for
+  # servers migrating from file-based saves; there are none here.
+  # Not latched, but the DB is opened at map start, so a change only
+  # applies from the next map.
+  g_xpSaver: 15
+  # Seconds a save is kept; expired rows are deleted once per map
+  # start. 0 = keep forever (VanguardMod deviation: upstream ETLegacy
+  # treats 0 as "expire at once"). The mod default 86400 (one day)
+  # would throw away the rank of anyone who skips a day, which defeats
+  # "long-term ranks"; forever is fine for one small DB file.
+  g_xpSaverMaxAge: 0
+  # Prestige and skill rating use the same vg_progress.db and are on
+  # by mod default since v0.15.0 (upstream defaults: g_prestige 1,
+  # g_skillRating 2 = rating with map side bias). Both latched. Stated
+  # so the profile shows what the server runs and keeps it if a default
+  # ever changes. g_prestige is a bool in the catalogue (plain int);
+  # g_skillRating is an enum whose option values are strings, so it
+  # must be quoted or the profile validation rejects it.
+  g_prestige: 1
+  g_skillRating: "2"
   # --- fun features (all need vg_fun 1, set by `public`) -------------
   # Double jump for every class (classes 0 = all), stock height.
   vg_fun_doublejump: 1
