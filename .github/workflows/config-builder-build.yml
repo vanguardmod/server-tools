@@ -237,7 +237,10 @@ jobs:
           # de.yaml.) Skipped for the windowed Windows GUI exe, whose
           # stdout may be detached.
           if [[ "${{ runner.os }}" != "Windows" || "${{ inputs.go_gui }}" != "true" ]]; then
-            "${RUN[@]}" "$BIN" --lang de list-profiles | grep -q "Cup / Turnier" \
+            # Capture first, then grep: `cmd | grep -q` under pipefail
+            # fails at random when grep exits early (SIGPIPE in cmd).
+            PROFILES_DE=$("${RUN[@]}" "$BIN" --lang de list-profiles)
+            grep -q "Cup / Turnier" <<<"$PROFILES_DE" \
               || { echo "::error::German locale catalogue missing"; exit 1; }
           fi
           echo "smoke test OK"
