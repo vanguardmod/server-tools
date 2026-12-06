@@ -9,7 +9,7 @@ and is versioned and released independently using a tag-prefix convention.
 
 | Tool | Latest release | Description |
 |---|---|---|
-| [config-builder](config-builder/) | [v0.10.2](https://github.com/vanguardmod/server-tools/releases/tag/config-builder-v0.10.2) | Desktop GUI + CLI to generate and validate VanguardMod `server.cfg` files, written in Go (profiles cup / public / scrim, YAML cvar database, cross-cvar checks, cvar search, admin levels editor; every server cvar of ETLegacy 2.83.2 and VanguardMod up to v0.14.0) |
+| [config-builder](config-builder/) | [v0.11.0](https://github.com/vanguardmod/server-tools/releases/tag/config-builder-v0.11.0) | Desktop GUI + CLI to generate and validate VanguardMod `server.cfg` files, written in Go (profiles cup / public / scrim, YAML cvar database, cross-cvar checks, cvar search, admin levels editor; every server cvar of ETLegacy 2.83.2 and VanguardMod up to v0.15.0) |
 | [official-servers](official-servers/) | not released (run from `main`) | Ready configuration of the three official VanguardMod servers (Cup, Fun, Insanity/War): profiles, map rotations, per-map fun overrides, Omni-bot settings, admin levels, systemd units, placeholder check, Pterodactyl panel settings (egg); [README](official-servers/README.md) / [Deutsch](official-servers/README.de.md) |
 | [stats-shipper](stats-shipper/) | [v0.1.0](https://github.com/vanguardmod/server-tools/releases/tag/stats-shipper-v0.1.0) | `vanguard-stats-shipper`: follows a server's `games.log` and sends every finished match to vanguardmod.com (fun leaderboard, profiles, official server cards); static Go binary for Linux x86_64/aarch64, spool + retry, used by the Pterodactyl egg and the official-servers systemd units; [README](stats-shipper/README.md) / [Deutsch](stats-shipper/README.de.md) |
 | [updater](updater/) | not released yet (run from `main`) | `vanguard-update`: checks for and installs VanguardMod server updates from GitHub releases, with SHA-256 verification, backup and rollback |
@@ -67,7 +67,8 @@ server-tools/
 │   │                               (config-builder: -ci, -release and the
 │   │                               reusable per-platform -build workflow;
 │   │                               updater: -ci only, no release yet;
-│   │                               stats-shipper: -ci and -release)
+│   │                               stats-shipper: -ci and -release;
+│   │                               official-servers: -ci only, run from main)
 │   └── scripts/                    helper scripts the workflows call
 └── <tool-name>/                    each tool is fully self-contained
     ├── README.md
@@ -138,6 +139,8 @@ others. This keeps the build pipeline fast even as the repo grows.
   [organisation guide](https://github.com/vanguardmod/.github/blob/main/CONTRIBUTING.md).
 - What changed: each tool's `CHANGELOG.md`
   ([config-builder](config-builder/CHANGELOG.md),
+  [official-servers](official-servers/CHANGELOG.md),
+  [stats-shipper](stats-shipper/CHANGELOG.md),
   [updater](updater/CHANGELOG.md)); repository-level changes
   (workflows, layout): the root [`CHANGELOG.md`](CHANGELOG.md).
 - Security problems: report privately, see
@@ -158,7 +161,7 @@ Matches the VanguardMod main repository license.
 |---|---|
 | [vanguardmod/vanguard](https://github.com/vanguardmod/vanguard) | The mod. GPL-3.0-or-later. Releases: <https://github.com/vanguardmod/vanguard/releases> |
 | [vanguardmod/docs](https://github.com/vanguardmod/docs) | The manual, English and German (AsciiDoc → PDF/HTML). Releases: <https://github.com/vanguardmod/docs/releases> |
-| [vanguardmod/server-tools](https://github.com/vanguardmod/server-tools) | Tools for server operators: the config builder (GUI + CLI for `server.cfg`) and the updater `vanguard-update` (this repository) |
+| [vanguardmod/server-tools](https://github.com/vanguardmod/server-tools) | Tools for server operators: the config builder (GUI + CLI for `server.cfg`), the updater `vanguard-update`, the stats-shipper (finished matches to vanguardmod.com) and the configuration of the official servers (this repository) |
 | [vanguardmod/pterodactyl](https://github.com/vanguardmod/pterodactyl) | Pterodactyl egg and Docker image (`ghcr.io/vanguardmod/gameserver`) for VanguardMod game servers. MIT |
-| [vanguardmod/media](https://github.com/vanguardmod/media) | Screenshots and GIFs used by the manual and the website. All rights reserved |
+| [vanguardmod/media](https://github.com/vanguardmod/media) | Screenshots and GIFs used by the manual, the website and these READMEs, plus the asset guide and check scripts for model, texture and sound makers. All rights reserved (check scripts: MIT) |
 | [vanguardmod.com](https://vanguardmod.com) | Website. Downloads, online manual, public server list and WolfGuard ban list are being rolled out (the live site still shows "coming soon") |
