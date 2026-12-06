@@ -9,6 +9,8 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+## [0.9.0] — 2026-12-06
+
 ### Changed
 
 - **`vg_fun_kick`**: new flag 64 "Armed dynamite (may bypass objective

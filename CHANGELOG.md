@@ -22,6 +22,11 @@ section here is renamed to the date.
 
 ## [Unreleased]
 
+### Changed
+
+- config-builder release 0.9.0 (fun-mode settings of mod v0.13.0, see
+  its changelog).
+
 ### Added
 
 - This repository-level changelog, `CONTRIBUTING.md` and
