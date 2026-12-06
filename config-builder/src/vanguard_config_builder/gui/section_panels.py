@@ -71,6 +71,28 @@ DEPRECATED_COLOR = "#b00020"
 # colour of their warning line (same orange as an unmet requirement).
 RELEASE_NAME_COLOR = "#888"
 RELEASE_HINT_COLOR = "#c05000"
+# 0.9.1: name colour while a ``requires`` prerequisite is unmet (e.g.
+# vg_fun_tyranny while vg_fun is 0). The row stays visible and editable
+# — hiding it is exactly what made the owner think the cvar was missing
+# — but the grey name plus the orange "needs vg_fun=1" line say "this
+# does nothing right now".
+DEPENDENT_NAME_COLOR = "#999"
+
+
+def base_name_color(meta: dict[str, Any]) -> str:
+    """Normal colour of a cvar's name label ("" = theme default).
+
+    Shared by the row builder and the main window, which switches the
+    name to ``DEPENDENT_NAME_COLOR`` while a requirement is unmet and
+    back to this colour once it is met again.
+    """
+    if meta.get("deprecated"):
+        # Overstrike + red is the conventional "don't use this" look.
+        return DEPRECATED_COLOR
+    if release_note_text(meta.get("release")):
+        # Grey = not (everywhere) available in release builds (0.8).
+        return RELEASE_NAME_COLOR
+    return ""
 
 
 # ETLegacy's "no password" value: g_password, refereePassword and
@@ -152,6 +174,7 @@ def build_category_tab(
     cvars: dict[str, dict[str, Any]],
     variables: dict[str, tk.Variable],
     hint_labels: dict[str, ttk.Label] | None = None,
+    name_labels: dict[str, ttk.Label] | None = None,
 ) -> ttk.Frame:
     """Build a scrollable form for every cvar in *cat_id*.
 
@@ -170,6 +193,12 @@ def build_category_tab(
             requirement hint label of every cvar that declares
             ``requires`` is stored here by cvar name, so the caller
             can recolour it as values change.
+        name_labels: Optional out-parameter (0.9.1). The bold name
+            label of every cvar row, by cvar name. The main window
+            greys the name while a ``requires`` prerequisite is unmet
+            and uses the label as the jump target of "Find cvar"
+            (Ctrl+F): its parent chain is name cell -> form frame ->
+            canvas, which is all it needs to scroll the row into view.
 
     Returns:
         The outer frame (canvas + scrollbar).
@@ -272,6 +301,7 @@ def build_category_tab(
             continue
         hint = build_cvar_row(
             inner, row, cvar_name, meta, variables[cvar_name], wrapped,
+            name_labels,
         )
         if hint is not None and hint_labels is not None:
             hint_labels[cvar_name] = hint
@@ -288,6 +318,7 @@ def build_cvar_row(
     meta: dict[str, Any],
     var: tk.Variable,
     wrapped: list[tuple[ttk.Label, int | None]] | None = None,
+    name_labels: dict[str, ttk.Label] | None = None,
 ) -> ttk.Label | None:
     """Render one cvar in *parent* at grid rows *row* and *row* + 1.
 
@@ -300,6 +331,8 @@ def build_cvar_row(
     Args:
         wrapped: Out-parameter of ``build_category_tab``: labels that
             must re-wrap when the pane width changes.
+        name_labels: Optional out-parameter (0.9.1, see
+            ``build_category_tab``): receives this row's name label.
 
     Returns:
         The "needs X=V" hint label when the cvar declares ``requires``
@@ -316,12 +349,14 @@ def build_cvar_row(
     name_label = ttk.Label(
         name_cell,
         text=cvar,
-        # Overstrike + red is the conventional "don't use this" look;
-        # grey = not (everywhere) available in release builds (0.8).
+        # Colour rules live in base_name_color (deprecated red, release
+        # grey); the main window may grey it further (unmet requirement).
         font=("TkDefaultFont", 9, "bold overstrike" if deprecated else "bold"),
-        foreground=DEPRECATED_COLOR if deprecated else (RELEASE_NAME_COLOR if release_note else ""),
+        foreground=base_name_color(meta),
     )
     name_label.pack(side=tk.LEFT)
+    if name_labels is not None:
+        name_labels[cvar] = name_label
     badges: list[ttk.Label] = []
     if deprecated:
         badges.append(ttk.Label(

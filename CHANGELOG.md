@@ -24,6 +24,9 @@ section here is renamed to the date.
 
 ### Changed
 
+- config-builder release 0.9.1 ("Find cvar" search with Ctrl+F, greyed
+  names of cvars with an unmet prerequisite, see its changelog).
+
 - config-builder release 0.9.0 (fun-mode settings of mod v0.13.0, see
   its changelog).
 

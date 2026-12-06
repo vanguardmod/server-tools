@@ -9,6 +9,29 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+## [0.9.1] — 2026-12-06
+
+### Added
+
+- **Find cvar** (File → Find cvar..., Ctrl+F; German "Cvar suchen"): a
+  non-modal search window over every category at once — cvar name,
+  English *and* German description, enum options, bitmask flag labels
+  and the category label; all typed words must match, name hits rank
+  first. Enter or a double-click selects the category, scrolls the row
+  into view and flashes the cvar name. Matcher in `core/search.py`,
+  tests in `tests/test_search.py` (incl. "every catalogue cvar is
+  listed in an editor category and found by its own name").
+
+### Fixed
+
+- Owner report "`vg_fun_tyranny` is not in the config editor": the cvar
+  was there, but as row ~140 of 199 on the Fun Mode page (about a dozen
+  screen heights down) it was practically impossible to find. The new
+  search finds it with "tyranny"; in addition the name of a cvar whose
+  `requires` prerequisite is unmet (e.g. `vg_fun_tyranny` while
+  `vg_fun` is 0) is now greyed next to the existing orange
+  "needs vg_fun=1" line — shown, never hidden.
+
 ## [0.9.0] — 2026-12-06
 
 ### Changed
