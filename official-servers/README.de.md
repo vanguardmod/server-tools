@@ -43,6 +43,7 @@ official-servers/
 │   ├── secrets.cfg       Passwörter, Platzhalter CHANGE_ME (Admin)
 │   ├── instance.env      Port + Bots an/aus für run.sh (Admin)
 │   ├── omni-bot.cfg      fun, insanity: Bot-Anzahl/Stärke (Paket)
+│   ├── vg_banners.cfg    Server-Banner EN+DE, Mod v0.16.0 (Admin)
 │   └── maps/*.vgfun      insanity: Waffenkrieg + Schalter je Map (Paket)
 ├── common/vg_adminlevels.cfg   Admin-Level 0-5 (Admin)
 ├── common/local.cfg            leere Datei für eigene Anpassungen (Admin)
@@ -179,10 +180,23 @@ oder in der Serverkonsole:
 /rcon <passwort> vg_admin_setlevel <dein Slot oder Name> 5
 ```
 
-Level 5 = Server Owner (`* immune`). Die Level stehen in
+Level 5 = Server Owner (`* immune leveledit`). Die Level stehen in
 `vg_adminlevels.cfg` (Mod-Standard, dazu `bot` für Level 3, damit Admins
-die Omni-bots steuern können). Admins speichert der Mod per GUID-Hash in
-`vg_admin.db`.
+die Omni-bots steuern können). Seit Mod v0.16.0 hat nur Level 5
+`leveledit` (Level im Spiel bearbeiten mit `!level` oder der Seite
+LEVEL im Admin-Menü; `*` enthält es nicht). Admins speichert der Mod per
+GUID-Hash in `vg_admin.db`.
+
+**Server-Banner (Mod v0.16.0):** jede Instanz bekommt ihre eigene
+`vanguard/vg_banners.cfg` (wechselnde Meldungen auf Englisch und
+Deutsch: vanguardmod.com, der Community-Discord, `!help`,
+`/vg_funinfo` auf den Fun-Servern). Admins mit dem Recht `banner`
+(Level 4 und 5) bearbeiten sie im Spiel mit `!banner` oder der Seite
+BANNER im Admin-Menü; die Mod schreibt die Datei neu, darum kopiert
+`install.sh` sie nur, wenn sie fehlt. Ältere Mods ignorieren die Datei. Ohne die Datei zeigt die Mod keine
+Banner. Das Pterodactyl-Egg lädt sie noch nicht (Folgeaufgabe in
+vanguardmod/pterodactyl): `instances/<x>/vg_banners.cfg` über den File
+Manager des Panels hochladen oder die Banner im Spiel anlegen.
 
 ## Auf der Website eintragen und als offiziell markieren
 
@@ -441,7 +455,7 @@ andere Hoster dürfen das Wort nicht verwenden (siehe README des Eggs).
      `vanguard/etconfig_server.cfg` (die gespeicherten Cvars der Engine;
      die WolfGuard-Werte `wg_*` bleiben). `vanguard/secrets.cfg` wird
      ohnehin bei jedem Start aus den Panel-Werten neu geschrieben.
-   - **Bleibt:** `vanguard/local.cfg`, `vg_adminlevels.cfg`,
+   - **Bleibt:** `vanguard/local.cfg`, `vg_adminlevels.cfg`, `vg_banners.cfg`,
      `vg_admin.db` (Admins), `wolfguard/` (Bann-Cache), `games.log` und
      `etmain/pak0-2.pk3`, wenn die Prüfsumme stimmt.
 
@@ -605,6 +619,7 @@ braucht, sind einfache Dateien auf dem Branch `main`, abrufbar per URL:
 | `vanguard/secrets.cfg` | `instances/<x>/secrets.cfg` (die vier Werte füllen) |
 | `vanguard/local.cfg` | `common/local.cfg` |
 | `vanguard/vg_adminlevels.cfg` | `common/vg_adminlevels.cfg` |
+| `vanguard/vg_banners.cfg` | `instances/<x>/vg_banners.cfg` (Mod v0.16.0; nur wenn sie fehlt) |
 | `vanguard/maps/<map>.vgfun` | `instances/insanity/maps/*.vgfun` (nur insanity) |
 | `<omnibot_path>/et/user/omni-bot.cfg` | `instances/<x>/omni-bot.cfg` (fun, insanity) |
 

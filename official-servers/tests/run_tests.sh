@@ -180,6 +180,49 @@ echo 'set rconpassword "kept-by-admin-123"' >> "$sec"
 grep -q 'kept-by-admin-123' "$sec" && ok "re-running install.sh keeps admin-owned secrets.cfg" \
     || bad "install.sh overwrote secrets.cfg"
 
+# Server banners (mod v0.16.0): every instance gets its own file, it is
+# admin-owned (kept on a re-run), every banner has a German text, and
+# the only addresses are our own (vanguardmod.com, the community Discord
+# from the vanguard docs) - no invented URLs.
+for inst in cup fun insanity; do
+    bf="$TMP/dest/srv/vanguard-official/$inst/vanguard/vg_banners.cfg"
+    if [ -f "$bf" ]; then
+        ok "$inst: vg_banners.cfg installed"
+        head -1 "$bf" | grep -qx '# vg_banners 1' && ok "$inst: banners file has the version line" \
+            || bad "$inst: banners file without '# vg_banners 1'"
+        nb=$(grep -c '^\[banner\]$' "$bf"); nt=$(grep -c '^text = ' "$bf"); nd=$(grep -c '^text_de = .' "$bf")
+        [ "$nb" -ge 1 ] && [ "$nb" = "$nt" ] && [ "$nb" = "$nd" ] && ok "$inst: $nb banners, each with English and German text" \
+            || bad "$inst: banners $nb, texts $nt, German texts $nd"
+        # colour codes (^3) stripped first, they would glue onto the name
+        if sed 's/\^.//g' "$bf" | grep -oE '[a-z0-9.-]+\.(com|gg|net|org|de)(/[A-Za-z0-9]+)?' | grep -vxE 'vanguardmod\.com|discord\.gg/umnM8wVrth' | grep -q .; then
+            bad "$inst: banners name an address that is not ours"
+        else
+            ok "$inst: banners name only vanguardmod.com / the community Discord"
+        fi
+        grep -q '^position = \(chat\|center\|top\|popup\|console\)$' "$bf" && ! grep '^position = ' "$bf" | grep -qvE '= (chat|center|top|popup|console)$' \
+            && ok "$inst: every banner position is valid" || bad "$inst: unknown banner position"
+    else
+        bad "$inst: vg_banners.cfg not installed"
+    fi
+done
+grep -q '^text = ' "$TMP/dest/srv/vanguard-official/cup/vanguard/vg_banners.cfg" && \
+    ! grep -q 'vg_funinfo' "$TMP/dest/srv/vanguard-official/cup/vanguard/vg_banners.cfg" \
+    && ok "cup banners have no fun-mode hint" || bad "cup banners mention /vg_funinfo"
+bfun="$TMP/dest/srv/vanguard-official/fun/vanguard/vg_banners.cfg"
+echo '# edited in game' >> "$bfun"
+"$PKG_DIR/scripts/install.sh" --destdir "$TMP/dest" >/dev/null 2>&1
+grep -q '^# edited in game$' "$bfun" && ok "re-running install.sh keeps admin-edited vg_banners.cfg" \
+    || bad "install.sh overwrote vg_banners.cfg"
+# The owner level of the shared levels file has the level editor
+# (mod v0.16.0: leveledit is not part of "*").
+awk '/^\[level\]/{l=""} /^level *= *5$/{l=5} l==5 && /^flags *=/{print}' "$PKG_DIR/common/vg_adminlevels.cfg" | grep -q 'leveledit' \
+    && ok "level 5 of common/vg_adminlevels.cfg has leveledit" || bad "level 5 lacks leveledit"
+for lv in 0 1 2 3 4; do
+    awk -v want="$lv" '/^\[level\]/{l=""} $0 ~ "^level *= *"want"$"{l=want} l==want && /^flags *=/{print}' "$PKG_DIR/common/vg_adminlevels.cfg" | grep -q 'leveledit' \
+        && bad "level $lv has leveledit" || true
+done
+ok "levels 0-4 of common/vg_adminlevels.cfg have no leveledit"
+
 echo
 echo "$pass passed, $failed failed"
 [ "$failed" -eq 0 ]

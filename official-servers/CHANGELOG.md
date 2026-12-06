@@ -9,6 +9,17 @@ Not released as a tool archive yet: hosts use a checkout of `main`
 
 ### Added
 
+- Server banners (mod v0.16.0): `instances/<x>/vg_banners.cfg` per
+  instance (English + German texts; vanguardmod.com, the community
+  Discord, `!help`, `/vg_funinfo` on fun/insanity only), installed by
+  `install.sh` only when missing (admin-owned: the mod rewrites it on
+  `!banner`); README (EN + DE) and offline tests.
+
+### Changed
+
+- `common/vg_adminlevels.cfg`: level 5 gets `leveledit` (mod v0.16.0
+  level editor; not part of `*`), tested offline.
+
 - Match stats: `systemd/vanguard-stats@.service` runs the server-tools
   `stats-shipper` next to an instance (BindsTo/PartOf its
   `vanguard-official@` unit, starts only when
