@@ -9,6 +9,15 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+### Changed
+
+- **`vg_fun_kick`**: new flag 64 "Armed dynamite (may bypass objective
+  announcements)", English + German; flag 16 now reads "Unarmed
+  dynamite". Matches the mod's v0.13.0 QA fix: armed dynamite has its
+  own opt-in bit, and a kick ends its plant. The catalogue comment of
+  the fun section now explains why the `vg_fun_*` sub-cvars are emitted
+  with `set` although the mod registers them `CVAR_ARCHIVE`.
+
 ### Added
 
 - **Fun mode, group A "items & classes"** (mod v0.13.0, `since_version`

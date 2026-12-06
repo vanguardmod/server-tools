@@ -165,6 +165,17 @@ class TestBitmask:
         assert [f["value"] for f in meta["flags"]] == [1, 2, 4, 8, 16]
         assert meta["zero_label"] == "all classes"
 
+    def test_kick_has_the_armed_dynamite_bit(self) -> None:
+        # Mod v0.13.0 QA fix: armed dynamite got its own opt-in bit 64 in
+        # vg_fun_kick (16 = unarmed only), so 127 is valid, 63 does not
+        # include armed dynamite, and 128 is unknown.
+        meta = m.CVARS["vg_fun_kick"]
+        assert [f["value"] for f in meta["flags"]] == [1, 2, 4, 8, 16, 32, 64]
+        assert "Armed dynamite" in meta["flags"][-1]["label"]
+        assert m.validate({"vg_fun": 1, "vg_fun_kick": 127}) == []
+        issues = m.validate({"vg_fun": 1, "vg_fun_kick": 128})
+        assert any("unknown bit(s) 128" in i for i in issues)
+
     @pytest.mark.parametrize("value", [0, 1, 3, 7, "5"])
     def test_known_bits_are_valid(self, value: object) -> None:
         # sv_protect knows 1, 2, 4.
