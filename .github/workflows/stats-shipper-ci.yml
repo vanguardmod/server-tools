@@ -1,0 +1,55 @@
+# ============================================================================
+# stats-shipper — Continuous Integration
+# ============================================================================
+# gofmt + go vet + go test (race detector) for the games.log → website
+# match shipper, plus a static cross build for both release targets so a
+# change that breaks linux/arm64 is caught before a tag. Path filter: only
+# stats-shipper/** and this file; other tools in the monorepo are separate.
+# ============================================================================
+
+name: stats-shipper CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'stats-shipper/**'
+      - '.github/workflows/stats-shipper-ci.yml'
+  pull_request:
+    paths:
+      - 'stats-shipper/**'
+      - '.github/workflows/stats-shipper-ci.yml'
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: stats-shipper
+    shell: bash
+
+jobs:
+  test:
+    name: Test (Go)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: stats-shipper/go.mod
+      - name: gofmt
+        run: |
+          out="$(gofmt -l .)"
+          if [ -n "$out" ]; then echo "not gofmt-formatted:"; echo "$out"; exit 1; fi
+      - name: go vet
+        run: go vet ./...
+      - name: go test
+        run: go test -race -count=1 ./...
+      - name: Cross build (linux amd64 + arm64, static)
+        run: |
+          ver="$(cat VERSION)"
+          for arch in amd64 arm64; do
+            CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -trimpath \
+              -ldflags "-s -w -X main.version=${ver#v}" -o /tmp/shipper-$arch .
+            file /tmp/shipper-$arch
+          done
+          /tmp/shipper-amd64 -version

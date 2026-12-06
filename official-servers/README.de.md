@@ -50,7 +50,8 @@ official-servers/
 ├── scripts/run.sh              startet eine Instanz (systemd ExecStart)
 ├── scripts/check-secrets.sh    verweigert den Start, solange Platzhalter/schwache Passwörter da sind
 ├── scripts/update.sh           alle stoppen, vanguard-update, alle starten
-├── systemd/                    vanguard-official@.service, .target, /etc/default-Datei
+├── systemd/                    vanguard-official@.service, .target, /etc/default-Datei,
+│                               vanguard-stats@.service (Match-Statistik-Shipper, optional)
 ├── logrotate/vanguard-official
 ├── tools/build-configs.sh      profile.cfg neu erzeugen (braucht den Config Builder)
 ├── tools/render_profile.py     Helfer: rendert eine Profildatei mit dem Config-Builder-CLI
@@ -537,6 +538,57 @@ grep -E '^[0-9a-f]{64}  [A-Za-z0-9_+-][A-Za-z0-9_.+-]*\.pk3$' maps.txt.new |
   done
 rm -f maps.txt.new
 ```
+
+## Match-Statistiken (stats-shipper)
+
+Der [stats-shipper](../stats-shipper/README.de.md) schickt jedes beendete
+Match aus `games.log` an vanguardmod.com (Fun-Rangliste, Spielerprofile,
+die Karten der offiziellen Server auf der Startseite). Er liest nur das
+Log; der Spielserver wartet nie auf ihn.
+
+1. Auf der Website im Server-Admin-Bereich den Server öffnen →
+   **API-Schlüssel** → **Schlüssel erstellen** mit der Fähigkeit
+   **`matches.submit`**. Der Server muss verifiziert sein (siehe „Auf der
+   Website eintragen“ oben).
+2. Das Programm (statisch, ohne Abhängigkeiten) von den
+   [Releases](https://github.com/vanguardmod/server-tools/releases)
+   (`stats-shipper-v*`) installieren und gegen `SHA256SUMS` prüfen:
+
+   ```bash
+   V=v0.1.0; A=x86_64   # oder aarch64
+   cd /tmp && curl -fsSLO "https://github.com/vanguardmod/server-tools/releases/download/stats-shipper-$V/vanguard-stats-shipper-linux-$A" \
+     -fsSLO "https://github.com/vanguardmod/server-tools/releases/download/stats-shipper-$V/SHA256SUMS" &&
+     sha256sum -c --ignore-missing SHA256SUMS &&
+     sudo install -m 0755 "vanguard-stats-shipper-linux-$A" /usr/local/bin/vanguard-stats-shipper
+   ```
+
+3. Den Schlüssel nur für root lesbar ablegen, eine Datei pro Instanz,
+   und die Unit einschalten:
+
+   ```bash
+   sudo install -d -m 0755 /etc/vanguard-official
+   sudo sh -c 'umask 077; cat > /etc/vanguard-official/fun.stats-key'   # vgm_…-Schlüssel einfügen, dann Strg-D
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now vanguard-stats@fun
+   journalctl -u vanguard-stats@fun -f
+   ```
+
+`vanguard-stats@<instanz>.service` (von `install.sh` installiert) hängt an
+`vanguard-official@<instanz>.service`: Die Unit startet nach dem Server,
+stoppt mit ihm und startet mit ihm neu. Ohne Schlüsseldatei startet sie gar
+nicht. Der Schlüssel kommt als systemd-Credential (`LoadCredential`) zum
+Prozess und steht deshalb nie in einer Kommandozeile oder in der Umgebung.
+Leseposition und noch nicht gesendete Matches liegen in
+`<root>/<instanz>/.stats-shipper/`; ein Ausfall der Website kostet nichts.
+`VG_STATS_URL` in `/etc/default/vanguard-official` ändert die Website
+(Standard `https://vanguardmod.com`).
+
+Was gesendet wird: Map, Modus, Spieltyp, Zeiten, Punkte, Gewinner und pro
+Spieler der GUID-**Hash** (SHA-256 der cl_guid, so wie die Mod ihn
+loggt), Name, Team, Kills, Tode, XP, Spielzeit,
+Schüsse/Treffer/Kopftreffer/Schaden und Hundemarken. Nie die rohe
+cl_guid, nie eine IP. Details:
+[stats-shipper README](../stats-shipper/README.de.md#was-gesendet-wird).
 
 ## Dateien wiederverwenden (andere Launcher)
 

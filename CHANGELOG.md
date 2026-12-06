@@ -16,12 +16,20 @@ changelog, not here:**
 | config-builder | [config-builder/CHANGELOG.md](config-builder/CHANGELOG.md) |
 | updater (`vanguard-update`) | [updater/CHANGELOG.md](updater/CHANGELOG.md) |
 | official-servers | [official-servers/CHANGELOG.md](official-servers/CHANGELOG.md) |
+| stats-shipper | [stats-shipper/CHANGELOG.md](stats-shipper/CHANGELOG.md) |
 
 Every change adds a line under `[Unreleased]` in the matching
 changelog; when a batch of repository-level changes is done, the
 section here is renamed to the date.
 
 ## [Unreleased]
+
+### Added
+
+- New tool `stats-shipper/` (match stats from `games.log` to
+  vanguardmod.com) with its own CI and release workflows
+  (`stats-shipper-ci.yml`, `stats-shipper-release.yml`, tags
+  `stats-shipper-v*`); README row.
 
 ### Changed
 

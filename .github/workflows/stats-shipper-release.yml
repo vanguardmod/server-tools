@@ -1,0 +1,69 @@
+# ============================================================================
+# stats-shipper — Release
+# ============================================================================
+# Tag `stats-shipper-vX.Y.Z` → GitHub Release with two static binaries and
+# their checksums:
+#
+#   vanguard-stats-shipper-linux-x86_64
+#   vanguard-stats-shipper-linux-aarch64
+#   SHA256SUMS
+#
+# Why only Linux x86_64/aarch64: the shipper runs next to etlded on game
+# servers (Pterodactyl image amd64+arm64, systemd hosts). CGO_ENABLED=0
+# makes the binaries static (no glibc requirement), so one file runs on
+# every distribution. The Pterodactyl image downloads the asset of a
+# pinned version and checks it against SHA256SUMS, so asset names and the
+# checksum file format are a contract with vanguardmod/pterodactyl.
+#
+# Release flow: bump stats-shipper/VERSION + CHANGELOG.md on main, wait for
+# CI, then `git tag -a stats-shipper-vX.Y.Z -m … && git push origin <tag>`.
+# The tag must match VERSION (checked below).
+# ============================================================================
+
+name: stats-shipper Release
+
+on:
+  push:
+    tags: ['stats-shipper-v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: stats-shipper
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: stats-shipper/go.mod
+      - name: Tag matches VERSION
+        run: |
+          tag="${GITHUB_REF_NAME#stats-shipper-}"
+          [ "$tag" = "$(cat VERSION)" ] || { echo "tag $tag != VERSION $(cat VERSION)"; exit 1; }
+      - name: Test
+        run: go test -count=1 ./...
+      - name: Build
+        run: |
+          mkdir -p dist
+          ver="$(cat VERSION)"
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-s -w -X main.version=${ver#v}" -o dist/vanguard-stats-shipper-linux-x86_64 .
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags "-s -w -X main.version=${ver#v}" -o dist/vanguard-stats-shipper-linux-aarch64 .
+          (cd dist && sha256sum vanguard-stats-shipper-linux-* > SHA256SUMS && cat SHA256SUMS)
+      - name: Release notes from CHANGELOG
+        run: |
+          ver="$(cat VERSION)"
+          awk -v v="${ver#v}" '$0 ~ "^## \\[" v "\\]" {on=1; next} /^## \[/ {if (on) exit} on' CHANGELOG.md > dist/notes.md
+          [ -s dist/notes.md ] || echo "See stats-shipper/CHANGELOG.md" > dist/notes.md
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --title "stats-shipper $(cat VERSION)" \
+            --notes-file dist/notes.md \
+            dist/vanguard-stats-shipper-linux-x86_64 dist/vanguard-stats-shipper-linux-aarch64 dist/SHA256SUMS
