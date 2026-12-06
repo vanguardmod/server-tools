@@ -1,6 +1,6 @@
 {
-  "mod_ref": "feat/xpsave-sqlite-lua",
-  "commit": "",
+  "mod_ref": "v0.15.0",
+  "commit": "13b292a52b6b6cfd6ea517b97a4c626b308d7ae6",
   "cvars": {
     "db_mode": {
       "status": "no_effect",
