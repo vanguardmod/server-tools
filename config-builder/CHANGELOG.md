@@ -9,6 +9,10 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+## [0.11.0] — 2026-12-06
+
+Cvar database for mod v0.15.0 (released 2026-12-06).
+
 ### Added
 
 - **Hide 'n Seek (mod v0.16.0).** The catalogue knows the 29
