@@ -10,6 +10,7 @@ and is versioned and released independently using a tag-prefix convention.
 | Tool | Latest release | Description |
 |---|---|---|
 | [config-builder](config-builder/) | [v0.5.0](https://github.com/vanguardmod/server-tools/releases/tag/config-builder-v0.5.0) | Desktop GUI + CLI to generate and validate VanguardMod `server.cfg` files (profiles cup / public / scrim, YAML cvar database, cross-cvar checks; covers VanguardMod up to v0.8.1 incl. vg_fun, WolfGuard cvars and `vanguard_cup_cvarrules`) |
+| [official-servers](official-servers/) | not released (run from `main`) | Ready configuration of the three official VanguardMod servers (Cup, Fun, Insanity/War): profiles, map rotations, per-map fun overrides, Omni-bot settings, admin levels, systemd units, placeholder check; [README](official-servers/README.md) / [Deutsch](official-servers/README.de.md) |
 | [updater](updater/) | not released yet (run from `main`) | `vanguard-update`: checks for and installs VanguardMod server updates from GitHub releases, with SHA-256 verification, backup and rollback |
 
 Future tools will be added here as they appear.

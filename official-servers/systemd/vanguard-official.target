@@ -1,0 +1,13 @@
+# =============================================================================
+# vanguard-official.target — groups all official server instances
+# -----------------------------------------------------------------------------
+# Instances are WantedBy this target and PartOf it, so
+#   systemctl start|stop|restart vanguard-official.target
+# acts on every enabled instance at once (update.sh, reboots).
+# =============================================================================
+
+[Unit]
+Description=VanguardMod official servers (all instances)
+
+[Install]
+WantedBy=multi-user.target

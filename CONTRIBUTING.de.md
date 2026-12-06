@@ -31,7 +31,12 @@ Config Builder aus dem Quellcode starten: `pip install -e .` in
 `vanguard-config-builder --help` (CLI); siehe seine
 [README](config-builder/README.de.md). Der Updater ist eine einzelne
 Datei nur mit Standardbibliothek (`updater/vanguard_update.py`), seine
-Tests greifen nie aufs Netz zu.
+Tests greifen nie aufs Netz zu. `official-servers/` besteht aus Shell-
+und Konfigurationsdateien: `official-servers/tests/run_tests.sh`
+ausführen (mit installiertem Config Builder, damit die erzeugten
+`profile.cfg`-Dateien verglichen werden); nach einer Profiländerung in
+`official-servers/profiles/` `official-servers/tools/build-configs.sh`
+ausführen und das Ergebnis committen.
 
 ## Regeln für dieses Repository
 

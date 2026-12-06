@@ -1,0 +1,48 @@
+# =============================================================================
+# vanguard-official@.service — one VanguardMod official server per instance
+# -----------------------------------------------------------------------------
+# Template unit: vanguard-official@cup, @fun, @insanity. install.sh fills the
+# @...@ placeholders and writes it to /etc/systemd/system/.
+#   systemctl enable --now vanguard-official.target vanguard-official@cup
+#   journalctl -u vanguard-official@cup -f      (server console output)
+# The ports (27960/27961/27962 UDP) come from <instance>/instance.env.
+# =============================================================================
+
+[Unit]
+Description=VanguardMod official server (%i)
+Documentation=https://github.com/vanguardmod/server-tools/tree/main/official-servers
+After=network-online.target
+Wants=network-online.target
+# `systemctl stop|restart vanguard-official.target` reaches every instance
+# (update.sh uses that to stop all servers sharing one ETLegacy install).
+PartOf=vanguard-official.target
+
+[Service]
+Type=simple
+User=@USER@
+Group=@USER@
+EnvironmentFile=-/etc/default/vanguard-official
+ExecStart=@PKG_DIR@/scripts/run.sh %i
+# A crash restarts the server after 10 s; 78 = run.sh refused to start
+# (CHANGE_ME placeholders, missing files): retrying cannot fix that.
+Restart=on-failure
+RestartSec=10
+RestartPreventExitStatus=78
+# etlded shuts down cleanly on SIGTERM (drops clients, closes logs).
+TimeoutStopSec=20
+
+# Hardening: the server only writes its own instance directory; the
+# ETLegacy install and this package are read-only for it.
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+ReadWritePaths=@ROOT@/%i
+
+[Install]
+WantedBy=vanguard-official.target

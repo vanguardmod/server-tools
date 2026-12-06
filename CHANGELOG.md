@@ -15,6 +15,7 @@ changelog, not here:**
 |---|---|
 | config-builder | [config-builder/CHANGELOG.md](config-builder/CHANGELOG.md) |
 | updater (`vanguard-update`) | [updater/CHANGELOG.md](updater/CHANGELOG.md) |
+| official-servers | [official-servers/CHANGELOG.md](official-servers/CHANGELOG.md) |
 
 Every change adds a line under `[Unreleased]` in the matching
 changelog; when a batch of repository-level changes is done, the
@@ -31,6 +32,10 @@ section here is renamed to the date.
   its changelog).
 
 ### Added
+
+- `official-servers/`: configuration package for the official
+  VanguardMod servers, with its own CI workflow
+  `official-servers-ci.yml` (see its changelog).
 
 - This repository-level changelog, `CONTRIBUTING.md` and
   `CONTRIBUTING.de.md` (build, lint and test per tool, changelog and

@@ -1,0 +1,33 @@
+# Changelog — official-servers
+
+All notable changes to the official VanguardMod server package are
+documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Not released as a tool archive yet: hosts use a checkout of `main`
+(README "Install"); `VERSION` names the package state.
+
+## [Unreleased]
+
+### Added
+
+- Package for the three official servers, systemd variant: Official Cup
+  (27960, 6v6 stopwatch, cup rules, no bots), Official Fun (27961, popular
+  fun features, Omni-bots up to 12 players) and Official Insanity/War
+  (27962, per-map weapon wars and insanity switches via
+  `maps/<map>.vgfun`, Omni-bots up to 10 players); rotation of the six
+  stock W:ET maps.
+- Profiles `official-cup` / `official-fun` / `official-insanity` in the
+  config builder's format, rendered and validated by
+  `tools/build-configs.sh` (`tools/render_profile.py`); they set
+  `g_customConfig ""` because ETLegacy's `defaultpublic.config`
+  otherwise undoes server.cfg values at every map load (class limits,
+  warmup, friendly fire).
+- `install.sh` (instance layout, systemd template unit + target,
+  logrotate, `/etc/default` file; never overwrites secrets, `local.cfg`,
+  `instance.env`, admin levels), `run.sh` (one instance, private
+  Omni-bot copy per bot instance), `check-secrets.sh` (refuses to start
+  with `CHANGE_ME` placeholders or weak/reused passwords, exit 78),
+  `update.sh` (stop all, `vanguard-update`, start all).
+- Admin levels file (mod defaults + `bot` for level 3), README in
+  English and German (requirements, install, secrets, website
+  registration and "Official" flag, updates, reuse by other launchers),
+  offline tests and CI workflow `official-servers-ci.yml`.

@@ -1,0 +1,62 @@
+# ============================================================================
+# official-servers — Continuous Integration
+# ============================================================================
+# Offline checks of the official server package (official-servers/):
+# shellcheck + bash syntax, the generated profile.cfg files match their
+# profiles (rendered with the config builder from this same commit), the
+# shipped package refuses to start with CHANGE_ME placeholders, the secret
+# rules, the insanity sidecars only use map-settable keys, and install.sh
+# renders the systemd/logrotate templates. See official-servers/tests/.
+#
+# Path filter: official-servers/**, this workflow, and the config builder's
+# cvar catalogue / bundled profiles / CLI, because the official profiles
+# extend the bundled cup/public presets and are validated against the
+# catalogue: a change there can make a committed profile.cfg stale.
+# No game server is started here (that needs the W:ET assets).
+# ============================================================================
+
+name: official-servers CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'official-servers/**'
+      - 'config-builder/src/vanguard_config_builder/data/**'
+      - 'config-builder/src/vanguard_config_builder/cli.py'
+      - 'config-builder/src/vanguard_config_builder/core/**'
+      - '.github/workflows/official-servers-ci.yml'
+  pull_request:
+    paths:
+      - 'official-servers/**'
+      - 'config-builder/src/vanguard_config_builder/data/**'
+      - 'config-builder/src/vanguard_config_builder/cli.py'
+      - 'config-builder/src/vanguard_config_builder/core/**'
+      - '.github/workflows/official-servers-ci.yml'
+  workflow_dispatch:
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test:
+    name: Package tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install the config builder from this commit (renders the profiles)
+        run: pip install ./config-builder
+      - name: Install shellcheck
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+      - name: Compile the render helper
+        run: python -m py_compile official-servers/tools/render_profile.py
+      - name: Run the package tests (profile check required)
+        env:
+          VG_REQUIRE_CB: '1'
+          VG_PYTHON: python
+        run: official-servers/tests/run_tests.sh

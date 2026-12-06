@@ -1,0 +1,23 @@
+# =============================================================================
+# logrotate for the VanguardMod official servers (install.sh fills @...@)
+# -----------------------------------------------------------------------------
+# games.log (stats + admins), vg_admin.log (admin actions) and the
+# Omni-bot logs grow forever otherwise. copytruncate because etlded keeps
+# the files open and has no "reopen logs" signal; the few lines written
+# during the copy may be lost, acceptable for these logs. The server
+# console itself goes to journald (journalctl -u vanguard-official@cup).
+# =============================================================================
+
+@ROOT@/*/vanguard/games.log
+@ROOT@/*/vanguard/vg_admin.log
+@ROOT@/*/omni-bot/et/logs/*.log
+{
+    weekly
+    rotate 8
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+    su @USER@ @USER@
+}
