@@ -1,9 +1,14 @@
 # ============================================================================
 # config-builder — Release
 # ============================================================================
-# Builds standalone single-file executables for every supported platform
-# (recipe: config-builder/packaging/vanguard-config-builder.spec; Windows x64
-# also gets a faster-starting one-folder build as a .zip asset, since 0.6.1)
+# Builds standalone single-file executables for every supported platform.
+# Since 0.10.0 the tool is a Go program: a Fyne GUI build where Fyne can
+# be built (Linux x64/ARM64, Windows x64, macOS) and a static CLI-only
+# build elsewhere (Linux x86/ARMv7, Windows x86/ARM64) - same asset names,
+# the release table marks the CLI-only ones. Tags up to 0.9.x keep their
+# PyInstaller recipe (config-builder/packaging/vanguard-config-builder.spec;
+# Windows x64 also got a one-folder .zip) when they are backfilled - the
+# build workflow picks the recipe from the checked-out source.
 # and attaches them to a GitHub Release (draft) whenever a tag matching
 # `config-builder-v*` is pushed.
 #
@@ -13,21 +18,26 @@
 #
 # Platforms (asset name: vanguard-config-builder-<id>-<version>[.exe]):
 #
-#   id             runner              how                       required?
-#   linux-x64      ubuntu-22.04        native                    REQUIRED
-#   windows-x64    windows-latest      native                    REQUIRED
-#   linux-arm64    ubuntu-22.04-arm    native                    optional
-#   linux-x86      ubuntu-24.04        docker linux/386          optional
-#   linux-armv7    ubuntu-24.04        docker linux/arm/v7+QEMU  optional
-#   windows-x86    windows-latest      native, 32-bit Python     optional
-#   windows-arm64  windows-11-arm      native                    optional
-#   macos-arm64    macos-latest        native (Apple Silicon)    optional
-#   macos-x64      macos-15-intel      native (Intel)            optional
+#   id             runner              Go (0.10.0+)           PyInstaller (<=0.9)       required?
+#   linux-x64      ubuntu-22.04        GUI                    native                    REQUIRED
+#   windows-x64    windows-latest      GUI                    native                    REQUIRED
+#   linux-arm64    ubuntu-22.04-arm    GUI                    native                    optional
+#   linux-x86      ubuntu-24.04        CLI only (GOARCH=386)  docker linux/386          optional
+#   linux-armv7    ubuntu-24.04        CLI only (GOARM=7)     docker linux/arm/v7+QEMU  optional
+#   windows-x86    windows-latest      CLI only (GOARCH=386)  native, 32-bit Python     optional
+#   windows-arm64  windows-11-arm      CLI only               native                    optional
+#   macos-arm64    macos-latest        GUI                    native (Apple Silicon)    optional
+#   macos-x64      macos-15-intel      GUI                    native (Intel)            optional
 #
-#   Linux x64/arm64 build on Ubuntu 22.04 on purpose: a PyInstaller
-#   binary needs a glibc at least as new as the build machine's, and
-#   22.04 (glibc 2.35) keeps Ubuntu 22.04 / Debian 12 servers supported.
-#   The docker builds use Debian 12 (glibc 2.36).
+#   Linux x64/arm64 build on Ubuntu 22.04 on purpose: the GUI binary
+#   (like the PyInstaller one before) needs a glibc at least as new as
+#   the build machine's, and 22.04 (glibc 2.35) keeps Ubuntu 22.04 /
+#   Debian 12 supported. The CLI-only builds are static (no glibc needed).
+#   Why CLI only on four platforms: Fyne needs cgo + an OpenGL/windowing
+#   C toolchain for the TARGET; Linux i386/armv7 have no GitHub runner
+#   (cross C toolchains + target GL libraries would be needed), Windows
+#   ARM64 needs llvm-mingw, and 32-bit Windows a MinGW i686 toolchain.
+#   Those are server / niche targets where the CLI is what is used.
 #
 # Why "required" vs "optional"?
 #   GitHub-hosted macOS (and to a lesser degree ARM) runners are sometimes
@@ -146,20 +156,25 @@ jobs:
           # config-builder-build.yml; `required` decides the group.
           # Keep the ids in sync with PLATFORMS in
           # .github/scripts/config-builder-sync-release.sh.
+          # go_gui / go_arch / go_arm are the Go recipe (0.10.0+, see
+          # config-builder-build.yml): go_gui=false = CLI-only static
+          # build, cross-compiled for go_arch when set. kind /
+          # python_arch / docker_platform only matter when an old
+          # (PyInstaller) tag is backfilled.
           # Timeouts: native/i386 builds take 1-5 min; armv7 under QEMU
           # took ~6 min in the first test run - 60 leaves ample headroom
           # without letting a hung emulator burn an hour more.
           PLATFORMS_JSON: |
             [
-              {"id": "linux-x64",     "runner": "ubuntu-22.04",     "kind": "native", "required": true,  "timeout": 30},
-              {"id": "windows-x64",   "runner": "windows-latest",   "kind": "native", "required": true,  "timeout": 30, "binary_ext": ".exe"},
-              {"id": "linux-arm64",   "runner": "ubuntu-22.04-arm", "kind": "native", "required": false, "timeout": 30},
-              {"id": "linux-x86",     "runner": "ubuntu-24.04",     "kind": "docker", "required": false, "timeout": 45, "docker_platform": "linux/386"},
-              {"id": "linux-armv7",   "runner": "ubuntu-24.04",     "kind": "docker", "required": false, "timeout": 60, "docker_platform": "linux/arm/v7"},
-              {"id": "windows-x86",   "runner": "windows-latest",   "kind": "native", "required": false, "timeout": 30, "binary_ext": ".exe", "python_arch": "x86"},
-              {"id": "windows-arm64", "runner": "windows-11-arm",   "kind": "native", "required": false, "timeout": 30, "binary_ext": ".exe", "python_arch": "arm64"},
-              {"id": "macos-arm64",   "runner": "macos-latest",     "kind": "native", "required": false, "timeout": 30},
-              {"id": "macos-x64",     "runner": "macos-15-intel",   "kind": "native", "required": false, "timeout": 30}
+              {"id": "linux-x64",     "runner": "ubuntu-22.04",     "kind": "native", "required": true,  "timeout": 30, "go_gui": true},
+              {"id": "windows-x64",   "runner": "windows-latest",   "kind": "native", "required": true,  "timeout": 30, "go_gui": true,  "binary_ext": ".exe"},
+              {"id": "linux-arm64",   "runner": "ubuntu-22.04-arm", "kind": "native", "required": false, "timeout": 30, "go_gui": true},
+              {"id": "linux-x86",     "runner": "ubuntu-24.04",     "kind": "docker", "required": false, "timeout": 45, "go_gui": false, "go_arch": "386", "docker_platform": "linux/386"},
+              {"id": "linux-armv7",   "runner": "ubuntu-24.04",     "kind": "docker", "required": false, "timeout": 60, "go_gui": false, "go_arch": "arm", "go_arm": "7", "docker_platform": "linux/arm/v7"},
+              {"id": "windows-x86",   "runner": "windows-latest",   "kind": "native", "required": false, "timeout": 30, "go_gui": false, "go_arch": "386", "binary_ext": ".exe", "python_arch": "x86"},
+              {"id": "windows-arm64", "runner": "windows-11-arm",   "kind": "native", "required": false, "timeout": 30, "go_gui": false, "binary_ext": ".exe", "python_arch": "arm64"},
+              {"id": "macos-arm64",   "runner": "macos-latest",     "kind": "native", "required": false, "timeout": 30, "go_gui": true},
+              {"id": "macos-x64",     "runner": "macos-15-intel",   "kind": "native", "required": false, "timeout": 30, "go_gui": true}
             ]
         run: |
           set -euo pipefail
@@ -260,6 +275,9 @@ jobs:
       runner: ${{ matrix.runner }}
       kind: ${{ matrix.kind }}
       python_arch: ${{ matrix.python_arch || '' }}
+      go_gui: ${{ matrix.go_gui }}
+      go_arch: ${{ matrix.go_arch || '' }}
+      go_arm: ${{ matrix.go_arm || '' }}
       docker_platform: ${{ matrix.docker_platform || '' }}
       binary_ext: ${{ matrix.binary_ext || '' }}
       timeout: ${{ matrix.timeout }}
@@ -284,6 +302,9 @@ jobs:
       runner: ${{ matrix.runner }}
       kind: ${{ matrix.kind }}
       python_arch: ${{ matrix.python_arch || '' }}
+      go_gui: ${{ matrix.go_gui }}
+      go_arch: ${{ matrix.go_arch || '' }}
+      go_arm: ${{ matrix.go_arm || '' }}
       docker_platform: ${{ matrix.docker_platform || '' }}
       binary_ext: ${{ matrix.binary_ext || '' }}
       timeout: ${{ matrix.timeout }}

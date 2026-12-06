@@ -24,6 +24,18 @@
 #            armv7). i386 runs natively on the x64 host; armv7 runs under
 #            QEMU user-mode emulation (slow, hence the bigger timeout).
 #
+# Two build RECIPES, picked per run from the checked-out source:
+#   go      — since 0.10.0 the tool is a Go program (Fyne GUI). Chosen
+#             when the ref has config-builder/cmd/vanguard-config-builder/
+#             main.go. GUI builds (go_gui=true) need cgo + OpenGL headers
+#             and run natively on their runner; CLI-only builds (go_gui=
+#             false: Linux i386/armv7, Windows x86/ARM64) are static,
+#             CGO_ENABLED=0 binaries without the GUI (cross-compiled with
+#             go_arch/go_arm where the runner differs). Same asset names.
+#   python  — the PyInstaller recipe of releases up to 0.9.x, kept so a
+#             backfill of an OLD tag still builds that tag's own way.
+#             `kind` (native / docker) only matters for this recipe.
+#
 # Every leg ends with a smoke test of the FINISHED binary (`--version`
 # plus a real `generate` run that has to read the bundled cvars.yaml and
 # profiles) so a binary that builds but cannot start never gets uploaded.
@@ -62,6 +74,21 @@ on:
         required: false
         type: string
         default: ''
+      go_gui:
+        description: 'Go recipe: true = Fyne GUI build (cgo, native runner), false = CLI-only static build'
+        required: false
+        type: boolean
+        default: true
+      go_arch:
+        description: 'Go recipe: GOARCH to cross-compile a CLI-only build for (empty = runner architecture)'
+        required: false
+        type: string
+        default: ''
+      go_arm:
+        description: 'Go recipe: GOARM for go_arch=arm (e.g. 7)'
+        required: false
+        type: string
+        default: ''
       timeout:
         description: 'Job timeout in minutes (armv7 under QEMU needs much longer)'
         required: false
@@ -83,6 +110,9 @@ on:
 # ALL our targets, including 32-bit Windows and Windows on ARM.
 env:
   PYTHON_VERSION: '3.12'
+  # Go recipe: same Go for every platform (the version the go-core CI
+  # tests with).
+  GO_VERSION: '1.27.x'
 
 defaults:
   run:
@@ -112,11 +142,107 @@ jobs:
           # source as the binaries already attached to it.
           ref: ${{ inputs.ref }}
 
+      - name: Pick the build recipe (go / python)
+        # The source decides, not the workflow: a ref with the Go entry
+        # point is built with Go, an older tag with PyInstaller. So the
+        # same workflow can release 0.10.0+ and still backfill 0.9.x.
+        run: |
+          if [[ -f cmd/vanguard-config-builder/main.go ]]; then
+            echo "RECIPE=go" >> "$GITHUB_ENV"
+          else
+            echo "RECIPE=python" >> "$GITHUB_ENV"
+          fi
+
+      # ==================================================================
+      # Go recipe (0.10.0+)
+      # ==================================================================
+      - name: Set up Go
+        if: env.RECIPE == 'go'
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: config-builder/go.sum
+
+      - name: Install GUI build dependencies (Go, Linux GUI)
+        if: env.RECIPE == 'go' && inputs.go_gui && runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          # Fyne's documented Linux build deps (GLFW: X11 + OpenGL).
+          sudo apt-get install -y -qq --no-install-recommends libgl1-mesa-dev xorg-dev >/dev/null
+
+      - name: Windows exe icon + version resource (Go)
+        if: env.RECIPE == 'go' && runner.os == 'Windows'
+        # .syso for every Windows architecture; the linker takes the one
+        # matching GOARCH (see the script for what goes into it).
+        run: bash ../.github/scripts/config-builder-winres.sh
+
+      - name: Build binary (Go)
+        if: env.RECIPE == 'go'
+        env:
+          GO_GUI: ${{ inputs.go_gui }}
+          GO_ARCH: ${{ inputs.go_arch }}
+          GO_ARM: ${{ inputs.go_arm }}
+          # macOS: run on macOS 11+ instead of only the runner's version.
+          MACOSX_DEPLOYMENT_TARGET: '11.0'
+        run: |
+          set -euo pipefail
+          LDFLAGS="-s -w"
+          if [[ "$GO_GUI" == "true" ]]; then
+            # GUI: cgo for Fyne; the build tag "cgo" switches the GUI in
+            # (cmd/vanguard-config-builder/gui_enabled.go).
+            export CGO_ENABLED=1
+            TAGS=""
+            # No console window behind the GUI on Windows (same as the
+            # PyInstaller --windowed exe it replaces).
+            [[ "${{ runner.os }}" == "Windows" ]] && LDFLAGS="$LDFLAGS -H=windowsgui"
+          else
+            # CLI-only: static, no C toolchain, no GUI. A console program
+            # on Windows (it is used from cmd / PowerShell).
+            export CGO_ENABLED=0
+            TAGS="nogui"
+          fi
+          [[ -n "$GO_ARCH" ]] && export GOARCH="$GO_ARCH"
+          [[ -n "$GO_ARM" ]] && export GOARM="$GO_ARM"
+          go version
+          go env GOOS GOARCH CGO_ENABLED
+          go build -trimpath -tags "$TAGS" -ldflags "$LDFLAGS" \
+            -o "dist/vanguard-config-builder${{ inputs.binary_ext }}" ./cmd/vanguard-config-builder
+          ls -l dist
+
+      - name: Set up QEMU user mode (Go, armv7 smoke test)
+        if: env.RECIPE == 'go' && inputs.go_arch == 'arm'
+        run: sudo apt-get install -y -qq --no-install-recommends qemu-user-static >/dev/null
+
+      - name: Smoke-test the binary (Go)
+        if: env.RECIPE == 'go'
+        run: |
+          BIN="./dist/vanguard-config-builder${{ inputs.binary_ext }}"
+          # A cross-built armv7 binary runs under QEMU user mode (static
+          # binary, so no target userland is needed); i386 runs natively.
+          RUN=()
+          [[ "${{ inputs.go_arch }}" == "arm" ]] && RUN=(qemu-arm-static)
+          "${RUN[@]}" "$BIN" --version || { echo "::error::binary does not start"; exit 1; }
+          # A real headless run: reads the embedded cvars.yaml + profiles.
+          "${RUN[@]}" "$BIN" generate --profile cup -o smoke.cfg
+          test -s smoke.cfg || { echo "::error::generate wrote no config"; exit 1; }
+          head -n 5 smoke.cfg
+          # German catalogue embedded? ("Cup / Turnier" only exists in
+          # de.yaml.) Skipped for the windowed Windows GUI exe, whose
+          # stdout may be detached.
+          if [[ "${{ runner.os }}" != "Windows" || "${{ inputs.go_gui }}" != "true" ]]; then
+            "${RUN[@]}" "$BIN" --lang de list-profiles | grep -q "Cup / Turnier" \
+              || { echo "::error::German locale catalogue missing"; exit 1; }
+          fi
+          echo "smoke test OK"
+
+      # ==================================================================
+      # Python recipe (PyInstaller, releases up to 0.9.x)
+      # ==================================================================
       # ------------------------------------------------------------------
       # native path
       # ------------------------------------------------------------------
       - name: Set up Python (native)
-        if: inputs.kind == 'native'
+        if: env.RECIPE == 'python' && inputs.kind == 'native'
         uses: actions/setup-python@v5
         with:
           python-version: ${{ env.PYTHON_VERSION }}
@@ -125,7 +251,7 @@ jobs:
           architecture: ${{ inputs.python_arch }}
 
       - name: Check tkinter is available (native)
-        if: inputs.kind == 'native'
+        if: env.RECIPE == 'python' && inputs.kind == 'native'
         # The GUI is the main feature of the binary. If the build Python
         # has no working tkinter, PyInstaller silently produces a binary
         # whose CLI works but whose GUI crashes on start — fail early
@@ -136,7 +262,7 @@ jobs:
           python -c "import tkinter; tkinter.Tcl(); print('tkinter OK, Tk', tkinter.TkVersion)"
 
       - name: Build binary (native)
-        if: inputs.kind == 'native'
+        if: env.RECIPE == 'python' && inputs.kind == 'native'
         run: |
           python -m pip install --upgrade pip
           # requirements.txt resolves to `-e .`, so the runtime deps
@@ -168,11 +294,11 @@ jobs:
       - name: Set up QEMU (docker, foreign architecture)
         # i386 code runs natively on the x64 host; only ARM images need
         # the QEMU binfmt handlers.
-        if: inputs.kind == 'docker' && inputs.docker_platform != 'linux/386'
+        if: env.RECIPE == 'python' && inputs.kind == 'docker' && inputs.docker_platform != 'linux/386'
         uses: docker/setup-qemu-action@v3
 
       - name: Build binary (docker)
-        if: inputs.kind == 'docker'
+        if: env.RECIPE == 'python' && inputs.kind == 'docker'
         working-directory: ${{ github.workspace }}
         run: |
           # Official Python image, Debian 12 "bookworm" (glibc 2.36). Its
@@ -221,7 +347,7 @@ jobs:
       # common tail: smoke test (native), stage, upload
       # ------------------------------------------------------------------
       - name: Smoke-test the binary (native)
-        if: inputs.kind == 'native'
+        if: env.RECIPE == 'python' && inputs.kind == 'native'
         run: |
           BIN="./dist/vanguard-config-builder${{ inputs.binary_ext }}"
           # --version proves the frozen interpreter starts at all.

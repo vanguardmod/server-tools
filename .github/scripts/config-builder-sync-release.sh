@@ -59,6 +59,21 @@ PLATFORMS=(
 )
 
 # ---------------------------------------------------------------------------
+# Go releases (0.10.0+): these platforms ship a CLI-only build (no GUI; see
+# config-builder-release.yml for why). The table marks them, and the body
+# of a new release explains it. Older (PyInstaller) releases had the GUI
+# everywhere, so a backfill of such a tag must not mark anything.
+# ---------------------------------------------------------------------------
+GO_SINCE="0.10.0"
+CLI_ONLY_IDS=" linux-x86 linux-armv7 windows-x86 windows-arm64 "
+VBARE="${VERSION#v}"
+VCORE="${VBARE%%-*}"   # 0.10.0-rc1 counts as 0.10.0
+IS_GO=false
+if [[ "$(printf '%s\n%s\n' "$GO_SINCE" "$VCORE" | sort -V | head -n1)" == "$GO_SINCE" ]]; then
+  IS_GO=true
+fi
+
+# ---------------------------------------------------------------------------
 # 1. Make sure the (draft) release exists.
 # ---------------------------------------------------------------------------
 if gh release view "$TAG" >/dev/null 2>&1; then
@@ -66,8 +81,7 @@ if gh release view "$TAG" >/dev/null 2>&1; then
 else
   echo "Release $TAG does not exist - creating draft."
   # Release notes = the matching "## [x.y.z]" block of the CHANGELOG.
-  # The version in the heading has no leading "v".
-  VBARE="${VERSION#v}"
+  # The version in the heading has no leading "v" (VBARE, see above).
   NOTES=$(awk -v ver="$VBARE" '
     /^## \[/ {
       if (capture) exit
@@ -76,6 +90,40 @@ else
     capture { print }
   ' "$CHANGELOG")
   [ -n "$NOTES" ] || NOTES="See CHANGELOG.md for details."
+
+  if [[ "$IS_GO" == true ]]; then
+    USAGE=$(cat <<'USAGE_EOF'
+Download the binary for your platform and run it - one self-contained
+file, nothing to install. On Linux and macOS make it executable first
+(`chmod +x <file>`). The macOS binaries are not notarized: clear the
+download quarantine once with `xattr -d com.apple.quarantine <file>`
+(or allow it under System Settings -> Privacy & Security).
+
+**Linux GUI** (x64 / ARM64): needs glibc 2.35 or newer (Ubuntu 22.04,
+Debian 12 or later) and the usual desktop libraries: OpenGL plus X11
+(`libgl1 libx11-6 libxcursor1 libxrandr2 libxinerama1 libxi6
+libxxf86vm1` on Debian/Ubuntu - present on any desktop install). On a
+server without a desktop, use the subcommands (`generate`, `validate`,
+...), which need none of these.
+
+**CLI only**: the files marked "CLI only" (Linux x86, Linux ARMv7,
+Windows x86, Windows ARM64) are static command-line builds without the
+GUI; they run on any system of that architecture.
+
+See the [config-builder README][1] for full documentation.
+USAGE_EOF
+)
+  else
+    USAGE=$(cat <<'USAGE_EOF'
+Download the binary for your platform and run it. No Python
+installation required. On Linux and macOS make it executable first
+(`chmod +x <file>`). The macOS binaries are not notarized: clear the
+download quarantine once with `xattr -d com.apple.quarantine <file>`
+(or allow it under System Settings -> Privacy & Security). See the
+[config-builder README][1] for full documentation.
+USAGE_EOF
+)
+  fi
 
   # The Downloads table starts as a placeholder between the markers and
   # is filled in by step 3 below — one code path for both cases.
@@ -96,12 +144,7 @@ ${END_MARK}
 
 ## Usage
 
-Download the binary for your platform and run it. No Python
-installation required. On Linux and macOS make it executable first
-(\`chmod +x <file>\`). The macOS binaries are not notarized: clear the
-download quarantine once with \`xattr -d com.apple.quarantine <file>\`
-(or allow it under System Settings -> Privacy & Security). See the
-[config-builder README][1] for full documentation.
+${USAGE}
 
 [1]: https://github.com/vanguardmod/server-tools/blob/main/config-builder/README.md
 EOF
@@ -143,7 +186,11 @@ gh release view "$TAG" --json assets --jq '.assets[].name' > "$WORK/existing.txt
     for name in "vanguard-config-builder-${id}-${VERSION}" \
                 "vanguard-config-builder-${id}-${VERSION}.exe"; do
       if grep -qxF "$name" "$WORK/existing.txt"; then
-        echo "| ${label} | \`${name}\` |"
+        shown="$label"
+        if [[ "$IS_GO" == true && "$CLI_ONLY_IDS" == *" $id "* ]]; then
+          shown="${label} - **CLI only** (no GUI)"
+        fi
+        echo "| ${shown} | \`${name}\` |"
       fi
     done
     # 0.6.1+: Windows x64 also ships a one-folder build as a zip, which
@@ -155,8 +202,13 @@ gh release view "$TAG" --json assets --jq '.assets[].name' > "$WORK/existing.txt
     fi
   done
   echo
-  echo "Platform not listed (or binary missing)? Run from source with"
-  echo "Python 3.10 or newer - see \"Run from source\" in the README."
+  if [[ "$IS_GO" == true ]]; then
+    echo "Platform not listed (or binary missing)? Build from source with"
+    echo "Go - see the README."
+  else
+    echo "Platform not listed (or binary missing)? Run from source with"
+    echo "Python 3.10 or newer - see \"Run from source\" in the README."
+  fi
   echo "$END_MARK"
 } > "$WORK/table.md"
 
