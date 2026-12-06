@@ -116,6 +116,7 @@ func legacyMeta(c *catalog.Cvar) any {
 		"allow_percent":  tbool(c.AllowPercent),
 		"allow_zero":     tbool(c.AllowZero),
 		"format":         optStr(c.Format, c.Format != ""),
+		"color_codes":    tbool(c.ColorCodes),
 		"range":          nil,
 	}
 	if c.Release != nil {

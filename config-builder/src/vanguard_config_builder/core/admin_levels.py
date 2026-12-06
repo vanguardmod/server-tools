@@ -115,6 +115,13 @@ PERMISSIONS: tuple[tuple[str, str], ...] = (
     # "immune"; like them only "*" grants it by default (levels 4 and
     # 5), so the default levels below need no change. A pre-v0.14.0
     # server reports "bot" as an unknown token and ignores it.
+    # Mod v0.14.0 (vanguard#92): weapon wars and insanity switches,
+    # fun mode only; X = crossed swords, N = iNsanity. Same position as
+    # in the mod's table (g_vg_admin_core.c: war, insanity, bot, immune),
+    # so a written flags line lists the names in the mod's order. Only
+    # "*" grants them by default; a pre-v0.14.0 server ignores them.
+    ("war", "X"),
+    ("insanity", "N"),
     ("bot", "I"),
     ("immune", "!"),
 )
@@ -170,6 +177,9 @@ PERMISSION_LABELS: dict[str, str] = {
     "burn": N_("!burn: set a player on fire (fun mode)"),
     "lol": N_("!lol: a player drops live grenades (fun mode)"),
     # v0.14.0 (vanguard#90).
+    # v0.14.0 (vanguard#92), fun mode only.
+    "war": N_("!war: show or set the weapon war (fun mode)"),
+    "insanity": N_("!insanity: list or switch the insanity features: instant spawn, unlimited ammo, cams, ... (fun mode)"),
     "bot": N_("!bot: Omni-bot control (add/kick bots, bot count, difficulty)"),
     "immune": N_("immune: only the console can target this level"),
 }

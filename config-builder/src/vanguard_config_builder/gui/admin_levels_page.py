@@ -48,6 +48,7 @@ from ..core.admin_levels import (
 )
 from ..core.issues import errors_only, sort_by_severity, summarize
 from ..i18n import _
+from .color_preview import ColorPreview
 from .tooltip import Tooltip
 
 # Nav-list id of this page. The leading "__" cannot occur in a
@@ -155,8 +156,12 @@ def build_admin_levels_page(
     # systems read levels that way).
     # Under both columns and wrapped: a greeting can be long, and in the
     # narrow fields column the text was cut off.
-    greeting_preview = ttk.Label(right, foreground="#555", wraplength=200, justify=tk.LEFT)
-    greeting_preview.grid(row=3, column=0, columnspan=2, sticky=tk.W, pady=(4, 0))
+    # 0.10.2: the greeting is drawn in the game's colours ([n]/[l]
+    # filled in); "(no greeting)" stays a plain label (a UI note).
+    greeting_box = ttk.Frame(right)
+    greeting_box.grid(row=3, column=0, columnspan=2, sticky=tk.EW, pady=(4, 0))
+    greeting_preview = ColorPreview(greeting_box, width=30, wrap=True)
+    no_greeting = ttk.Label(greeting_box, text=_("(no greeting)"), foreground="#555")
     letters_label = ttk.Label(right, foreground="#555", wraplength=200, justify=tk.LEFT)
     letters_label.grid(row=4, column=0, columnspan=2, sticky=tk.W, pady=(0, 4))
 
@@ -232,12 +237,17 @@ def build_admin_levels_page(
         """Update the greeting preview and the letters line."""
         lvl = current()
         if lvl is None:
-            greeting_preview.configure(text="")
+            greeting_preview.pack_forget()
+            no_greeting.pack_forget()
             letters_label.configure(text="")
             return
-        shown = format_greeting(lvl.greeting, SAMPLE_PLAYER, lvl.name)
-        greeting_preview.configure(
-            text=_("Preview: {text}").format(text=shown) if lvl.greeting else _("(no greeting)"))
+        if lvl.greeting:
+            no_greeting.pack_forget()
+            greeting_preview.set(format_greeting(lvl.greeting, SAMPLE_PLAYER, lvl.name))
+            greeting_preview.pack(side=tk.TOP, anchor=tk.W, fill=tk.X)
+        else:
+            greeting_preview.pack_forget()
+            no_greeting.pack(side=tk.TOP, anchor=tk.W)
         letters_label.configure(text=_("Letters: {letters}").format(
             letters=letters_of(lvl.permissions()) or "-"))
 

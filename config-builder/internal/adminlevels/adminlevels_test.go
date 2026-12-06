@@ -93,3 +93,34 @@ func TestBotPermissionV014(t *testing.T) {
 		}
 	}
 }
+
+// vanguard#92: war (X) and insanity (N), placed like in the mod's table
+// (war, insanity, bot, immune), "*" only by default.
+func TestWarInsanityPermissionsV014(t *testing.T) {
+	for name, letter := range map[string]string{"war": "X", "insanity": "N"} {
+		for _, in := range [][2]string{{letter, ""}, {"", name}} {
+			p, unknown := ResolvePermissions(in[0], in[1])
+			if !p[name] || len(p) != 1 || len(unknown) != 0 {
+				t.Errorf("%q: perms %v unknown %v", in, p, unknown)
+			}
+		}
+		if PermissionLabels[name] == "" {
+			t.Errorf("%s has no label", name)
+		}
+		if star, _ := ResolvePermissions("*", ""); !star[name] {
+			t.Errorf("* does not grant %s", name)
+		}
+	}
+	n := len(Permissions)
+	if Permissions[n-4] != (Permission{"war", "X"}) || Permissions[n-3] != (Permission{"insanity", "N"}) {
+		t.Errorf("order must be war, insanity, bot, immune: %v", Permissions[n-4:])
+	}
+	for _, lvl := range DefaultLevels() {
+		if strings.Contains(lvl.Letters, "*") || strings.Contains(lvl.Flags, "*") {
+			continue
+		}
+		if p, _ := ResolvePermissions(lvl.Letters, lvl.Flags); p["war"] || p["insanity"] {
+			t.Errorf("level %d grants war/insanity without *", lvl.Level)
+		}
+	}
+}
