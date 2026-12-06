@@ -31,6 +31,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import datetime as _dt
+import difflib
 import io
 import json
 import os
@@ -442,6 +443,14 @@ def main() -> int:
         old = path.read_text(encoding="utf-8") if path.is_file() else None
         if old != content:
             stale.append(name)
+            if args.check:
+                # Show what moved, so a CI failure explains itself
+                # (first 80 diff lines per file are enough to see why).
+                diff = difflib.unified_diff(
+                    (old or "").splitlines(keepends=True), content.splitlines(keepends=True),
+                    f"committed/{name}", f"fresh/{name}",
+                )
+                sys.stderr.writelines(list(diff)[:80])
             if not args.check:
                 path.write_text(content, encoding="utf-8", newline="\n")
     shutil.rmtree(_ISOLATED_HOME, ignore_errors=True)
