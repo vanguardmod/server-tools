@@ -17708,6 +17708,16 @@
       {
        "dict": {
         "value": {
+         "str": "venom"
+        },
+        "label": {
+         "str": "Venom rotary gun, once its weapon assets are installed (mod v0.14.0+)"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
          "str": "off"
         },
         "label": {
@@ -17800,6 +17810,9 @@
       },
       {
        "str": "pistol"
+      },
+      {
+       "str": "venom"
       },
       {
        "str": "off"
@@ -30951,6 +30964,870 @@
    }
   ],
   [
+   "vg_fun_venom",
+   {
+    "dict": {
+     "type": {
+      "str": "enum"
+     },
+     "default": {
+      "str": "0"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Venom rotary gun (available once the weapon assets are installed): who gets it; also via the weapon war venom and the !insanity flag venom"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.14.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": [
+      {
+       "dict": {
+        "value": {
+         "str": "0"
+        },
+        "label": {
+         "str": "Off"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "1"
+        },
+        "label": {
+         "str": "Soldiers' mobile MG becomes the Venom"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "2"
+        },
+        "label": {
+         "str": "Everyone gets the Venom"
+        }
+       }
+      }
+     ],
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "str": "0"
+      },
+      {
+       "str": "1"
+      },
+      {
+       "str": "2"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_venom_spinup",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "600"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Venom: ms from still barrels to full speed; it fires only at full speed (0 = fires at once)"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.14.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "0"
+      },
+      {
+       "int": "3000"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_venom_spindown",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "1000"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Venom: ms from full barrel speed to still after fire is released"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.14.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "100"
+      },
+      {
+       "int": "5000"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_venom_firerate",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "40"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Venom: ms between shots at full barrel speed (40 = 1500 rounds/min; MG42: 50)"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.14.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "25"
+      },
+      {
+       "int": "200"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_venom_damage",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "14"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Venom: damage per bullet (MG42: 18); falls off with distance like an SMG"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.14.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "1"
+      },
+      {
+       "int": "100"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_venom_spread",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "900"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Venom: spread (SMG about 400, undeployed MG42 2500)"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.14.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "0"
+      },
+      {
+       "int": "4000"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_venom_clip",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "150"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Venom: rounds per belt"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.14.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "10"
+      },
+      {
+       "int": "500"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_venom_ammo",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "300"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Venom: reserve rounds at spawn and the most a player carries (at least one belt)"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.14.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "0"
+      },
+      {
+       "int": "999"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_venom_heat",
+   {
+    "dict": {
+     "type": {
+      "str": "bool"
+     },
+     "default": {
+      "int": "1"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Venom: the gun can overheat like the mobile MG42"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.14.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": null
+    }
+   }
+  ],
+  [
+   "vg_fun_venom_heat_time",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "4000"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Venom: ms of continuous fire until it overheats (MG42: 1500)"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.14.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_venom_heat"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "500"
+      },
+      {
+       "int": "20000"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_venom_cooldown",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "800"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Venom: heat ms cooled per second (defaults: fully cool after 5 s)"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.14.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_venom_heat"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "100"
+      },
+      {
+       "int": "10000"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_venom_heat_recovery",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "2500"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Venom: ms the overheated gun stays locked (MG42: 2000)"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.14.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_venom_heat"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "500"
+      },
+      {
+       "int": "10000"
+      }
+     ]
+    }
+   }
+  ],
+  [
    "wg_telemetry",
    {
     "dict": {
@@ -31795,6 +32672,10 @@
   [
    "wg_proof",
    "read-only status cvar (CVAR_ROM), set by the server itself"
+  ],
+  [
+   "vg_fun_venom_available",
+   "read-only (CVAR_ROM): set by the server's Venom asset check at map start; the Venom is available once the weapon assets are installed"
   ],
   [
    "vg_link",
@@ -33218,6 +34099,7 @@
   "MP40 / Thompson (mod v0.14.0+)": "MP40 / Thompson (ab Mod v0.14.0)",
   "Mobile MG42 / Browning (mod v0.14.0+)": "Mobiles MG42 / Browning (ab Mod v0.14.0)",
   "Luger / Colt (mod v0.14.0+)": "Luger / Colt (ab Mod v0.14.0)",
+  "Venom rotary gun, once its weapon assets are installed (mod v0.14.0+)": "Venom-Drehlaufwaffe, sobald ihre Waffen-Assets installiert sind (ab Mod v0.14.0)",
   "Weapon war: everyone spawns with only this weapon plus the knife and the class tools (pliers war: pliers instead of the knife); takes effect at the next spawn": "Waffenkrieg: Alle spawnen nur mit dieser Waffe plus Messer und den Klassenwerkzeugen (Zangenkrieg: Zange statt Messer); gilt ab dem nächsten Spawn",
   "Weapon war: seconds between refills of the war weapon (0 = the mode's default: off for firearms, 5 s for grenade, riflenade and poison; -1 = never); overrides vg_fun_regen_ammo while a war runs": "Waffenkrieg: Sekunden zwischen zwei Nachfüllungen der Kriegswaffe (0 = Standard des Modus: aus bei Schusswaffen, 5 s bei grenade, riflenade und poison; -1 = nie); ersetzt vg_fun_regen_ammo, solange ein Waffenkrieg läuft",
   "Weapon war: damage multiplier for the war weapon": "Waffenkrieg: Schadensmultiplikator für die Kriegswaffe",
@@ -33301,6 +34183,7 @@
   "falldamage thresholds out of order: {higher} ({higher_value}) must be greater than {lower} ({lower_value}); keep short < 10 < 15 < 25 < 50 < die": "Fallschaden-Schwellen in falscher Reihenfolge: {higher} ({higher_value}) muss größer sein als {lower} ({lower_value}); Reihenfolge einhalten: short < 10 < 15 < 25 < 50 < die",
   "vanguard_netcode_profile cup with vanguard_cup_cvarrules 0: the shipped client cvar rules are off; make sure your own sv_cvar rules are loaded": "vanguard_netcode_profile cup mit vanguard_cup_cvarrules 0: die mitgelieferten Client-Cvar-Regeln sind aus; stell sicher, dass deine eigenen sv_cvar-Regeln geladen werden",
   "read-only status cvar (CVAR_ROM), set by the server itself": "schreibgeschützte Status-Cvar (CVAR_ROM), wird vom Server selbst gesetzt",
+  "read-only (CVAR_ROM): set by the server's Venom asset check at map start; the Venom is available once the weapon assets are installed": "schreibgeschützt (CVAR_ROM): wird von der Venom-Asset-Prüfung des Servers beim Mapstart gesetzt; die Venom ist verfügbar, sobald die Waffen-Assets installiert sind",
   "read-only serverinfo key (CVAR_ROM) written by the /vg_link command": "schreibgeschützter Serverinfo-Schlüssel (CVAR_ROM), wird vom Befehl /vg_link geschrieben",
   "read-only (CVAR_ROM); cheats are enabled by loading the map with devmap": "schreibgeschützt (CVAR_ROM); Cheats werden aktiviert, indem die Map mit devmap geladen wird",
   "set by the game itself (number of players not ready yet)": "wird vom Spiel selbst gesetzt (Anzahl der noch nicht bereiten Spieler)",
@@ -33523,6 +34406,20 @@
   "Uniform steal from behind: width of the \"behind\" cone in degrees": "Uniformdiebstahl von hinten: Breite des \"Hinten\"-Kegels in Grad",
   "Uniform steal from behind: ms before the same covert op can steal again": "Uniformdiebstahl von hinten: ms, bevor derselbe Covert Op erneut stehlen kann",
   "Uniform steal from behind: tell the victim (without the thief's name)": "Uniformdiebstahl von hinten: das Opfer benachrichtigen (ohne den Namen des Diebs)",
-  "Uniform steal from behind: covert-ops XP per steal": "Uniformdiebstahl von hinten: Covert-Ops-XP pro Diebstahl"
+  "Uniform steal from behind: covert-ops XP per steal": "Uniformdiebstahl von hinten: Covert-Ops-XP pro Diebstahl",
+  "Soldiers' mobile MG becomes the Venom": "Das mobile MG der Soldaten wird zur Venom",
+  "Everyone gets the Venom": "Jeder bekommt die Venom",
+  "Venom rotary gun (available once the weapon assets are installed): who gets it; also via the weapon war venom and the !insanity flag venom": "Venom-Drehlaufwaffe (verfügbar, sobald die Waffen-Assets installiert sind): wer sie bekommt; auch über den Waffenkrieg venom und die !insanity-Flag venom",
+  "Venom: ms from still barrels to full speed; it fires only at full speed (0 = fires at once)": "Venom: ms vom Stillstand der Läufe bis zur vollen Drehzahl; sie feuert erst bei voller Drehzahl (0 = feuert sofort)",
+  "Venom: ms from full barrel speed to still after fire is released": "Venom: ms von voller Drehzahl bis zum Stillstand, nachdem Feuer losgelassen wurde",
+  "Venom: ms between shots at full barrel speed (40 = 1500 rounds/min; MG42: 50)": "Venom: ms zwischen Schüssen bei voller Drehzahl (40 = 1500 Schuss/min; MG42: 50)",
+  "Venom: damage per bullet (MG42: 18); falls off with distance like an SMG": "Venom: Schaden pro Kugel (MG42: 18); nimmt mit der Entfernung ab wie bei einer MP",
+  "Venom: spread (SMG about 400, undeployed MG42 2500)": "Venom: Streuung (MP etwa 400, nicht aufgestelltes MG42 2500)",
+  "Venom: rounds per belt": "Venom: Schuss pro Gurt",
+  "Venom: reserve rounds at spawn and the most a player carries (at least one belt)": "Venom: Reservemunition beim Spawn und das Maximum, das ein Spieler trägt (mindestens ein Gurt)",
+  "Venom: the gun can overheat like the mobile MG42": "Venom: die Waffe kann wie das mobile MG42 überhitzen",
+  "Venom: ms of continuous fire until it overheats (MG42: 1500)": "Venom: ms Dauerfeuer bis zum Überhitzen (MG42: 1500)",
+  "Venom: heat ms cooled per second (defaults: fully cool after 5 s)": "Venom: ms Hitze, die pro Sekunde abkühlen (Standardwerte: nach 5 s ganz kalt)",
+  "Venom: ms the overheated gun stays locked (MG42: 2000)": "Venom: ms, die die überhitzte Waffe gesperrt bleibt (MG42: 2000)"
  }
 }

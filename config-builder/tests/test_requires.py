@@ -208,8 +208,9 @@ class TestBundledRequires:
         # 8 vg_fun_tyranny* cvars (admin fun commands, v0.13.0) + the 35
         # group-A cvars (drop, pickany, packthrow, adrenshare, classsteal,
         # livesteal) + the 4 weapon-war sub-cvars and 3 fun camera cvars
-        # of mod v0.14.0 (charge, pliers, smoke, missile/killer cam).
-        assert len(subs) == 205
+        # of mod v0.14.0 (charge, pliers, smoke, missile/killer cam) + the
+        # 12 Venom rotary gun cvars of mod v0.14.0.
+        assert len(subs) == 217
         for name in subs:
             assert ("vg_fun", 1) in [(r.cvar, r.value) for r in db[name].requires], name
 
@@ -296,14 +297,16 @@ class TestBundledRequires:
         # (vanguard#58, vg_FM_ParseWeaponWar), accepted since 0.8.
         # grenade .. pistol are the mod v0.14.0 modes (mode table in
         # bg_vg_funwar.c); pinned in order so a dropped or reordered mode
-        # shows up here, not only in the GUI dropdown.
+        # shows up here, not only in the GUI dropdown. "venom" (mod
+        # v0.14.0, vanguard#93) only runs once the Venom's assets are
+        # installed, but it is a word the mod parses.
         db = load_cvar_database(default_database_path())
         assert db["vg_fun_weaponwar"].default == ""
         assert [o.value for o in db["vg_fun_weaponwar"].options] == [
             "", "panzer", "sniper", "rifle", "knife",
             "grenade", "riflenade", "flamethrower", "poison", "smoke",
             "binoculars", "pliers", "mortar", "smg", "mg", "pistol",
-            "off", "none",
+            "venom", "off", "none",
         ]
 
     def test_weaponwar_v014_sub_cvars_match_the_mod_clamps(self) -> None:
