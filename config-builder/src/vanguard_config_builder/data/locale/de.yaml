@@ -166,6 +166,20 @@ messages:
   "Go to": "Anzeigen"
   "Close": "Schließen"
 
+  # --- UI: Go GUI internal/gui (0.10.0, Fyne rewrite) ------------------
+  # Always-visible search field, Copy button of the preview, profile
+  # load/save (new in the Go GUI; the Tk GUI could only load the
+  # bundled profiles).
+  "Search cvars (Ctrl+F)": "Cvars suchen (Strg+F)"
+  "Copy": "Kopieren"
+  "Load profile file...": "Profildatei laden..."
+  "Save profile...": "Profil speichern..."
+  "Save profile": "Profil speichern"
+  "Save...": "Speichern..."
+  "Cancel": "Abbrechen"
+  "Description": "Beschreibung"
+  "Loaded profile {profile} ({count} cvars) from\n{path}": "Profil {profile} ({count} Cvars) geladen aus\n{path}"
+
   # --- UI: gui/section_panels.py ---------------------------------------
   "deprecated": "veraltet"
   "needs {requirements}": "benötigt {requirements}"
