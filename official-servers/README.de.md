@@ -276,6 +276,8 @@ erklärt jede Variable ausführlicher.
   `vanguardmod/server-tools`, `PROFILE_REF` = `main`. `WG_BRIDGE` und
   `WG_BRIDGE_SECRET` bleiben **leer**, solange die WolfGuard-Bridge
   nicht benutzt wird.
+- **FastDL**: `FASTDL_URL` = `https://dl.vanguardmod.com` bei allen drei
+  Servern (ab Egg v1.1.0; siehe [FastDL](#fastdl-schnelle-downloads)).
 - **Startup Command**: der Standard des Eggs (`./vanguard-start.sh`),
   nicht bearbeiten.
 - **Allocation**: ein **UDP**-Port pro Server; in der Firewall der Node
@@ -439,6 +441,92 @@ andere Hoster dürfen das Wort nicht verwenden (siehe README des Eggs).
    Site-Admin verifizieren lassen und **„Als offiziell markieren“**
    klicken, genau wie unter
    [Auf der Website eintragen und als offiziell markieren](#auf-der-website-eintragen-und-als-offiziell-markieren).
+
+## FastDL (schnelle Downloads)
+
+Spieler, denen ein pk3 fehlt (eine neue VanguardMod-Version, eine eigene
+Map), würden es sonst über UDP mit ein paar hundert KB/s vom Gameserver
+laden. Mit FastDL leitet der Server sie zu einem Webspace um, und sie
+laden über HTTPS mit voller Geschwindigkeit. Die offiziellen Server
+nutzen **`https://dl.vanguardmod.com`** (bei allen drei dieselbe URL).
+
+Aufbau des Webspace (ETLegacy fragt nach `<URL>/<Ordner>/<Datei>`, genau
+so geschrieben wie die Datei auf dem Gameserver heißt; Groß-/Kleinschreibung
+zählt):
+
+```
+https://dl.vanguardmod.com/vanguard/vanguard_v<version>.pk3   die Mod (lädt der Release-Workflow von vanguard hoch)
+https://dl.vanguardmod.com/etmain/<map>.pk3                   eigene Maps (lädt der Owner hoch)
+https://dl.vanguardmod.com/etmain/maps.txt                    sha256-Manifest der eigenen Maps
+```
+
+Das Mod-pk3 jedes veröffentlichten VanguardMod-Releases wird automatisch
+hochgeladen (die neuesten Releases bleiben liegen, damit noch nicht neu
+installierte Server weiter funktionieren). `maps.txt` erzeugt ein
+zeitgesteuerter Workflow in vanguardmod/vanguard automatisch neu
+(stündlich, oder sofort über **Actions → fastdl-maps → Run workflow**);
+für andere Webspaces siehe `tools/fastdl-manifest.sh` in
+vanguardmod/pterodactyl.
+
+Warum der Gameserver die Map auch braucht: ETLegacy nennt dem Client
+Größe und Prüfsumme der eigenen Kopie des Servers, deshalb müssen die
+Datei auf dem Webspace und die auf dem Gameserver identisch sein.
+
+### Panel-Server
+
+Ab Egg v1.1.0: bei jedem der drei Server **`FASTDL_URL`** (FastDL URL)
+auf `https://dl.vanguardmod.com` setzen. Bei jedem Start schreibt das Egg
+dann die vier Cvars unten und kopiert jede in `maps.txt` gelistete Map,
+die fehlt oder sich geändert hat, nach `etmain/` (sha256-geprüft).
+FastDL-Probleme erzeugen nur `WARNING: FastDL: …`; der Server startet
+immer. Eine neue eigene Map kommt beim nächsten **Neustart** auf die
+Server; trag sie in `vanguard/local.cfg` in die Rotation ein, wenn sie
+gespielt werden soll.
+
+### systemd-Server
+
+In die `vanguard/local.cfg` jeder Instanz:
+
+```
+// FastDL: send clients to the web space for missing pk3s
+set sv_allowDownload "1"
+set sv_wwwDownload "1"
+set sv_wwwBaseURL "https://dl.vanguardmod.com"
+set sv_wwwDlDisconnected "0"
+```
+
+Warum diese Werte: `sv_allowDownload 1` ist Pflicht, sonst lehnt
+ETLegacy jeden Download ab, bevor es den Rest ansieht; `sv_wwwBaseURL`
+ohne abschließendes `/` (ETLegacy hängt es selbst an);
+`sv_wwwDlDisconnected 0` hält den Slot des Spielers während des
+Downloads (der Server wartet bis zu `sv_dl_timeout`, 300 s).
+`sv_wwwFallbackURL` leer lassen: es würde bei einem gescheiterten
+HTTP-Download das Spiel des Clients beenden und eine Webseite öffnen;
+ohne fällt der Client auf den normalen Download vom Server zurück.
+
+Die systemd-Server haben keinen automatischen Map-Abgleich. Die eigenen
+Maps müssen in `/opt/etlegacy/etmain/` liegen (gemeinsam für alle drei
+Instanzen): selbst dorthin kopieren, oder genau das holen, was
+`maps.txt` listet, per Prüfsumme geprüft (Dateien mit falscher
+Prüfsumme, unsicheren Namen, Original-Paks und Mod-pk3s werden
+übersprungen):
+
+```bash
+# als der Benutzer, dem /opt/etlegacy gehört (systemd User=), danach die Instanzen neu starten
+URL=https://dl.vanguardmod.com
+cd /opt/etlegacy/etmain || exit 1
+curl -fsSL "$URL/etmain/maps.txt" -o maps.txt.new &&
+grep -E '^[0-9a-f]{64}  [A-Za-z0-9_+-][A-Za-z0-9_.+-]*\.pk3$' maps.txt.new |
+  grep -vE '  (pak[0-9]|mp_bin|vanguard|zzz_vanguard)' |
+  while read -r sum name; do
+    echo "$sum  $name" | sha256sum -c --status 2>/dev/null && continue
+    curl -fsSL "$URL/etmain/$name" -o "$name.part" &&
+      echo "$sum  $name.part" | sha256sum -c --status &&
+      mv "$name.part" "$name" && echo "updated $name"
+    rm -f "$name.part"
+  done
+rm -f maps.txt.new
+```
 
 ## Dateien wiederverwenden (andere Launcher)
 

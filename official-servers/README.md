@@ -268,6 +268,8 @@ explains every variable in more detail.
   `PROFILE_REPO` = `vanguardmod/server-tools`, `PROFILE_REF` = `main`.
   `WG_BRIDGE` and `WG_BRIDGE_SECRET` stay **empty** unless the WolfGuard
   bridge is used.
+- **FastDL**: `FASTDL_URL` = `https://dl.vanguardmod.com` on all three
+  servers (egg v1.1.0 or later; see [FastDL](#fastdl-fast-downloads)).
 - **Startup Command**: the egg's default (`./vanguard-start.sh`), do not
   edit.
 - **Allocation**: one **UDP** port per server; open it for UDP in the
@@ -430,6 +432,87 @@ use the word (see the egg README).
    Servers → New** (name, the node's public IP, port) and have a site
    admin verify them and click **"Mark official"**, exactly as in
    [Register on the website and mark official](#register-on-the-website-and-mark-official).
+
+## FastDL (fast downloads)
+
+Players who miss a pk3 (a new VanguardMod version, a custom map) would
+otherwise download it from the game server over UDP at a few hundred
+KB/s. With FastDL the server redirects them to a web space and they
+download over HTTPS at full speed. The official servers use
+**`https://dl.vanguardmod.com`** (the same URL on all three).
+
+Web space layout (ETLegacy requests `<URL>/<folder>/<file>`, exactly as
+the file is named on the game server; names are case-sensitive):
+
+```
+https://dl.vanguardmod.com/vanguard/vanguard_v<version>.pk3   the mod (uploaded by the vanguard release workflow)
+https://dl.vanguardmod.com/etmain/<map>.pk3                   custom maps (uploaded by the owner)
+https://dl.vanguardmod.com/etmain/maps.txt                    sha256 manifest of the custom maps
+```
+
+The mod pk3 of every published VanguardMod release is uploaded
+automatically (the newest releases are kept, so servers that have not
+been reinstalled yet still work). `maps.txt` is regenerated automatically
+by a scheduled workflow in vanguardmod/vanguard (hourly, or at once via
+**Actions → fastdl-maps → Run workflow**); for other web spaces see
+`tools/fastdl-manifest.sh` in vanguardmod/pterodactyl.
+
+Why the game server needs the map too: ETLegacy tells the client the size
+and checksum of the server's own copy, so the file on the web space and
+on the game server must be identical.
+
+### Panel servers
+
+Egg v1.1.0 or later: set **`FASTDL_URL`** (FastDL URL) to
+`https://dl.vanguardmod.com` on each of the three servers. At every start
+the egg then writes the four cvars below and copies every map listed in
+`maps.txt` that is missing or changed into `etmain/` (sha256-checked).
+FastDL problems only print `WARNING: FastDL: …`; the server always
+starts. A new custom map reaches the servers on their next **restart**;
+add it to the rotation in `vanguard/local.cfg` if it should be played.
+
+### systemd servers
+
+Add to each instance's `vanguard/local.cfg`:
+
+```
+// FastDL: send clients to the web space for missing pk3s
+set sv_allowDownload "1"
+set sv_wwwDownload "1"
+set sv_wwwBaseURL "https://dl.vanguardmod.com"
+set sv_wwwDlDisconnected "0"
+```
+
+Why these values: `sv_allowDownload 1` is required, or ETLegacy refuses
+every download before it looks at the rest; `sv_wwwBaseURL` has no
+trailing `/` (ETLegacy adds it); `sv_wwwDlDisconnected 0` keeps the
+player's slot while it downloads (the server waits up to
+`sv_dl_timeout`, 300 s). Leave `sv_wwwFallbackURL` empty: it would quit a
+client's game whose HTTP download failed and open a web page; without it
+the client falls back to the normal download from the server.
+
+The systemd servers have no automatic map sync. The custom maps must be
+in `/opt/etlegacy/etmain/` (shared by all three instances): copy them
+there yourself, or fetch exactly what `maps.txt` lists, verified by
+checksum (files with a bad checksum, unsafe names, stock paks and mod
+pk3s are skipped):
+
+```bash
+# as the user that owns /opt/etlegacy (the systemd User=), then restart the instances
+URL=https://dl.vanguardmod.com
+cd /opt/etlegacy/etmain || exit 1
+curl -fsSL "$URL/etmain/maps.txt" -o maps.txt.new &&
+grep -E '^[0-9a-f]{64}  [A-Za-z0-9_+-][A-Za-z0-9_.+-]*\.pk3$' maps.txt.new |
+  grep -vE '  (pak[0-9]|mp_bin|vanguard|zzz_vanguard)' |
+  while read -r sum name; do
+    echo "$sum  $name" | sha256sum -c --status 2>/dev/null && continue
+    curl -fsSL "$URL/etmain/$name" -o "$name.part" &&
+      echo "$sum  $name.part" | sha256sum -c --status &&
+      mv "$name.part" "$name" && echo "updated $name"
+    rm -f "$name.part"
+  done
+rm -f maps.txt.new
+```
 
 ## Reusing the files (other launchers)
 

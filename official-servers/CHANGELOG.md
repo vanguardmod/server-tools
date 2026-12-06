@@ -9,6 +9,13 @@ Not released as a tool archive yet: hosts use a checkout of `main`
 
 ### Added
 
+- README (EN + DE): section "FastDL (fast downloads)": the web space
+  `https://dl.vanguardmod.com` and its layout (`vanguard/`, `etmain/`,
+  `etmain/maps.txt`), `FASTDL_URL` for the panel servers (egg v1.1.0+,
+  automatic map sync at start), and for systemd servers the four cvars
+  for `local.cfg` with the reasons for each value plus a checksum-verified
+  shell loop that fetches the maps listed in `maps.txt`.
+  `common/local.cfg` carries the same cvars as a commented example.
 - README (EN + DE): section "Pterodactyl (panel)" with the exact panel
   settings for Official Cup, Fun and Insanity/War on the VanguardMod egg
   (egg-v1.0.1 or later): egg import/update and the Docker image line,
