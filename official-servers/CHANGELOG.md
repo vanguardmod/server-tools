@@ -9,9 +9,12 @@ Not released as a tool archive yet: hosts use a checkout of `main`
 
 ### Changed
 
-- Discord invite in the intermission banner of `official-cup`,
+- Discord link in the intermission banner of `official-cup`,
   `official-fun` and `official-insanity` (`vg_banners.cfg`) is now
-  `discord.gg/pQP5MJr4ca`, the invite used everywhere. `install.sh`
+  `vanguardmod.com/discord`: the website forwards it to the current
+  invite (set once in the site's `VGM_DISCORD_INVITE`), so a new invite
+  never needs a banner change again. The package tests reject a raw
+  `discord.gg` address in the banners. `install.sh`
   copies `vg_banners.cfg` only when an instance has none yet, so a
   running server keeps the old text: change it in-game with `!banner`
   (or the admin menu's BANNERS page) or copy the file over by hand.
