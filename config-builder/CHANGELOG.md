@@ -9,6 +9,12 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+## [0.10.0] — 2026-12-06
+
+The first Go release: a native single binary (GUI + CLI) replaces the
+Python/PyInstaller build. The Python code stays in the repository until
+this release is verified.
+
 ### Changed
 
 - **Documentation for the Go release.** README / README.de: status,
