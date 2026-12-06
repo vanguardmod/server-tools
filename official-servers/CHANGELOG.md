@@ -7,6 +7,17 @@ Not released as a tool archive yet: hosts use a checkout of `main`
 
 ## [Unreleased]
 
+### Changed
+
+- `official-fun`: trip mines ON (`vg_fun_tripmines 1`, owner decision
+  2026-12-06). Engineers carry the trip mine next to their landmines
+  (same weapon key; the mod release after v0.15.0 also lists it in the
+  limbo loadout and makes it engineer-only). On v0.15.0 it already
+  works through the landmine key / `vg_tripmine`. `official-insanity`
+  inherits 1 as its base; every insanity map still sets the key in its
+  sidecar, so the per-map behaviour is unchanged. `profile.cfg` files
+  re-rendered.
+
 ### Added
 
 - Profiles: persistent player progress (needs mod v0.15.0, which

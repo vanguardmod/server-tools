@@ -12,7 +12,7 @@ opens a port or starts a server on its own: you run each step yourself.
 | Instance | Port (UDP) | Mode | Players | Bots | Leaderboard |
 |---|---|---|---|---|---|
 | **Official Cup** (`cup`) | 27960 | 6v6 stopwatch, cup rules, `vg_fun 0` | 12 + 2 private slots | none | cup |
-| **Official Fun** (`fun`) | 27961 | public fun mode: double jump, throwing knives, dog tags, kill sprees, killer info, goomba, shove, body drag, play dead, grenade kick, admin fun commands | 24 + 2 private | Omni-bot fills up to 12 players, difficulty 4 | fun |
+| **Official Fun** (`fun`) | 27961 | public fun mode: double jump, throwing knives, dog tags, kill sprees, killer info, goomba, shove, body drag, play dead, grenade kick, trip mines for engineers, admin fun commands | 24 + 2 private | Omni-bot fills up to 12 players, difficulty 4 | fun |
 | **Official Insanity/War** (`insanity`) | 27962 | fun base + a different weapon war and insanity switches on every map (`maps/<map>.vgfun`) | 20 + 2 private | Omni-bot fills up to 10 players, difficulty 5 | fun |
 
 Map rotation of all three: the six stock W:ET maps from `pak0.pk3`

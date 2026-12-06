@@ -134,8 +134,15 @@ overrides:
   vg_fun_instagib: 0
   vg_fun_lowgrav: 1.0
   vg_fun_infinitesprint: 0
-  # Trip mines (mod v0.15.0) stay off on the plain fun server: placed
-  # wires change how corridors play, which belongs on the chaos server
-  # (official-insanity turns them on per map in its sidecars). Stated
-  # explicitly for the same CVAR_ARCHIVE reason as the switches above.
-  vg_fun_tripmines: 0
+  # Trip mines ON (owner decision 2026-12-06): engineers carry a trip
+  # mine next to their landmines (same weapon key, shown in the limbo
+  # loadout since the mod release after v0.15.0; on v0.15.0 itself it
+  # already works through the landmine key / `vg_tripmine`). The mod
+  # makes it engineer-only, so no class mask is needed (the old
+  # vg_fun_tripmines_classes is deprecated and left out). Mod defaults
+  # for wire length, damage, limits (2 per player, 6 per team) keep it
+  # a trap, not a wall of mines. Stated explicitly for the same
+  # CVAR_ARCHIVE reason as the switches above. official-insanity
+  # inherits 1 as its base; its maps/<map>.vgfun sidecars still set the
+  # key per map (0 on weapon-war maps, where a war refuses them anyway).
+  vg_fun_tripmines: 1

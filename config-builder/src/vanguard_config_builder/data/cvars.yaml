@@ -5884,14 +5884,23 @@ cvars:
     type: bool
     default: 0
     category: fun
-    description: "Trip mines: engineers mount a mine on a wall, a wire spans the corridor and enemies who touch it set it off (also the !insanity switch tripmines)"
+    # Engineer only since the mod release after v0.15.0 (owner decision
+    # 2026-12-06): the trip mine shares the landmine's weapon key and is
+    # shown in the engineer's limbo loadout. The class mask below is
+    # deprecated and ignored by the mod.
+    description: "Trip mines: engineers mount a mine on a wall, a wire spans the corridor and enemies who touch it set it off; engineer-only, shares the landmine key (also the !insanity switch tripmines)"
     archive: true
     secret: false
     since_version: "v0.15.0"
     requires:
       - { cvar: vg_fun, value: 1 }
 
-  # Same class bits as the other fun class masks; 0 = all classes.
+  # DEPRECATED (mod release after v0.15.0): the trip mine is engineer-only
+  # and the mod ignores this mask (it stays registered so old configs and
+  # .vgfun files load silently; a value other than 4 logs one warning per
+  # map). Kept in the catalogue, marked deprecated, so a config that still
+  # sets it gets the validator's deprecation warning instead of an
+  # "unknown cvar" one. Same class bits as the other fun class masks.
   vg_fun_tripmines_classes:
     type: bitmask
     default: 4
@@ -5903,9 +5912,10 @@ cvars:
       - { value: 16, label: "Covert ops" }
     zero_label: "all classes"
     category: fun
-    description: "Trip mines: classes that get a trip mine (default engineer only)"
+    description: "Trip mines: DEPRECATED and ignored - trip mines are engineer-only now (was: classes that get a trip mine)"
     archive: true
     secret: false
+    deprecated: true
     since_version: "v0.15.0"
     requires:
       - { cvar: vg_fun, value: 1 }
