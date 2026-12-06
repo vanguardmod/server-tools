@@ -392,7 +392,7 @@ func buildCvar(name string, n *pyyaml.Node) (*Cvar, error) {
 		TypeBool:    nil,
 		TypeInt:     {"range", "common_values", "allow_percent", "allow_zero"},
 		TypeFloat:   {"range", "common_values"},
-		TypeString:  {"format"},
+		TypeString:  {"format", "color_codes"},
 		TypeEnum:    {"options"},
 		TypeBitmask: {"flags", "zero_label"},
 	}
@@ -572,6 +572,10 @@ func buildCvar(name string, n *pyyaml.Node) (*Cvar, error) {
 				return nil, fmt.Errorf("%s: Input should be 'duration', 'duration_or_off', 'mod_file' or 'mod_file_or_empty'", o.sub("format"))
 			}
 			c.Format = f
+		}
+		// 0.10.2 colour preview flag; same lax bool parsing as archive.
+		if c.ColorCodes, err = o.optBool("color_codes", false); err != nil {
+			return nil, err
 		}
 	case TypeEnum:
 		opts, present, err := o.list("options")

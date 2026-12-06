@@ -181,6 +181,7 @@ sv_hostname:
 | Field | Required | Description |
 |---|---|---|
 | `format` | optional (0.7) | Value format the validator checks (error on mismatch); omit for free text. `duration`: the admin system's duration syntax — number + unit `s`/`m`/`h`/`d`/`w`, combinable (`1h30m`), or `perm`/`0`; a bare number is refused. `duration_or_off` (0.8): the same plus `off` (any case, the whole value), for `vg_admin_historyexpire` where `off` means "no name history". `mod_file`: a file name the mod accepts for its own files (1–63 characters `A-Z a-z 0-9 _ . / -`, relative, no `..`, not starting with `.`, no `.pk3/.so/.dll/.dylib/.exe`). `mod_file_or_empty`: the same, or empty (= feature off). Used by the `vg_admin*` cvars, because the mod silently falls back to a default on a bad value. |
+| `color_codes` | optional (0.10.2), string only | `true` when the game shows the value with ET colour codes (`^1` red, `^7` white, …): server name, MOTD lines, server messages. The GUI then draws a live preview in the game's colours under the field. Default `false`; the value itself is not checked. |
 
 ### `enum`
 

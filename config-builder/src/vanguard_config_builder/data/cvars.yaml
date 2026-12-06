@@ -63,6 +63,7 @@ cvars:
   # defaults: the GUI only writes values that differ from them.
   sv_hostname:
     type: string
+    color_codes: true   # 0.10.2: shown in game with ^ colour codes -> GUI preview
     default: "ETLHost"
     category: identity
     description: "Server name shown in the server browser"
@@ -71,6 +72,7 @@ cvars:
 
   g_motd:
     type: string
+    color_codes: true   # 0.10.2: shown in game with ^ colour codes -> GUI preview
     default: ""
     category: identity
     description: "Message of the Day shown to connecting players"
@@ -97,6 +99,7 @@ cvars:
 
   server_motd0:
     type: string
+    color_codes: true   # 0.10.2: shown in game with ^ colour codes -> GUI preview
     default: " ^NEnemy Territory ^7MOTD "
     category: identity
     description: "Line 1 of the MOTD box on the connect/limbo screen (colour codes allowed)"
@@ -105,6 +108,7 @@ cvars:
 
   server_motd1:
     type: string
+    color_codes: true   # 0.10.2: shown in game with ^ colour codes -> GUI preview
     default: ""
     category: identity
     description: "Line 2 of the MOTD box on the connect/limbo screen"
@@ -113,6 +117,7 @@ cvars:
 
   server_motd2:
     type: string
+    color_codes: true   # 0.10.2: shown in game with ^ colour codes -> GUI preview
     default: ""
     category: identity
     description: "Line 3 of the MOTD box on the connect/limbo screen"
@@ -121,6 +126,7 @@ cvars:
 
   server_motd3:
     type: string
+    color_codes: true   # 0.10.2: shown in game with ^ colour codes -> GUI preview
     default: ""
     category: identity
     description: "Line 4 of the MOTD box on the connect/limbo screen"
@@ -129,6 +135,7 @@ cvars:
 
   server_motd4:
     type: string
+    color_codes: true   # 0.10.2: shown in game with ^ colour codes -> GUI preview
     default: ""
     category: identity
     description: "Line 5 of the MOTD box on the connect/limbo screen"
@@ -137,6 +144,7 @@ cvars:
 
   server_motd5:
     type: string
+    color_codes: true   # 0.10.2: shown in game with ^ colour codes -> GUI preview
     default: ""
     category: identity
     description: "Line 6 of the MOTD box on the connect/limbo screen"
@@ -153,6 +161,7 @@ cvars:
 
   sv_fullmsg:
     type: string
+    color_codes: true   # 0.10.2: shown in game with ^ colour codes -> GUI preview
     default: "Server is full."
     category: identity
     description: "Message a player gets when trying to join a full server"
@@ -607,6 +616,7 @@ cvars:
 
   sv_tempbanmessage:
     type: string
+    color_codes: true   # 0.10.2: shown in game with ^ colour codes -> GUI preview
     default: "You have been kicked and are temporarily banned from joining this server."
     category: security
     description: "Message shown to a temporarily banned player"
@@ -2101,6 +2111,7 @@ cvars:
 
   sv_etltv_clientname:
     type: string
+    color_codes: true   # 0.10.2: shown in game with ^ colour codes -> GUI preview
     default: "ETLTV"
     category: logging
     description: "Name of the ETLTV client"

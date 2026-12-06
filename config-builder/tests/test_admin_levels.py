@@ -63,7 +63,9 @@ def test_permission_table_matches_the_mod() -> None:
         # mod v0.13.0 fun commands
         ("slap", "x"), ("fling", "y"), ("launch", "L"), ("throw", "o"),
         ("pip", "j"), ("pop", "O"), ("burn", "U"), ("lol", "D"),
-        # mod v0.14.0 Omni-bot control (vanguard#90)
+        # mod v0.14.0 weapon wars / insanity (vanguard#92) and
+        # Omni-bot control (vanguard#90), in g_vg_admin_core.c order
+        ("war", "X"), ("insanity", "N"),
         ("bot", "I"),
         ("immune", "!"),
     )
@@ -102,6 +104,20 @@ def test_bot_permission_v014() -> None:
     for lvl in default_levels():
         if "*" not in lvl.letters and "*" not in lvl.flags:
             assert "bot" not in lvl.permissions(), lvl.level
+
+
+def test_war_insanity_permissions_v014() -> None:
+    """vanguard#92: "war" / X and "insanity" / N, "*" only by default."""
+    from vanguard_config_builder.core.admin_levels import PERMISSIONS
+    for name, letter in (("war", "X"), ("insanity", "N")):
+        assert resolve_permissions(letter, "") == ({name}, [])
+        assert resolve_permissions("", name) == ({name}, [])
+        assert name in resolve_permissions("*", "")[0]
+        for lvl in default_levels():
+            if "*" not in lvl.letters and "*" not in lvl.flags:
+                assert name not in lvl.permissions(), lvl.level
+    # Same order as the mod's table (g_vg_admin_core.c).
+    assert [n for n, _l in PERMISSIONS[-4:]] == ["war", "insanity", "bot", "immune"]
 
 
 def test_unknown_tokens_are_reported() -> None:

@@ -25,6 +25,12 @@ section here is renamed to the date.
 
 ### Changed
 
+- README: the official-servers row mentions the new Pterodactyl panel
+  settings (see the official-servers changelog).
+
+- config-builder release 0.10.2 (live ET colour preview for server
+  name, MOTD and admin greetings; admin rights `war`/`insanity`).
+
 - config-builder release 0.10.1 (presets write `g_customConfig ""` so
   `defaultpublic.config` no longer overrides them; cup `sv_wh_active 1`;
   new validator warning, see its changelog).
