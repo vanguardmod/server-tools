@@ -341,17 +341,26 @@ func (u *ui) buildAdminLevelsPage() fyne.CanvasObject {
 	withCfg := widget.NewCheck(i18n.T("Also write it next to server.cfg on export"), func(on bool) { st.writeWithCfg = on })
 	withCfg.Checked = st.writeWithCfg
 
-	fields := container.New(&labelColumn{w: 122, gap: 8}, widget.NewLabel(i18n.T("Level number")),
-		container.New(&fixedWidth{w: numberWidth}, levelEntry))
-	nameRow := container.NewBorder(nil, nil, container.New(&fixedWidth{w: 130}, widget.NewLabel(i18n.T("Name"))), nil, nameEntry)
-	greetRow := container.NewBorder(nil, nil, container.New(&fixedWidth{w: 130}, widget.NewLabel(i18n.T("Greeting"))), nil, greetEntry)
-	right := container.NewVBox(fields, nameRow, greetRow, greetPreview, letters)
+	// One label column for all three fields, so the inputs line up
+	// (the label width fits "Level number" / "Level-Nummer").
+	field := func(label string, input fyne.CanvasObject) fyne.CanvasObject {
+		return container.New(&labelColumn{w: 122, gap: 8}, widget.NewLabel(label), input)
+	}
+	right := container.NewVBox(
+		field(i18n.T("Level number"), container.New(&fixedWidth{w: numberWidth}, levelEntry)),
+		field(i18n.T("Name"), nameEntry),
+		field(i18n.T("Greeting"), greetEntry),
+		greetPreview, letters)
 
-	listButtons := container.NewGridWithColumns(3,
+	// 2x2 grid instead of one row of three: the German labels
+	// ("Hinzufügen", "Duplizieren", "Entfernen") do not fit three
+	// abreast in the 220 px list column.
+	listButtons := container.NewGridWithColumns(2,
 		widget.NewButton(i18n.T("Add"), addLevel),
 		widget.NewButton(i18n.T("Duplicate"), duplicate),
-		widget.NewButton(i18n.T("Remove"), remove))
-	leftCol := container.NewBorder(nil, container.NewVBox(listButtons, widget.NewButton(i18n.T("Default levels"), reset)),
+		widget.NewButton(i18n.T("Remove"), remove),
+		widget.NewButton(i18n.T("Default levels"), reset))
+	leftCol := container.NewBorder(nil, listButtons,
 		nil, nil, container.New(&minHeight{h: 250}, list))
 	topPart := container.New(&labelColumn{w: 220, gap: 12}, leftCol, right)
 
