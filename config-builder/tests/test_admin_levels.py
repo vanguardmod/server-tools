@@ -63,6 +63,8 @@ def test_permission_table_matches_the_mod() -> None:
         # mod v0.13.0 fun commands
         ("slap", "x"), ("fling", "y"), ("launch", "L"), ("throw", "o"),
         ("pip", "j"), ("pop", "O"), ("burn", "U"), ("lol", "D"),
+        # mod v0.14.0 Omni-bot control (vanguard#90)
+        ("bot", "I"),
         ("immune", "!"),
     )
     letters = [letter for _n, letter in PERMISSIONS]
@@ -88,6 +90,18 @@ def test_resolve_permissions(letters: str, flags: str, expected: set[str]) -> No
     perms, unknown = resolve_permissions(letters, flags)
     assert perms == expected
     assert unknown == []
+
+
+def test_bot_permission_v014() -> None:
+    """vanguard#90: "bot" / letter I is known (no "unknown token bot")."""
+    assert resolve_permissions("I", "") == ({"bot"}, [])
+    assert resolve_permissions("", "bot") == ({"bot"}, [])
+    # Granted by "*" (levels 4 and 5 of the defaults) ...
+    assert "bot" in resolve_permissions("*", "")[0]
+    # ... and by no lower default level.
+    for lvl in default_levels():
+        if "*" not in lvl.letters and "*" not in lvl.flags:
+            assert "bot" not in lvl.permissions(), lvl.level
 
 
 def test_unknown_tokens_are_reported() -> None:
