@@ -4,7 +4,11 @@ Desktop-GUI und CLI, um `server.cfg`-Dateien für VanguardMod zu erzeugen und zu
 prüfen — ohne Cvars von Hand im Texteditor zu pflegen. Die ausführliche
 Dokumentation ist auf Englisch: [README.md](README.md).
 
-**Stand:** aktuelles Release **v0.11.0** (`config-builder-v0.11.0`: die
+**Stand:** aktuelles Release **v0.12.0** (`config-builder-v0.12.0`: die
+Cvar-Datenbank folgt Mod v0.16.0 - die 29 Verstecken-Cvars
+`vg_fun_hns*`, die Server-Banner-Cvars `vg_banners*`, die Admin-Rechte
+`banner` und `leveledit` im Level-Editor, und
+`vg_fun_tripmines_classes` als veraltet markiert). v0.11.0: die
 Cvar-Datenbank folgt Mod v0.15.0 - die Stolperdraht-Minen-Cvars
 `vg_fun_tripmines*`, die eigene Fortschritts-Datenbank `vg_progressdb`,
 `g_luaModuleList`, und XP speichern, Prestige, Skill-Rating und
@@ -140,7 +144,7 @@ Fertige Programme gibt es unter
 `config-builder-v*`), je eine eigenständige Datei pro Plattform, nichts
 zu installieren:
 
-| Plattform | Datei (`<version>` z. B. `v0.11.0`) | GUI | Hinweise |
+| Plattform | Datei (`<version>` z. B. `v0.12.0`) | GUI | Hinweise |
 |---|---|---|---|
 | Linux x64 | `vanguard-config-builder-linux-x64-<version>` | ja | in jedem Release; glibc 2.35+ (Ubuntu 22.04+, Debian 12+), Desktop-Bibliotheken siehe unten |
 | Linux ARM64 | `vanguard-config-builder-linux-arm64-<version>` | ja | Raspberry Pi 3/4/5 mit 64-Bit-System, ARM-Server; glibc 2.35+ |

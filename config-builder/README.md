@@ -3,7 +3,11 @@
 Desktop GUI tool for generating and validating VanguardMod `server.cfg`
 files. Save server admins the pain of hand-editing cvars in a text editor.
 
-**Status:** latest release **v0.11.0** (`config-builder-v0.11.0`: the
+**Status:** latest release **v0.12.0** (`config-builder-v0.12.0`: the
+cvar database follows mod v0.16.0 - the 29 Hide 'n Seek cvars
+`vg_fun_hns*`, the server banner cvars `vg_banners*`, the admin
+permissions `banner` and `leveledit` in the levels editor, and
+`vg_fun_tripmines_classes` marked deprecated). v0.11.0: the
 cvar database follows mod v0.15.0 - the trip mine cvars
 `vg_fun_tripmines*`, the mod's own progress database `vg_progressdb`,
 `g_luaModuleList`, and XP save, prestige, skill rating and Lua scripts
@@ -39,7 +43,7 @@ attached to every GitHub Release of this repository: pick the newest
 [Releases page](https://github.com/vanguardmod/server-tools/releases).
 Asset names follow `vanguard-config-builder-<platform>-<version>[.exe]`:
 
-| Platform | Asset (`<version>` e.g. `v0.11.0`) | GUI | Notes |
+| Platform | Asset (`<version>` e.g. `v0.12.0`) | GUI | Notes |
 |---|---|---|---|
 | Linux x64 | `vanguard-config-builder-linux-x64-<version>` | yes | always included; glibc 2.35+ (Ubuntu 22.04+, Debian 12+), desktop libraries see below |
 | Linux ARM64 (aarch64) | `vanguard-config-builder-linux-arm64-<version>` | yes | Raspberry Pi 3/4/5 with 64-bit OS, ARM servers; glibc 2.35+ |
@@ -78,9 +82,9 @@ Run the binary without arguments for the GUI, or with a subcommand for
 the CLI. On Linux and macOS make it executable first:
 
 ```bash
-chmod +x vanguard-config-builder-linux-x64-v0.11.0
-./vanguard-config-builder-linux-x64-v0.11.0 generate --profile cup -o server.cfg
-./vanguard-config-builder-linux-x64-v0.11.0 validate server.cfg
+chmod +x vanguard-config-builder-linux-x64-v0.12.0
+./vanguard-config-builder-linux-x64-v0.12.0 generate --profile cup -o server.cfg
+./vanguard-config-builder-linux-x64-v0.12.0 validate server.cfg
 ```
 
 The macOS binaries are not notarized by Apple. After downloading,
@@ -88,7 +92,7 @@ clear the quarantine flag once (or allow the binary under System
 Settings → Privacy & Security):
 
 ```bash
-xattr -d com.apple.quarantine vanguard-config-builder-macos-arm64-v0.11.0
+xattr -d com.apple.quarantine vanguard-config-builder-macos-arm64-v0.12.0
 ```
 
 The Windows x64 and x86 binaries are built as GUI programs: CLI
