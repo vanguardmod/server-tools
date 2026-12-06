@@ -30,6 +30,19 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
   `snaps EQ 20`, `com_maxfps IN 40 125`) are no longer loaded; cup and
   practice are unaffected (the cup rule set has its own `rate`,
   `cl_maxpackets`, `snaps` and `com_maxfps` rules).
+- **Mouse wheel over an input field scrolls the page again** (owner
+  report "when my mouse is over an input field I can't scroll
+  anymore"). A Fyne entry renders its text in its own scroll container,
+  and the driver hands the wheel to the deepest scrollable object under
+  the pointer, so text, number and admin-level fields swallowed it.
+  Every single-line field now has a transparent layer on top that only
+  takes the wheel and passes it to the page (clicks, selection, cursor
+  and tooltips still reach the field); test
+  `TestWheelOverEntryScrollsPage`, also checked under Xvfb. The Python
+  GUI had a related bug: the wheel over a number spinbox or a drop-down
+  silently changed its value (`sv_fps` 20 -> 19, netcode profile
+  public -> custom) while scrolling. There the wheel now only scrolls
+  the page.
 - **Cup and practice presets enable `sv_wh_active 1`**: WolfGuard's
   integrity check (`sv_pure 1`, `sv_cheats 0`, `g_antiwarp 1`,
   `sv_wh_active 1`) reported cup servers as "integrity weak" without
