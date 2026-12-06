@@ -151,12 +151,12 @@ func checkConsistency(db *DB, cats []Category) error {
 	sort.Strings(sortedIDs)
 	for _, c := range db.cvars {
 		if !ids[c.Category] {
-			return fmt.Errorf("Value error, cvar '%s' references unknown category '%s' (declared categories: %s)",
+			return valueError("cvar '%s' references unknown category '%s' (declared categories: %s)",
 				c.Name, c.Category, pyfmt.ReprList(sortedIDs))
 		}
 	}
 	if len(ids) != len(cats) {
-		return fmt.Errorf("Value error, duplicate category id in `categories` list")
+		return valueError("duplicate category id in `categories` list")
 	}
 	var both []string
 	for _, n := range db.notConfigurable {
@@ -166,15 +166,24 @@ func checkConsistency(db *DB, cats []Category) error {
 	}
 	if len(both) > 0 {
 		sort.Strings(both)
-		return fmt.Errorf("Value error, cvar(s) listed in both `cvars` and `not_configurable`: %s", pyfmt.ReprList(both))
+		return valueError("cvar(s) listed in both `cvars` and `not_configurable`: %s", pyfmt.ReprList(both))
 	}
 	if err := checkRequirements(db); err != nil {
-		return fmt.Errorf("Value error, %w", err)
+		return valueError("%w", err)
 	}
 	if err := checkRules(db); err != nil {
-		return fmt.Errorf("Value error, %w", err)
+		return valueError("%w", err)
 	}
 	return nil
+}
+
+// valueError prefixes a consistency failure the way pydantic reports a
+// model validator's ValueError ("Value error, ..."), so the loader
+// message reads exactly like the Python one. A helper (not a literal
+// "Value error, ..." format) because the capitalised text is pydantic's
+// wording, not a Go error-string style choice.
+func valueError(format string, args ...any) error {
+	return fmt.Errorf("Value error, "+format, args...)
 }
 
 func checkRequirements(db *DB) error {
