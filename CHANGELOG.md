@@ -33,6 +33,10 @@ section here is renamed to the date.
 
 ### Changed
 
+- README: the changelog links and the layout's workflow list include
+  official-servers and the stats-shipper; the shared project table
+  names both tools and the media asset guide.
+
 - README: config-builder row points to the latest release v0.10.2; the
   short "Related Repositories" list is replaced by the "Project
   repositories" table shared by every public VanguardMod README (README
