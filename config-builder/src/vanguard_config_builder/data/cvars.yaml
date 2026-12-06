@@ -2778,6 +2778,13 @@ cvars:
   # about a changed sub-cvar that the mod would silently ignore. Their
   # inactive value is the default (= engine value), so untouched sub-cvars
   # never warn, even in cup mode.
+  # archive: the mod registers the vg_fun_* sub-cvars CVAR_ARCHIVE, but we
+  # emit them with `set` (archive: false) on purpose, like
+  # vanguard_cup_cvarrules: server.cfg runs on every start anyway, and a
+  # `seta` copy in the server's own etconfig would silently keep a fun
+  # setting alive after the line is removed from server.cfg (seen in the
+  # mod's v0.13.0 QA soak: leftovers from an earlier session). The master
+  # switch vg_fun stays `seta` (archive: true) as before.
   # ---------------------------------------------------------------------------
   vg_fun:
     type: bool
@@ -4434,8 +4441,13 @@ cvars:
       - { value: 2, label: "Rifle grenades" }
       - { value: 4, label: "Smoke grenades" }
       - { value: 8, label: "Airstrike canisters" }
-      - { value: 16, label: "Dynamite" }
+      - { value: 16, label: "Unarmed dynamite" }
       - { value: 32, label: "Satchel charges" }
+      # Mod v0.13.0 QA fix: armed dynamite has its own opt-in bit (not
+      # part of 63). With it, a kick ends the plant ("defused" for the
+      # objective) so the dynamite cannot destroy an objective without
+      # the planted announcement; vanguard docs/VG_FUN_MODE.md.
+      - { value: 64, label: "Armed dynamite (may bypass objective announcements)" }
     zero_label: "off"
     category: fun
     description: "Grenade kicking: what a player can kick away with +activate"
