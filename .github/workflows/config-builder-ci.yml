@@ -173,12 +173,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Python 3.13.5
-        # Pinned exactly: the CLI help goldens depend on argparse's
-        # layout, which changed between 3.12 and 3.13.
+      - name: Set up Python 3.13
+        # Pinned to the 3.13 line: the CLI help goldens depend on
+        # argparse's layout, which changed between 3.12 and 3.13 (and
+        # again in 3.14). Not an exact patch release: setup-python does
+        # not offer every 3.13.x for every runner image (3.13.5 is
+        # missing on Ubuntu 26.04), and 3.13 patch releases keep the
+        # help layout. The goldens were recorded with 3.13.5.
         uses: actions/setup-python@v5
         with:
-          python-version: '3.13.5'
+          python-version: '3.13'
 
       - name: Install the Python package
         run: |
