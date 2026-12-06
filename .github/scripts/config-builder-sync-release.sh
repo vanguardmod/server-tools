@@ -65,7 +65,7 @@ PLATFORMS=(
 # everywhere, so a backfill of such a tag must not mark anything.
 # ---------------------------------------------------------------------------
 GO_SINCE="0.10.0"
-CLI_ONLY_IDS=" linux-x86 linux-armv7 windows-x86 windows-arm64 "
+CLI_ONLY_IDS=" linux-x86 linux-armv7 windows-arm64 "
 VBARE="${VERSION#v}"
 VCORE="${VBARE%%-*}"   # 0.10.0-rc1 counts as 0.10.0
 IS_GO=false
@@ -108,7 +108,7 @@ server without a desktop, use the subcommands (`generate`, `validate`,
 ...), which need none of these.
 
 **CLI only**: the files marked "CLI only" (Linux x86, Linux ARMv7,
-Windows x86, Windows ARM64) are static command-line builds without the
+Windows ARM64) are static command-line builds without the
 GUI; they run on any system of that architecture.
 
 See the [config-builder README][1] for full documentation.

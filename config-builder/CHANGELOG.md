@@ -22,9 +22,9 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
   validation, admin levels editor, About, English/German switch at
   runtime (same `settings.json`).
 - **Release binaries are built with Go** instead of PyInstaller (same
-  asset names, same nine platforms). Linux x64/ARM64, Windows x64 and
-  macOS get the GUI; Linux x86, Linux ARMv7, Windows x86 and Windows
-  ARM64 get a static CLI-only build (marked "CLI only" in the release
+  asset names, same nine platforms). Linux x64/ARM64, Windows x64/x86
+  and macOS get the GUI; Linux x86, Linux ARMv7 and Windows ARM64 get a
+  static CLI-only build (marked "CLI only" in the release
   table). The Linux GUI needs glibc 2.35+ and the usual OpenGL/X11
   desktop libraries. The Windows x64 one-folder zip is gone (the Go exe
   starts fast on its own).

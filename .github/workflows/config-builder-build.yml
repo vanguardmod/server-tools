@@ -29,7 +29,7 @@
 #             when the ref has config-builder/cmd/vanguard-config-builder/
 #             main.go. GUI builds (go_gui=true) need cgo + OpenGL headers
 #             and run natively on their runner; CLI-only builds (go_gui=
-#             false: Linux i386/armv7, Windows x86/ARM64) are static,
+#             false: Linux i386/armv7, Windows ARM64) are static,
 #             CGO_ENABLED=0 binaries without the GUI (cross-compiled with
 #             go_arch/go_arm where the runner differs). Same asset names.
 #   python  — the PyInstaller recipe of releases up to 0.9.x, kept so a
@@ -172,6 +172,15 @@ jobs:
           # protocol XMLs).
           sudo apt-get install -y -qq --no-install-recommends \
             libgl1-mesa-dev xorg-dev libwayland-dev libxkbcommon-dev wayland-protocols >/dev/null
+
+      - name: MinGW i686 toolchain (Go, 32-bit Windows GUI)
+        # cgo for GOARCH=386 needs a 32-bit C compiler; the runner's MSYS2
+        # has the package, it only has to be installed and put on PATH.
+        if: env.RECIPE == 'go' && inputs.go_gui && runner.os == 'Windows' && inputs.go_arch == '386'
+        shell: pwsh
+        run: |
+          C:\msys64\usr\bin\pacman.exe -S --noconfirm --needed mingw-w64-i686-gcc
+          "C:\msys64\mingw32\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
       - name: Windows exe icon + version resource (Go)
         if: env.RECIPE == 'go' && runner.os == 'Windows'

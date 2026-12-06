@@ -24,7 +24,7 @@
 #   linux-arm64    ubuntu-22.04-arm    GUI                    native                    optional
 #   linux-x86      ubuntu-24.04        CLI only (GOARCH=386)  docker linux/386          optional
 #   linux-armv7    ubuntu-24.04        CLI only (GOARM=7)     docker linux/arm/v7+QEMU  optional
-#   windows-x86    windows-latest      CLI only (GOARCH=386)  native, 32-bit Python     optional
+#   windows-x86    windows-latest      GUI (MinGW i686)       native, 32-bit Python     optional
 #   windows-arm64  windows-11-arm      CLI only               native                    optional
 #   macos-arm64    macos-latest        GUI                    native (Apple Silicon)    optional
 #   macos-x64      macos-15-intel      GUI                    native (Intel)            optional
@@ -33,11 +33,12 @@
 #   (like the PyInstaller one before) needs a glibc at least as new as
 #   the build machine's, and 22.04 (glibc 2.35) keeps Ubuntu 22.04 /
 #   Debian 12 supported. The CLI-only builds are static (no glibc needed).
-#   Why CLI only on four platforms: Fyne needs cgo + an OpenGL/windowing
+#   Why CLI only on three platforms: Fyne needs cgo + an OpenGL/windowing
 #   C toolchain for the TARGET; Linux i386/armv7 have no GitHub runner
-#   (cross C toolchains + target GL libraries would be needed), Windows
-#   ARM64 needs llvm-mingw, and 32-bit Windows a MinGW i686 toolchain.
-#   Those are server / niche targets where the CLI is what is used.
+#   (cross C toolchains + target GL libraries would be needed) and Windows
+#   ARM64 needs llvm-mingw. Those are server / niche targets where the
+#   CLI is what is used. 32-bit Windows gets the GUI via the MSYS2 MinGW
+#   i686 gcc that the windows-latest image ships (pacman, ~1 min).
 #
 # Why "required" vs "optional"?
 #   GitHub-hosted macOS (and to a lesser degree ARM) runners are sometimes
@@ -171,7 +172,7 @@ jobs:
               {"id": "linux-arm64",   "runner": "ubuntu-22.04-arm", "kind": "native", "required": false, "timeout": 30, "go_gui": true},
               {"id": "linux-x86",     "runner": "ubuntu-24.04",     "kind": "docker", "required": false, "timeout": 45, "go_gui": false, "go_arch": "386", "docker_platform": "linux/386"},
               {"id": "linux-armv7",   "runner": "ubuntu-24.04",     "kind": "docker", "required": false, "timeout": 60, "go_gui": false, "go_arch": "arm", "go_arm": "7", "docker_platform": "linux/arm/v7"},
-              {"id": "windows-x86",   "runner": "windows-latest",   "kind": "native", "required": false, "timeout": 30, "go_gui": false, "go_arch": "386", "binary_ext": ".exe", "python_arch": "x86"},
+              {"id": "windows-x86",   "runner": "windows-latest",   "kind": "native", "required": false, "timeout": 40, "go_gui": true,  "go_arch": "386", "binary_ext": ".exe", "python_arch": "x86"},
               {"id": "windows-arm64", "runner": "windows-11-arm",   "kind": "native", "required": false, "timeout": 30, "go_gui": false, "binary_ext": ".exe", "python_arch": "arm64"},
               {"id": "macos-arm64",   "runner": "macos-latest",     "kind": "native", "required": false, "timeout": 30, "go_gui": true},
               {"id": "macos-x64",     "runner": "macos-15-intel",   "kind": "native", "required": false, "timeout": 30, "go_gui": true}
