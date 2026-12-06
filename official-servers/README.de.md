@@ -3,7 +3,8 @@
 Fertige Konfiguration für die **offiziellen VanguardMod-Gameserver**,
 also die Server, die das Projekt selbst betreibt und auf
 [vanguardmod.com](https://vanguardmod.com/de/servers) als „Offiziell“
-listet. Normales Linux mit systemd. Nichts hier lädt etwas herunter,
+listet. Normales Linux mit systemd oder ein Pterodactyl-Panel
+([Pterodactyl (Panel)](#pterodactyl-panel)). Nichts hier lädt etwas herunter,
 öffnet einen Port oder startet von selbst einen Server: jeden Schritt
 führst du selbst aus.
 
@@ -223,9 +224,226 @@ Mod kennzeichnet jedes Match aus `vg_fun` mit `mode=cup` / `mode=fun`.
   `pip install -e config-builder`), beides committen. Für eine schnelle
   Anpassung nur auf einem Host stattdessen `local.cfg`.
 
-## Dateien wiederverwenden (andere Launcher, z. B. Pterodactyl)
+## Pterodactyl (Panel)
 
-Alles, was ein Launcher für Instanz `<x>` (`cup`, `fun`, `insanity`)
+Die drei offiziellen Server laufen statt mit systemd auch auf einem
+[Pterodactyl](https://pterodactyl.io)-Panel. Das
+[VanguardMod-Egg](https://github.com/vanguardmod/pterodactyl) installiert
+genau die Dateien dieses Pakets (`SERVER_PROFILE` = `cup`, `fun` oder
+`insanity`), ein Panel-Server verhält sich also wie die gleichnamige
+systemd-Instanz. Dieser Abschnitt listet die Panel-Einstellungen Feld für
+Feld; das [README des Eggs](https://github.com/vanguardmod/pterodactyl/blob/main/README.de.md)
+erklärt jede Variable ausführlicher.
+
+### Egg importieren oder aktualisieren
+
+1. `egg-vanguardmod.json` aus dem neuesten Release herunterladen:
+   <https://github.com/vanguardmod/pterodactyl/releases/latest/download/egg-vanguardmod.json>
+2. Panel: **Admin → Nests → Import Egg**, Datei und Nest (z. B.
+   „Wolfenstein“) wählen, **Save**. Ist das Egg schon importiert, spielst
+   du die neue Datei **darüber** ein, statt ein zweites Egg anzulegen: das
+   vorhandene Egg unter **Admin → Nests** öffnen, die Datei im Kasten
+   **Update Egg** oben auf der Egg-Seite wählen und bestätigen. Bestehende
+   Server behalten ihre Variablenwerte.
+3. Das Egg öffnen und **Docker Images** prüfen. Dort muss genau stehen:
+
+   ```
+   VanguardMod|ghcr.io/vanguardmod/gameserver:latest
+   ```
+
+   Egg v1.0.0 hatte ein Label mit Klammern, das das Panel beim Speichern
+   des Eggs oder eines Servers ablehnt; ab v1.0.1 steht dort die Zeile
+   oben.
+4. Das Image `ghcr.io/vanguardmod/gameserver` ist **öffentlich**: die
+   Nodes brauchen keine Registry-Zugangsdaten.
+
+### Einstellungen für alle drei Server
+
+- **Passwörter**: jedes Passwort ist dein eigenes, **mindestens 8
+  Zeichen, verschieden von jedem anderen** (von den anderen Feldern und
+  von den anderen beiden Servern). Für rcon nimm 12 oder mehr, wie es
+  `check-secrets.sh` auf den systemd-Servern verlangt. Nicht erlaubt:
+  `"`, `;`, `\` (das Startskript lehnt sie ab, weil sie die cfg-Zeile
+  beenden würden).
+- **Leer** heißt: der Wert aus dem Profil gilt. Felder, die unten als
+  „leer“ oder „Standard“ markiert sind, bleiben genau so.
+- **Nicht ändern**: `VG_VERSION` = `latest`, `ETL_VERSION` = `latest`
+  (neueste Releases bei jeder Neuinstallation, wöchentlich von der
+  Egg-CI getestet), `HUNK_MEGS` = `256`, `PUBLIC_SERVER` = `1` (auf den
+  Master-Servern gelistet), `WG_BANLIST` = `1` (globale Bannliste, kein
+  Schlüssel nötig). Nur für Admins und für den Server-Besitzer
+  unsichtbar: `ETL_ARCH` = `auto`, `PROFILE_REPO` =
+  `vanguardmod/server-tools`, `PROFILE_REF` = `main`. `WG_BRIDGE` und
+  `WG_BRIDGE_SECRET` bleiben **leer**, solange die WolfGuard-Bridge
+  nicht benutzt wird.
+- **Startup Command**: der Standard des Eggs (`./vanguard-start.sh`),
+  nicht bearbeiten.
+- **Allocation**: ein **UDP**-Port pro Server; in der Firewall der Node
+  für UDP öffnen (TCP ist nicht nötig). Keine zusätzlichen Allocations.
+- **Ressourcen**: Swap `0`, Block IO Weight Standard (`500`). **OOM
+  Killer: einschalten.** Die Limits liegen weit über dem gemessenen
+  Verbrauch (etwa 145 MB RSS und 4,5 % eines Kerns mit Bots), er greift
+  also nur bei einem echten Speicherleck, und dann ist ein beendeter
+  Server, den das Panel neu startet, besser als einer, der am
+  Speicherlimit hängt.
+- **Feature Limits**: Datenbanken `0`, Allocations `0`, Backups nach
+  Wunsch (z. B. `2`; wichtig in einem Backup sind vor allem
+  `vanguard/vg_admin.db` und `local.cfg`).
+- **Skip Egg Install Script**: aus. **Start Server when Installed**: an.
+
+### Official Cup
+
+| Panel-Feld | Wert |
+|---|---|
+| Core Details: Server Name | `VanguardMod Official Cup` |
+| Core Details: Description | `Official Cup, profile cup (6v6 stopwatch, no bots)` |
+| Allocation | `27960` (UDP) |
+| CPU Limit | `100` % |
+| Memory | `512` MB |
+| Swap | `0` |
+| Disk Space | `2048` MB (2 GB) |
+| OOM Killer | eingeschaltet |
+| Docker Image | `VanguardMod` (`ghcr.io/vanguardmod/gameserver:latest`) |
+| `SERVER_NAME` (Server Name) | `^7Vanguard^1Mod ^7\| ^3Official Cup ^7\| 6v6` |
+| `SERVER_PROFILE` (Server Profile) | `cup` |
+| `RCON_PASSWORD` (RCON Password) | **Pflicht**: dein eigenes, mindestens 8 Zeichen (12+ empfohlen), verschieden von jedem anderen |
+| `SERVER_PASSWORD` (Server Password) | leer (öffentlicher Server) |
+| `REFEREE_PASSWORD` (Referee Password) | **Pflicht für cup**: dein eigenes, mindestens 8 Zeichen, verschieden von jedem anderen |
+| `SHOUTCAST_PASSWORD` (Shoutcaster Password) | empfohlen: dein eigenes, mindestens 8 Zeichen, verschieden von jedem anderen (leer = keine Shoutcaster) |
+| `PRIVATE_PASSWORD` (Private Slot Password) | **Pflicht für cup**: dein eigenes, mindestens 8 Zeichen, verschieden von jedem anderen (die 2 privaten Slots) |
+| `MAX_PLAYERS` (Max Players) | leer = Profil: 14 (12 + 2 privat) |
+| `MAP` (Start Map) | leer = Rotation des Profils (radar zuerst) |
+| `SERVER_MOTD` (Message of the Day) | leer = MOTD des Profils |
+| `OMNIBOT` (Omni-bot) | `auto` (= aus bei cup) |
+| `BOT_MAXBOTS`, `BOT_MINBOTS`, `BOT_DIFFICULTY` | leer (keine Bots auf cup) |
+| `VG_VERSION`, `ETL_VERSION` | `latest` (Standard) |
+| `HUNK_MEGS` | `256` (Standard) |
+| `PUBLIC_SERVER` | `1` (Standard) |
+| `WG_BANLIST` | `1` (Standard) |
+| `ETL_ARCH`, `PROFILE_REPO`, `PROFILE_REF` | Standard (`auto`, `vanguardmod/server-tools`, `main`) |
+| `WG_BRIDGE`, `WG_BRIDGE_SECRET` | leer |
+
+### Official Fun
+
+| Panel-Feld | Wert |
+|---|---|
+| Core Details: Server Name | `VanguardMod Official Fun` |
+| Core Details: Description | `Official Fun, profile fun (fun mode, Omni-bots)` |
+| Allocation | `27961` (UDP) |
+| CPU Limit | `150` % |
+| Memory | `768` MB |
+| Swap | `0` |
+| Disk Space | `2048` MB (2 GB) |
+| OOM Killer | eingeschaltet |
+| Docker Image | `VanguardMod` (`ghcr.io/vanguardmod/gameserver:latest`) |
+| `SERVER_NAME` (Server Name) | `^7Vanguard^1Mod ^7\| ^2Official Fun ^7\| bots` |
+| `SERVER_PROFILE` (Server Profile) | `fun` |
+| `RCON_PASSWORD` (RCON Password) | **Pflicht**: dein eigenes, mindestens 8 Zeichen (12+ empfohlen), verschieden von jedem anderen |
+| `SERVER_PASSWORD` (Server Password) | leer (öffentlicher Server) |
+| `REFEREE_PASSWORD` (Referee Password) | empfohlen: dein eigenes, mindestens 8 Zeichen, verschieden von jedem anderen (leer = kein Referee-Login) |
+| `SHOUTCAST_PASSWORD` (Shoutcaster Password) | optional: dein eigenes, mindestens 8 Zeichen, verschieden von jedem anderen (leer = keine Shoutcaster) |
+| `PRIVATE_PASSWORD` (Private Slot Password) | empfohlen: dein eigenes, mindestens 8 Zeichen, verschieden von jedem anderen (leer = die 2 privaten Slots bleiben unbenutzbar) |
+| `MAX_PLAYERS` (Max Players) | leer = Profil: 26 (24 + 2 privat) |
+| `MAP` (Start Map) | leer = Rotation des Profils |
+| `SERVER_MOTD` (Message of the Day) | leer = MOTD des Profils |
+| `OMNIBOT` (Omni-bot) | `auto` (= an bei fun) |
+| `BOT_MAXBOTS` (Bots: fill up to) | leer = Profil: 12 Spieler |
+| `BOT_MINBOTS` (Bots: always keep) | leer = Profil: `-1` (Bots gehen, wenn Menschen kommen) |
+| `BOT_DIFFICULTY` (Bots: difficulty) | leer = Profil: `4` |
+| `VG_VERSION`, `ETL_VERSION` | `latest` (Standard) |
+| `HUNK_MEGS` | `256` (Standard) |
+| `PUBLIC_SERVER` | `1` (Standard) |
+| `WG_BANLIST` | `1` (Standard) |
+| `ETL_ARCH`, `PROFILE_REPO`, `PROFILE_REF` | Standard (`auto`, `vanguardmod/server-tools`, `main`) |
+| `WG_BRIDGE`, `WG_BRIDGE_SECRET` | leer |
+
+### Official Insanity/War
+
+| Panel-Feld | Wert |
+|---|---|
+| Core Details: Server Name | `VanguardMod Official Insanity/War` |
+| Core Details: Description | `Official Insanity/War, profile insanity (weapon wars, Omni-bots)` |
+| Allocation | `27962` (UDP) |
+| CPU Limit | `150` % |
+| Memory | `768` MB |
+| Swap | `0` |
+| Disk Space | `2048` MB (2 GB) |
+| OOM Killer | eingeschaltet |
+| Docker Image | `VanguardMod` (`ghcr.io/vanguardmod/gameserver:latest`) |
+| `SERVER_NAME` (Server Name) | `^7Vanguard^1Mod ^7\| ^1Official Insanity/War ^7\| bots` |
+| `SERVER_PROFILE` (Server Profile) | `insanity` |
+| `RCON_PASSWORD` (RCON Password) | **Pflicht**: dein eigenes, mindestens 8 Zeichen (12+ empfohlen), verschieden von jedem anderen |
+| `SERVER_PASSWORD` (Server Password) | leer (öffentlicher Server) |
+| `REFEREE_PASSWORD` (Referee Password) | empfohlen: dein eigenes, mindestens 8 Zeichen, verschieden von jedem anderen (leer = kein Referee-Login) |
+| `SHOUTCAST_PASSWORD` (Shoutcaster Password) | optional: dein eigenes, mindestens 8 Zeichen, verschieden von jedem anderen (leer = keine Shoutcaster) |
+| `PRIVATE_PASSWORD` (Private Slot Password) | empfohlen: dein eigenes, mindestens 8 Zeichen, verschieden von jedem anderen (leer = die 2 privaten Slots bleiben unbenutzbar) |
+| `MAX_PLAYERS` (Max Players) | leer = Profil: 22 (20 + 2 privat) |
+| `MAP` (Start Map) | leer = Rotation des Profils (die Kriege pro Map brauchen sie) |
+| `SERVER_MOTD` (Message of the Day) | leer = MOTD des Profils |
+| `OMNIBOT` (Omni-bot) | `auto` (= an bei insanity) |
+| `BOT_MAXBOTS` (Bots: fill up to) | leer = Profil: 10 Spieler |
+| `BOT_MINBOTS` (Bots: always keep) | leer = Profil: `-1` (Bots gehen, wenn Menschen kommen) |
+| `BOT_DIFFICULTY` (Bots: difficulty) | leer = Profil: `5` |
+| `VG_VERSION`, `ETL_VERSION` | `latest` (Standard) |
+| `HUNK_MEGS` | `256` (Standard) |
+| `PUBLIC_SERVER` | `1` (Standard) |
+| `WG_BANLIST` | `1` (Standard) |
+| `ETL_ARCH`, `PROFILE_REPO`, `PROFILE_REF` | Standard (`auto`, `vanguardmod/server-tools`, `main`) |
+| `WG_BRIDGE`, `WG_BRIDGE_SECRET` | leer |
+
+`SERVER_NAME` schreibt das Egg immer, er ersetzt also den `sv_hostname`
+des Profils; die Werte oben sind die Namen aus den Profilen, damit die
+Panel-Server genauso erscheinen wie die systemd-Server. Diese drei
+Server dürfen „Official“ heißen, weil sie die eigenen des Projekts sind;
+andere Hoster dürfen das Wort nicht verwenden (siehe README des Eggs).
+
+### Nach dem ersten Start
+
+1. Zuerst läuft die Installation (Engine, die 260 MB Retail-Paks, Mod,
+   Profil). Danach muss die Konsole **`Opening IP socket`** zeigen; bei
+   dieser Zeile schaltet das Panel den Server auf „running“. Bleibt er
+   auf „starting“, steht der Fehler in den Zeilen darüber (meist ein
+   belegter Port oder ein fehlendes Passwort).
+2. Mit ET verbinden (`/connect <host>:<port>`) und dich in der
+   Spielkonsole zum Besitzer machen:
+
+   ```
+   /rcon <rcon-passwort> vg_admin_setlevel <dein Slot oder Name> 5
+   ```
+
+   (oder `vg_admin_setlevel <slot> 5` in die Panel-Konsole tippen).
+   Level 5 = Server Owner.
+3. Eigene Änderungen gehören in **`vanguard/local.cfg`** (Panel **File
+   Manager**). Sie läuft nach dem Profil und den Panel-Werten, gewinnt
+   also gegen beide, und keine Neuinstallation fasst sie an. Bearbeite
+   nicht `server.cfg`, `profile.cfg`, `mapcycle.cfg`, `omni-bot.cfg` oder
+   `maps/*.vgfun`: eine Neuinstallation ersetzt sie.
+4. **Updates: Settings → Reinstall Server.** Mit `latest` installiert das
+   das neueste ETLegacy und VanguardMod und die aktuellen Profildateien
+   dieses Pakets.
+   - **Ersetzt:** `etlded`, `legacy/`, `etmain/*.cfg`, der Mod
+     (`vanguard/qagame*`, `tvgame*`, `vanguard_v*.pk3`, das alte pk3 wird
+     entfernt), `omni-bot/`, die Profildateien (`server.cfg`,
+     `profile.cfg`, `mapcycle.cfg`, `omni-bot.cfg`, `maps/*.vgfun`) und
+     `vanguard/etconfig_server.cfg` (die gespeicherten Cvars der Engine;
+     die WolfGuard-Werte `wg_*` bleiben). `vanguard/secrets.cfg` wird
+     ohnehin bei jedem Start aus den Panel-Werten neu geschrieben.
+   - **Bleibt:** `vanguard/local.cfg`, `vg_adminlevels.cfg`,
+     `vg_admin.db` (Admins), `wolfguard/` (Bann-Cache), `games.log` und
+     `etmain/pak0-2.pk3`, wenn die Prüfsumme stimmt.
+
+   Das Image selbst wird wöchentlich mit Debian-Sicherheitsupdates neu
+   gebaut; Wings lädt es beim nächsten Serverstart.
+5. **Website:** die drei Server unter **/server-admin → Meine Server →
+   Neu** eintragen (Name, öffentliche IP der Node, Port), von einem
+   Site-Admin verifizieren lassen und **„Als offiziell markieren“**
+   klicken, genau wie unter
+   [Auf der Website eintragen und als offiziell markieren](#auf-der-website-eintragen-und-als-offiziell-markieren).
+
+## Dateien wiederverwenden (andere Launcher)
+
+Für Pterodactyl nimm das Egg (Abschnitt oben); es erledigt all das.
+Alles, was ein anderer Launcher für Instanz `<x>` (`cup`, `fun`, `insanity`)
 braucht, sind einfache Dateien auf dem Branch `main`, abrufbar per URL:
 `https://raw.githubusercontent.com/vanguardmod/server-tools/main/official-servers/<pfad>`.
 

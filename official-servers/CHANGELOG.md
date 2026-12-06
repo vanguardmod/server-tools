@@ -9,6 +9,13 @@ Not released as a tool archive yet: hosts use a checkout of `main`
 
 ### Added
 
+- README (EN + DE): section "Pterodactyl (panel)" with the exact panel
+  settings for Official Cup, Fun and Insanity/War on the VanguardMod egg
+  (egg-v1.0.1 or later): egg import/update and the Docker image line,
+  core details, UDP allocation, CPU/memory/swap/disk/OOM killer, every
+  service variable with its value or "empty = profile", first start
+  (`Opening IP socket`, owner level 5), `local.cfg`, what a reinstall
+  replaces and keeps, and website registration as official.
 - Package for the three official servers, systemd variant: Official Cup
   (27960, 6v6 stopwatch, cup rules, no bots), Official Fun (27961, popular
   fun features, Omni-bots up to 12 players) and Official Insanity/War

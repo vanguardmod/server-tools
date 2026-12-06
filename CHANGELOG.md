@@ -25,6 +25,9 @@ section here is renamed to the date.
 
 ### Changed
 
+- README: the official-servers row mentions the new Pterodactyl panel
+  settings (see the official-servers changelog).
+
 - config-builder release 0.10.2 (live ET colour preview for server
   name, MOTD and admin greetings; admin rights `war`/`insanity`).
 
