@@ -9,6 +9,10 @@ Not released as a tool archive yet: hosts use a checkout of `main`
 
 ### Added
 
+- README (EN + DE), Pterodactyl settings: `AUTO_UPDATE` = `1` (egg
+  v1.1.0): mod and profile update on every restart, with a daily panel
+  schedule restart as the recommended way to stay current.
+
 - README (EN + DE): section "FastDL (fast downloads)": the web space
   `https://dl.vanguardmod.com` and its layout (`vanguard/`, `etmain/`,
   `etmain/maps.txt`), `FASTDL_URL` for the panel servers (egg v1.1.0+,

@@ -278,6 +278,16 @@ erklärt jede Variable ausführlicher.
   nicht benutzt wird.
 - **FastDL**: `FASTDL_URL` = `https://dl.vanguardmod.com` bei allen drei
   Servern (ab Egg v1.1.0; siehe [FastDL](#fastdl-schnelle-downloads)).
+- **Auto-Update**: `AUTO_UPDATE` = `1` (Standard, ab Egg v1.1.0). Jeder
+  Neustart installiert dann ein neueres VanguardMod-Release (mit
+  Prüfsummen-Kontrolle; die ersetzten Dateien bleiben in `.vg-previous/`)
+  und frischt die Profildateien aus `PROFILE_REPO@PROFILE_REF` auf;
+  `local.cfg` und die Passwörter werden nie angefasst, und jeder Fehler
+  erzeugt nur eine Warnung. Ein geplanter täglicher Neustart (Panel
+  **Schedules**: Power-Aktion „restart“) hält die offiziellen Server so
+  ohne Neuinstallation aktuell. Die ETLegacy-Engine wird weiterhin nur
+  durch **Reinstall** aktualisiert. Details: Egg-README, Abschnitt
+  „Aktualisieren“.
 - **Startup Command**: der Standard des Eggs (`./vanguard-start.sh`),
   nicht bearbeiten.
 - **Allocation**: ein **UDP**-Port pro Server; in der Firewall der Node
