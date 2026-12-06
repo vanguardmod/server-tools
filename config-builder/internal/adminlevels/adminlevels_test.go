@@ -31,6 +31,10 @@ func TestDefaultsRoundTrip(t *testing.T) {
 	if levels[5].Permissions()["immune"] != true || levels[4].Permissions()["immune"] {
 		t.Error("immune handling")
 	}
+	// mod v0.16.0: only the owner level has the level editor.
+	if !levels[5].Permissions()[LevelEdit] || levels[4].Permissions()[LevelEdit] {
+		t.Error("leveledit handling")
+	}
 }
 
 func TestDurations(t *testing.T) {
@@ -94,9 +98,10 @@ func TestBotPermissionV014(t *testing.T) {
 			t.Errorf("%q: perms %v unknown %v", in, p, unknown)
 		}
 	}
+	// Since mod v0.16.0 banner and leveledit sit between bot and immune.
 	n := len(Permissions)
-	if Permissions[n-2] != (Permission{"bot", "I"}) || Permissions[n-1].Name != "immune" {
-		t.Errorf("bot must come right before immune: %v", Permissions[n-2:])
+	if Permissions[n-4] != (Permission{"bot", "I"}) || Permissions[n-1].Name != "immune" {
+		t.Errorf("bot must come before banner, leveledit, immune: %v", Permissions[n-4:])
 	}
 	if PermissionLabels["bot"] == "" {
 		t.Error("bot has no label")
@@ -127,8 +132,8 @@ func TestWarInsanityPermissionsV014(t *testing.T) {
 		}
 	}
 	n := len(Permissions)
-	if Permissions[n-4] != (Permission{"war", "X"}) || Permissions[n-3] != (Permission{"insanity", "N"}) {
-		t.Errorf("order must be war, insanity, bot, immune: %v", Permissions[n-4:])
+	if Permissions[n-6] != (Permission{"war", "X"}) || Permissions[n-5] != (Permission{"insanity", "N"}) {
+		t.Errorf("order must be war, insanity, bot, banner, leveledit, immune: %v", Permissions[n-6:])
 	}
 	for _, lvl := range DefaultLevels() {
 		if strings.Contains(lvl.Letters, "*") || strings.Contains(lvl.Flags, "*") {
@@ -137,5 +142,37 @@ func TestWarInsanityPermissionsV014(t *testing.T) {
 		if p, _ := ResolvePermissions(lvl.Letters, lvl.Flags); p["war"] || p["insanity"] {
 			t.Errorf("level %d grants war/insanity without *", lvl.Level)
 		}
+	}
+}
+
+// Mod v0.16.0: banner (d) is part of "*", leveledit (C) is not (like
+// immune), both placed before immune like in the mod's table, and the
+// flags writer spells "everything" as "* leveledit immune".
+func TestBannerLevelEditPermissionsV016(t *testing.T) {
+	for name, letter := range map[string]string{"banner": "d", "leveledit": "C"} {
+		for _, in := range [][2]string{{letter, ""}, {"", name}} {
+			p, unknown := ResolvePermissions(in[0], in[1])
+			if !p[name] || len(p) != 1 || len(unknown) != 0 {
+				t.Errorf("%q: perms %v unknown %v", in, p, unknown)
+			}
+		}
+		if PermissionLabels[name] == "" {
+			t.Errorf("%s has no label", name)
+		}
+	}
+	star, _ := ResolvePermissions("", "*")
+	if !star["banner"] || star["leveledit"] || star["immune"] {
+		t.Errorf("* must grant banner but not leveledit/immune: %v", star)
+	}
+	all := PermSet{}
+	for _, n := range PermissionNames {
+		all[n] = true
+	}
+	if got := CanonicalFlags(all); got != "* leveledit immune" {
+		t.Errorf("canonical all = %q", got)
+	}
+	delete(all, "leveledit")
+	if got := CanonicalFlags(all); got != "* immune" {
+		t.Errorf("canonical all but leveledit = %q", got)
 	}
 }

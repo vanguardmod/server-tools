@@ -20,7 +20,8 @@ builder accepts is exactly what the server will load:
 * keys are case-insensitive, unknown keys and unknown sections are
   skipped (forward compatibility);
 * ``letters`` is applied first, then ``flags``; ``*`` grants everything
-  except ``immune``; ``-`` (letters) / ``-name`` (flags) removes;
+  except ``immune`` and ``leveledit`` (mod v0.16.0); ``-`` (letters) /
+  ``-name`` (flags) removes;
 * a later section with the same ``level`` replaces the earlier one in
   the mod — here that is reported as an error, because it is never what
   the author meant.
@@ -123,12 +124,26 @@ PERMISSIONS: tuple[tuple[str, str], ...] = (
     ("war", "X"),
     ("insanity", "N"),
     ("bot", "I"),
+    # Mod v0.16.0: server banners (!banner, admin menu BANNERS page;
+    # d = display) and the level editor (!level, LEVELS page; C =
+    # Configure levels). Same position as in the mod's table, before
+    # "immune". "banner" is part of "*"; "leveledit" is NOT (like
+    # immune: rewriting the permission table is the owner's decision),
+    # so the mod's default gives it to level 5 only. A pre-v0.16.0
+    # server reports both as unknown tokens and ignores them.
+    ("banner", "d"),
+    ("leveledit", "C"),
     ("immune", "!"),
 )
 PERMISSION_NAMES: tuple[str, ...] = tuple(name for name, _letter in PERMISSIONS)
 # ``*`` grants everything except this one (so a broad grant can never
 # make a level untouchable by accident, docs/ADMIN.md).
 IMMUNE = "immune"
+# Mod v0.16.0: ``*`` does not grant the level editor either
+# (vg_Admin_PermInStar in g_vg_admin_core.c).
+LEVELEDIT = "leveledit"
+# Permissions ``*`` leaves out, in table order.
+NOT_IN_STAR: tuple[str, ...] = (LEVELEDIT, IMMUNE)
 _BY_NAME = {name.lower(): name for name in PERMISSION_NAMES}
 # Letters are case-sensitive (b = ban, B = showbans).
 _BY_LETTER = {letter: name for name, letter in PERMISSIONS}
@@ -181,6 +196,9 @@ PERMISSION_LABELS: dict[str, str] = {
     "war": N_("!war: show or set the weapon war (fun mode)"),
     "insanity": N_("!insanity: list or switch the insanity features: instant spawn, unlimited ammo, cams, ... (fun mode)"),
     "bot": N_("!bot: Omni-bot control (add/kick bots, bot count, difficulty)"),
+    # v0.16.0.
+    "banner": N_("!banner: edit the rotating server banners (admin menu BANNERS page)"),
+    "leveledit": N_("!level: edit the admin levels in game (admin menu LEVELS page; not part of *)"),
     "immune": N_("immune: only the console can target this level"),
 }
 
@@ -250,7 +268,8 @@ def default_levels() -> list[AdminLevel]:
         AdminLevel(2, "Moderator", "^3Moderator ^7[n] ^3has connected", "", moderator),
         AdminLevel(3, "Admin", "^3Admin ^7[n] ^3has connected", "", admin),
         AdminLevel(4, "Senior Admin", "^3Senior Admin ^7[n] ^3has connected", "", "*"),
-        AdminLevel(5, "Server Owner", "^3Server Owner ^7[n] ^3has connected", "", "* immune"),
+        # v0.16.0: the owner also gets the level editor (not part of *).
+        AdminLevel(5, "Server Owner", "^3Server Owner ^7[n] ^3has connected", "", "* immune leveledit"),
     ]
 
 
@@ -262,9 +281,11 @@ def resolve_permissions(letters: str, flags: str) -> tuple[set[str], list[str]]:
 
     Args:
         letters: the ``letters =`` text (one character per permission,
-            ``*`` = all but immune, everything after ``-`` is removed).
+            ``*`` = all but immune and leveledit, everything after ``-``
+            is removed).
         flags: the ``flags =`` text (names separated by blanks or
-            commas, ``*`` = all but immune, ``-name`` removes).
+            commas, ``*`` = all but immune and leveledit, ``-name``
+            removes).
 
     Returns:
         ``(permissions, unknown)``: the granted permission names and
@@ -272,7 +293,7 @@ def resolve_permissions(letters: str, flags: str) -> tuple[set[str], list[str]]:
     """
     perms: set[str] = set()
     unknown: list[str] = []
-    all_but_immune = {n for n in PERMISSION_NAMES if n != IMMUNE}
+    all_but_immune = {n for n in PERMISSION_NAMES if n not in NOT_IN_STAR}
 
     # 1. letters, left to right. A '-' switches to "remove" for the
     #    rest of the string (the mod never switches back).
@@ -323,13 +344,15 @@ def resolve_permissions(letters: str, flags: str) -> tuple[set[str], list[str]]:
 def canonical_flags(perms: set[str]) -> str:
     """Shortest readable ``flags`` text that grants exactly *perms*.
 
-    ``*`` when every permission but immune is granted (that is how the
-    mod's own defaults spell levels 4 and 5); otherwise the names in
-    the table order, so diffs between two files stay small.
+    ``*`` when every permission ``*`` covers is granted (that is how
+    the mod's own defaults spell levels 4 and 5), followed by the extras
+    ``*`` leaves out (``leveledit``, ``immune``) in table order;
+    otherwise the names in the table order, so diffs between two files
+    stay small.
     """
-    others = [n for n in PERMISSION_NAMES if n != IMMUNE]
+    others = [n for n in PERMISSION_NAMES if n not in NOT_IN_STAR]
     if all(n in perms for n in others):
-        return "* immune" if IMMUNE in perms else "*"
+        return " ".join(["*"] + [n for n in PERMISSION_NAMES if n in NOT_IN_STAR and n in perms])
     return " ".join(n for n in PERMISSION_NAMES if n in perms)
 
 
@@ -571,9 +594,10 @@ def write_levels(levels: list[AdminLevel]) -> str:
         VERSION_LINE,
         "# VanguardMod admin levels (docs/ADMIN.md). Edit freely, then run",
         "# !readconfig or change the map. letters: one letter per permission;",
-        "# flags: permission names. '*' = everything except immune, '-name'",
-        "# (or '-' before letters) removes. [n] in a greeting is the player's",
-        "# name, [l] the level name. Permission table: docs/ADMIN.md.",
+        "# flags: permission names. '*' = everything except immune and",
+        "# leveledit, '-name' (or '-' before letters) removes. [n] in a",
+        "# greeting is the player's name, [l] the level name. Permission",
+        "# table: docs/ADMIN.md.",
         "# Written by the VanguardMod Config Builder.",
     ]
     for lvl in sorted(levels, key=lambda lv: lv.level):

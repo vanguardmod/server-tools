@@ -149,7 +149,7 @@
     "kein Level 0 definiert: Spieler ohne Admin-Eintrag bekommen gar keine Befehle"
    ]
   ],
-  "written": "# vg_adminlevels 1\n# VanguardMod admin levels (docs/ADMIN.md). Edit freely, then run\n# !readconfig or change the map. letters: one letter per permission;\n# flags: permission names. '*' = everything except immune, '-name'\n# (or '-' before letters) removes. [n] in a greeting is the player's\n# name, [l] the level name. Permission table: docs/ADMIN.md.\n# Written by the VanguardMod Config Builder.\n\n[level]\nlevel = 2\nname = Mod\"erator; with\\backslash\ngreeting = \nletters = hz?-k\nflags = kick, bogus, -nonsense, -\n\n[level]\nlevel = 2\nname = \ngreeting = \nletters = \nflags = xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n",
+  "written": "# vg_adminlevels 1\n# VanguardMod admin levels (docs/ADMIN.md). Edit freely, then run\n# !readconfig or change the map. letters: one letter per permission;\n# flags: permission names. '*' = everything except immune and\n# leveledit, '-name' (or '-' before letters) removes. [n] in a\n# greeting is the player's name, [l] the level name. Permission\n# table: docs/ADMIN.md.\n# Written by the VanguardMod Config Builder.\n\n[level]\nlevel = 2\nname = Mod\"erator; with\\backslash\ngreeting = \nletters = hz?-k\nflags = kick, bogus, -nonsense, -\n\n[level]\nlevel = 2\nname = \ngreeting = \nletters = \nflags = xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n",
   "levels": [
    [
     2,
@@ -182,7 +182,7 @@
   "input": "good.levels",
   "issues_en": [],
   "issues_de": [],
-  "written": "# vg_adminlevels 1\n# VanguardMod admin levels (docs/ADMIN.md). Edit freely, then run\n# !readconfig or change the map. letters: one letter per permission;\n# flags: permission names. '*' = everything except immune, '-name'\n# (or '-' before letters) removes. [n] in a greeting is the player's\n# name, [l] the level name. Permission table: docs/ADMIN.md.\n# Written by the VanguardMod Config Builder.\n\n[level]\nlevel = 0\nname = Guest\ngreeting = \nletters = \nflags = help admintest time report\n\n[level]\nlevel = 3\nname = Admin\ngreeting = ^3Admin ^7[n] ^3(level [l]) has connected\nletters = hatikbu\nflags = -ban, map nextmap\n\n[level]\nlevel = 5\nname = Owner\ngreeting = \nletters = \nflags = * immune\n",
+  "written": "# vg_adminlevels 1\n# VanguardMod admin levels (docs/ADMIN.md). Edit freely, then run\n# !readconfig or change the map. letters: one letter per permission;\n# flags: permission names. '*' = everything except immune and\n# leveledit, '-name' (or '-' before letters) removes. [n] in a\n# greeting is the player's name, [l] the level name. Permission\n# table: docs/ADMIN.md.\n# Written by the VanguardMod Config Builder.\n\n[level]\nlevel = 0\nname = Guest\ngreeting = \nletters = \nflags = help admintest time report\n\n[level]\nlevel = 3\nname = Admin\ngreeting = ^3Admin ^7[n] ^3(level [l]) has connected\nletters = hatikbu\nflags = -ban, map nextmap\n\n[level]\nlevel = 5\nname = Owner\ngreeting = \nletters = \nflags = * immune\n",
   "levels": [
    [
     0,
@@ -231,6 +231,7 @@
      "adminchat",
      "admintest",
      "ban",
+     "banner",
      "bot",
      "burn",
      "cancelvote",
@@ -270,13 +271,13 @@
      "war",
      "warn"
     ],
-    "hatikbPuBmwpSslGKfWrMncVRFEATxyLojOUDXNI!",
+    "hatikbPuBmwpSslGKfWrMncVRFEATxyLojOUDXNId!",
     "* immune"
    ]
   ]
  },
  {
   "input": "@defaults",
-  "written": "# vg_adminlevels 1\n# VanguardMod admin levels (docs/ADMIN.md). Edit freely, then run\n# !readconfig or change the map. letters: one letter per permission;\n# flags: permission names. '*' = everything except immune, '-name'\n# (or '-' before letters) removes. [n] in a greeting is the player's\n# name, [l] the level name. Permission table: docs/ADMIN.md.\n# Written by the VanguardMod Config Builder.\n\n[level]\nlevel = 0\nname = Guest\ngreeting = \nletters = \nflags = help admintest time report\n\n[level]\nlevel = 1\nname = Regular\ngreeting = \nletters = \nflags = help admintest time report listplayers seen\n\n[level]\nlevel = 2\nname = Moderator\ngreeting = ^3Moderator ^7[n] ^3has connected\nletters = \nflags = help admintest time report listplayers seen kick mute warn put spec999 showbans finger adminchat\n\n[level]\nlevel = 3\nname = Admin\ngreeting = ^3Admin ^7[n] ^3has connected\nletters = \nflags = help admintest time report listplayers seen kick mute warn put spec999 showbans finger adminchat ban unban lock shuffle swap restart map nextmap cancelvote passvote rename levlist\n\n[level]\nlevel = 4\nname = Senior Admin\ngreeting = ^3Senior Admin ^7[n] ^3has connected\nletters = \nflags = *\n\n[level]\nlevel = 5\nname = Server Owner\ngreeting = ^3Server Owner ^7[n] ^3has connected\nletters = \nflags = * immune\n"
+  "written": "# vg_adminlevels 1\n# VanguardMod admin levels (docs/ADMIN.md). Edit freely, then run\n# !readconfig or change the map. letters: one letter per permission;\n# flags: permission names. '*' = everything except immune and\n# leveledit, '-name' (or '-' before letters) removes. [n] in a\n# greeting is the player's name, [l] the level name. Permission\n# table: docs/ADMIN.md.\n# Written by the VanguardMod Config Builder.\n\n[level]\nlevel = 0\nname = Guest\ngreeting = \nletters = \nflags = help admintest time report\n\n[level]\nlevel = 1\nname = Regular\ngreeting = \nletters = \nflags = help admintest time report listplayers seen\n\n[level]\nlevel = 2\nname = Moderator\ngreeting = ^3Moderator ^7[n] ^3has connected\nletters = \nflags = help admintest time report listplayers seen kick mute warn put spec999 showbans finger adminchat\n\n[level]\nlevel = 3\nname = Admin\ngreeting = ^3Admin ^7[n] ^3has connected\nletters = \nflags = help admintest time report listplayers seen kick mute warn put spec999 showbans finger adminchat ban unban lock shuffle swap restart map nextmap cancelvote passvote rename levlist\n\n[level]\nlevel = 4\nname = Senior Admin\ngreeting = ^3Senior Admin ^7[n] ^3has connected\nletters = \nflags = *\n\n[level]\nlevel = 5\nname = Server Owner\ngreeting = ^3Server Owner ^7[n] ^3has connected\nletters = \nflags = * immune leveledit\n"
  }
 ]

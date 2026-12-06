@@ -93,9 +93,10 @@ class TestBundledDatabase:
         # 11 trip mine cvars of mod v0.15.0 = 516, plus vg_progressdb (mod
         # v0.15.0, the mod's own SQLite file) and g_luaModuleList (admin-set
         # Lua file list, was not_configurable) = 518, plus the 29 Hide 'n
-        # Seek cvars of mod v0.16.0 (vg_fun_hns*) = 547.
+        # Seek cvars of mod v0.16.0 (vg_fun_hns*) = 547, plus the 4 server
+        # banner cvars of mod v0.16.0 (vg_banners*) = 551.
         # Pinned on purpose: a lost entry must fail loudly.
-        assert len(db) == 547
+        assert len(db) == 551
 
     def test_bundled_database_categories(self) -> None:
         # The seven original ids (still used by scripts via

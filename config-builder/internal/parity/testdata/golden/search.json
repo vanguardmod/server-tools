@@ -424,6 +424,8 @@
    "sv_reconnectlimit",
    "sv_userInfoFloodProtect",
    "vg_adminlevels",
+   "vg_banners",
+   "vg_banners_file",
    "match_readypercent",
    "g_knockback",
    "g_maxlivesRespawnPenalty",
@@ -589,6 +591,10 @@
    "vg_admin_warnexpire",
    "vg_admin_warnlimit",
    "vg_admin_historyexpire",
+   "vg_banners",
+   "vg_banners_interval",
+   "vg_banners_order",
+   "vg_banners_file",
    "vg_fun_tyranny",
    "vg_fun_tyranny_cooldown"
   ]

@@ -23,9 +23,16 @@ Not released as a tool archive yet: hosts use a checkout of `main`
   "CL_GetServerCommand: a reliable command was cycled out" (more than
   256 queued server commands); with `1` he disconnects for the download
   and reconnects. Same change as the Pterodactyl egg v1.3.0.
+- `common/vg_adminlevels.cfg`: level 5 gets `leveledit` (mod v0.16.0
+  level editor; not part of `*`), tested offline.
 
 ### Added
 
+- Server banners (mod v0.16.0): `instances/<x>/vg_banners.cfg` per
+  instance (English + German texts; vanguardmod.com, the community
+  Discord, `!help`, `/vg_funinfo` on fun/insanity only), installed by
+  `install.sh` only when missing (admin-owned: the mod rewrites it on
+  `!banner`); README (EN + DE) and offline tests.
 - Profiles: persistent player progress (needs mod v0.15.0, which
   ships SQLite in the release builds). `official-fun` (and with it
   `official-insanity`) sets `g_xpSaver 15` (save/restore by GUID, keep

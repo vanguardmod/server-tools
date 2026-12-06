@@ -21,7 +21,8 @@
 #   - no download of ETLegacy or the mod (README: "Install ETLegacy and the
 #     mod"), no firewall change, no `systemctl enable/start`;
 #   - never overwrites admin-owned files: secrets.cfg, local.cfg,
-#     instance.env, vg_adminlevels.cfg (copied only when missing).
+#     instance.env, vg_adminlevels.cfg, vg_banners.cfg (copied only when
+#     missing: admins edit levels and banners in game, mod v0.16.0).
 # Package-owned files are (over)written on every run, so re-running it
 # after `git pull` is the way to update the configs:
 #   server.cfg, profile.cfg, mapcycle.cfg, maps/*.vgfun, omni-bot.cfg.
@@ -110,6 +111,10 @@ for inst in $INSTANCES; do
     copy_once "$src/secrets.cfg" "$dst/vanguard/secrets.cfg" 0600
     copy_once "$PKG_DIR/common/local.cfg" "$dst/vanguard/local.cfg" 0644
     copy_once "$PKG_DIR/common/vg_adminlevels.cfg" "$dst/vanguard/vg_adminlevels.cfg" 0644
+    # Server banners (mod v0.16.0): per instance (the cup server has no
+    # fun-mode hint). Admin-owned like the levels file - the mod rewrites
+    # it on every !banner / BANNERS page change - so only when missing.
+    [ -f "$src/vg_banners.cfg" ] && copy_once "$src/vg_banners.cfg" "$dst/vanguard/vg_banners.cfg" 0644
     copy_once "$src/instance.env" "$dst/instance.env" 0644
     if [ -z "$DESTDIR" ] && [ "$SYSTEM" = 1 ]; then
         chown -R "$RUN_USER:$RUN_USER" "$dst"
