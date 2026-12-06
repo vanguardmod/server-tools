@@ -110,6 +110,12 @@ PERMISSIONS: tuple[tuple[str, str], ...] = (
     ("pop", "O"),
     ("burn", "U"),
     ("lol", "D"),
+    # Mod v0.14.0 (vanguard#90): Omni-bot control (!bot add/kick, bot
+    # count, difficulty). Appended after the fun commands, before
+    # "immune"; like them only "*" grants it by default (levels 4 and
+    # 5), so the default levels below need no change. A pre-v0.14.0
+    # server reports "bot" as an unknown token and ignores it.
+    ("bot", "I"),
     ("immune", "!"),
 )
 PERMISSION_NAMES: tuple[str, ...] = tuple(name for name, _letter in PERMISSIONS)
@@ -163,6 +169,8 @@ PERMISSION_LABELS: dict[str, str] = {
     "pop": N_("!pop: knock a player's helmet off (fun mode)"),
     "burn": N_("!burn: set a player on fire (fun mode)"),
     "lol": N_("!lol: a player drops live grenades (fun mode)"),
+    # v0.14.0 (vanguard#90).
+    "bot": N_("!bot: Omni-bot control (add/kick bots, bot count, difficulty)"),
     "immune": N_("immune: only the console can target this level"),
 }
 

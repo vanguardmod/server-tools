@@ -67,3 +67,29 @@ func TestFormatGreeting(t *testing.T) {
 		t.Error(got)
 	}
 }
+
+// TestBotPermissionV014 pins vanguard#90 (mod v0.14.0): "bot" / letter
+// I is a known permission — before this the builder warned "unknown
+// token bot" — it sits right before immune like in the mod's table, and
+// of the default levels only the "*" levels (4 and 5) grant it.
+func TestBotPermissionV014(t *testing.T) {
+	for _, in := range [][2]string{{"I", ""}, {"", "bot"}, {"", "BOT"}} {
+		p, unknown := ResolvePermissions(in[0], in[1])
+		if !p["bot"] || len(p) != 1 || len(unknown) != 0 {
+			t.Errorf("%q: perms %v unknown %v", in, p, unknown)
+		}
+	}
+	n := len(Permissions)
+	if Permissions[n-2] != (Permission{"bot", "I"}) || Permissions[n-1].Name != "immune" {
+		t.Errorf("bot must come right before immune: %v", Permissions[n-2:])
+	}
+	if PermissionLabels["bot"] == "" {
+		t.Error("bot has no label")
+	}
+	for _, lvl := range DefaultLevels() {
+		star := strings.Contains(lvl.Letters, "*") || strings.Contains(lvl.Flags, "*")
+		if got := lvl.Permissions()["bot"]; got != star {
+			t.Errorf("level %d: bot=%v, want %v", lvl.Level, got, star)
+		}
+	}
+}
