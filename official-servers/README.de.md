@@ -205,7 +205,8 @@ GUID-Hash in `vg_admin.db`.
 
 **Server-Banner (Mod v0.16.0):** jede Instanz bekommt ihre eigene
 `vanguard/vg_banners.cfg` (wechselnde Meldungen auf Englisch und
-Deutsch: vanguardmod.com, der Community-Discord, `!help`,
+Deutsch: vanguardmod.com, der Community-Discord als `vanguardmod.com/discord`
+(leitet immer zur aktuellen Einladung weiter, muss also nie geändert werden), `!help`,
 `/vg_funinfo` auf den Fun-Servern). Admins mit dem Recht `banner`
 (Level 4 und 5) bearbeiten sie im Spiel mit `!banner` oder der Seite
 BANNER im Admin-Menü; die Mod schreibt die Datei neu, darum kopiert

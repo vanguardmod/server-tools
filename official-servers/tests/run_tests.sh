@@ -194,9 +194,11 @@ for inst in cup fun insanity; do
         [ "$nb" -ge 1 ] && [ "$nb" = "$nt" ] && [ "$nb" = "$nd" ] && ok "$inst: $nb banners, each with English and German text" \
             || bad "$inst: banners $nb, texts $nt, German texts $nd"
         # colour codes (^3) stripped first, they would glue onto the name
-        # the only allowed addresses: our site and the current community
-        # Discord invite (change it here together with the banner files)
-        if sed 's/\^.//g' "$bf" | grep -oE '[a-z0-9.-]+\.(com|gg|net|org|de)(/[A-Za-z0-9]+)?' | grep -vxE 'vanguardmod\.com|discord\.gg/pQP5MJr4ca' | grep -q .; then
+        # the only allowed addresses: our site and its /discord redirect.
+        # Banners never carry a raw discord.gg invite: the website's
+        # VGM_DISCORD_INVITE is the one place the invite lives, so a new
+        # invite needs no banner edit on any server (owner, 2026-12-06).
+        if sed 's/\^.//g' "$bf" | grep -oE '[a-z0-9.-]+\.(com|gg|net|org|de)(/[A-Za-z0-9]+)?' | grep -vxE 'vanguardmod\.com(/discord)?' | grep -q .; then
             bad "$inst: banners name an address that is not ours"
         else
             ok "$inst: banners name only vanguardmod.com / the community Discord"
