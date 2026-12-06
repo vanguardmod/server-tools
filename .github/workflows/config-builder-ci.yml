@@ -196,3 +196,124 @@ jobs:
         # Fails when a Python change was not followed by
         # `python tools/make_golden.py` (and a matching Go change).
         run: python tools/make_golden.py --check
+
+  # --------------------------------------------------------------------------
+  # Go rewrite: prove the Fyne GUI builds (and starts) on every platform
+  # the release ships a GUI for. Owned by the GUI work; the Go core /
+  # CLI jobs above are separate.
+  #
+  # Fyne needs cgo and the platform's OpenGL / windowing headers, so the
+  # GUI is built natively on each runner (no cross-compiling):
+  #   ubuntu-22.04 / -arm  same glibc (2.35) as the release builds;
+  #                        apt: libgl1-mesa-dev + xorg-dev (Fyne docs)
+  #   windows-latest       gcc from the runner's MinGW-w64 (preinstalled)
+  #   macos-latest         Apple Silicon, Xcode clang
+  #   macos-15-intel       Intel, Xcode clang
+  # Every leg also runs the GUI package's headless unit tests (Fyne's
+  # software test driver needs no display) and a smoke test of the
+  # finished binary; Linux x64 additionally opens the real window under
+  # Xvfb and waits for it to be mapped.
+  # --------------------------------------------------------------------------
+  gui-build:
+    name: Go GUI build ${{ matrix.id }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { id: linux-x64,   runner: ubuntu-22.04 }
+          - { id: linux-arm64, runner: ubuntu-22.04-arm }
+          - { id: windows-x64, runner: windows-latest, ext: .exe }
+          - { id: macos-arm64, runner: macos-latest }
+          - { id: macos-x64,   runner: macos-15-intel }
+          # Experiment: 32-bit Windows GUI with the MSYS2 MinGW i686 gcc
+          # that the runner image ships (pacman installs the compiler,
+          # ~1 min). If it stays green the release can ship a windows-x86
+          # GUI; otherwise that platform gets a CLI-only build.
+          - { id: windows-x86, runner: windows-latest, ext: .exe, goarch: '386', experimental: true }
+    # The experiment must not block merges while it is evaluated.
+    continue-on-error: ${{ matrix.experimental == true }}
+    env:
+      CGO_ENABLED: '1'
+      # macOS: run on every macOS still supported by Fyne/Go, not only
+      # the runner's version (cgo objects otherwise target the SDK's).
+      MACOSX_DEPLOYMENT_TARGET: '11.0'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.x'
+          cache-dependency-path: config-builder/go.sum
+
+      - name: Install GUI build dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          # Fyne's documented Linux build deps (GLFW: X11 + OpenGL), plus
+          # Xvfb / xdotool for the window smoke test below.
+          sudo apt-get install -y -qq --no-install-recommends \
+            libgl1-mesa-dev xorg-dev xvfb xdotool x11-utils >/dev/null
+
+      - name: MinGW i686 toolchain (windows-x86)
+        if: matrix.goarch == '386'
+        shell: pwsh
+        run: |
+          C:\msys64\usr\bin\pacman.exe -S --noconfirm --needed mingw-w64-i686-gcc
+          "C:\msys64\mingw32\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          "GOARCH=386" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Windows exe icon resource
+        if: runner.os == 'Windows'
+        # go-winres turns assets/favicon.ico (+ version info) into a .syso
+        # that the Go linker embeds automatically, giving the .exe its
+        # Explorer / taskbar icon. Run via `go run pkg@version`, so it is a
+        # pinned build-time tool, not a module dependency.
+        run: bash ../.github/scripts/config-builder-winres.sh
+
+      - name: go vet + staticcheck (GUI package)
+        if: matrix.id == 'linux-x64'
+        run: |
+          go vet ./internal/gui/... ./cmd/...
+          go run honnef.co/go/tools/cmd/staticcheck@${STATICCHECK_VERSION} ./internal/gui/...
+        env:
+          STATICCHECK_VERSION: '2026.2.2'
+
+      - name: GUI unit tests (headless)
+        run: go test ./internal/gui/...
+
+      - name: Build GUI binary
+        run: |
+          # -H=windowsgui: no console window behind the GUI on Windows
+          # (same as the PyInstaller --windowed build it replaces).
+          LDFLAGS="-s -w"
+          if [[ "${{ runner.os }}" == "Windows" ]]; then LDFLAGS="$LDFLAGS -H=windowsgui"; fi
+          go build -trimpath -ldflags "$LDFLAGS" \
+            -o "dist/vanguard-config-builder${{ matrix.ext }}" ./cmd/vanguard-config-builder
+          ls -l dist
+
+      - name: Smoke-test the binary (CLI path)
+        run: |
+          BIN="./dist/vanguard-config-builder${{ matrix.ext }}"
+          "$BIN" generate --profile cup -o smoke.cfg
+          test -s smoke.cfg
+          head -n 5 smoke.cfg
+
+      - name: Smoke-test the GUI window (Linux x64, Xvfb)
+        if: matrix.id == 'linux-x64'
+        run: |
+          # Start the real GUI on a virtual display and wait (bounded)
+          # until its window is mapped; then quit it. Proves the binary
+          # links against the system GL/X11 libraries and gets as far as
+          # showing the window. LIBGL_ALWAYS_SOFTWARE: Mesa llvmpipe.
+          export LIBGL_ALWAYS_SOFTWARE=1
+          Xvfb :99 -screen 0 1600x1000x24 +extension GLX -nolisten tcp &
+          XPID=$!
+          export DISPLAY=:99
+          timeout 20 bash -c 'until xdpyinfo >/dev/null 2>&1; do sleep 0.2; done'
+          ./dist/vanguard-config-builder --lang en &
+          APID=$!
+          timeout 60 xdotool search --sync --name "VanguardMod Config Builder"
+          kill "$APID" "$XPID"
