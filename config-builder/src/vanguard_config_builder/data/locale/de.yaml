@@ -431,6 +431,12 @@ messages:
   "How long a !warn counts towards the limit, e.g. 30m, 12h, 1d, 1w; perm = never expires": "Wie lange ein !warn zum Limit zählt, z. B. 30m, 12h, 1d, 1w; perm = verfällt nie"
   "How long the name history (for !seen / !finger) of a player is kept after the last visit, e.g. 30d, 12w; perm = forever, off = no history": "Wie lange der Namensverlauf (für !seen / !finger) eines Spielers nach dem letzten Besuch aufbewahrt wird, z. B. 30d, 12w; perm = für immer, off = kein Verlauf"
   "Active warnings that kick a player automatically; 0 = never": "Aktive Verwarnungen, ab denen ein Spieler automatisch gekickt wird; 0 = nie"
+  "Server banners: show the rotating messages of the banners file (chat, centre, top line, popup or console, each with its own conditions)": "Server-Banner: die wechselnden Meldungen der Banner-Datei zeigen (Chat, Mitte, obere Zeile, Popup oder Konsole, jede mit eigenen Bedingungen)"
+  "Seconds between two server banners": "Sekunden zwischen zwei Server-Bannern"
+  "In file order": "In der Reihenfolge der Datei"
+  "Random, never the same twice in a row": "Zufällig, nie zweimal dasselbe hintereinander"
+  "Order of the server banners": "Reihenfolge der Server-Banner"
+  "Banners file in the mod's home directory (one [banner] section per message; also the import/export format)": "Banner-Datei im Home-Verzeichnis der Mod (ein [banner]-Abschnitt pro Meldung; zugleich das Import-/Export-Format)"
 
   # --- cvars.yaml: Warmup & Match (match) ----------------------------
   "Enable warmup phase before round start": "Warmup-Phase vor Rundenbeginn aktivieren"
@@ -970,6 +976,8 @@ messages:
   "!war: show or set the weapon war (fun mode)": "!war: Waffenkrieg anzeigen oder setzen (Fun-Modus)"
   "!insanity: list or switch the insanity features: instant spawn, unlimited ammo, cams, ... (fun mode)": "!insanity: Insanity-Funktionen auflisten oder schalten: Sofort-Spawn, unbegrenzte Munition, Kameras, ... (Fun-Modus)"
   "!bot: Omni-bot control (add/kick bots, bot count, difficulty)": "!bot: Omni-Bot-Steuerung (Bots hinzufügen/kicken, Bot-Anzahl, Schwierigkeit)"
+  "!banner: edit the rotating server banners (admin menu BANNERS page)": "!banner: die wechselnden Server-Banner bearbeiten (Admin-Menü, Seite BANNER)"
+  "!level: edit the admin levels in game (admin menu LEVELS page; not part of *)": "!level: die Admin-Level im Spiel bearbeiten (Admin-Menü, Seite LEVEL; nicht in *)"
   "Admin fun commands (!slap, !fling, ...): needs vg_fun 1 as well; admins also need the command's permission": "Admin-Spaßbefehle (!slap, !fling, ...): braucht auch vg_fun 1; Admins brauchen außerdem die Berechtigung des Befehls"
   "Per-admin wait in ms between two fun commands": "Wartezeit pro Admin in ms zwischen zwei Spaßbefehlen"
   "Allow \"all\" as target of the fun commands": "\"all\" als Ziel der Spaßbefehle erlauben"

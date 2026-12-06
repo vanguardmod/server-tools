@@ -10,7 +10,7 @@
 // so what the builder accepts is exactly what the server loads: only a
 // leading "#" is a comment, keys are case-insensitive, unknown keys and
 // sections are skipped, letters are applied before flags, "*" grants
-// everything except immune, "-" removes.
+// everything except immune and leveledit (mod v0.16.0), "-" removes.
 //
 // The admin *database* (vg_admin.db) is never touched: the server
 // writes it on every change, a tool writing it would race the server.
@@ -40,6 +40,9 @@ const (
 	FlagsMax        = 255
 	LineMax         = 511
 	Immune          = "immune"
+	// LevelEdit is the mod v0.16.0 level editor permission; like Immune
+	// it is not part of "*" (vg_Admin_PermInStar in g_vg_admin_core.c).
+	LevelEdit = "leveledit"
 )
 
 // Permission is one (name, letter) pair, in the mod's order (also the
@@ -75,6 +78,12 @@ var Permissions = []Permission{
 	{"war", "X"},
 	{"insanity", "N"},
 	{"bot", "I"},
+	// Mod v0.16.0: server banners (!banner, d = display) and the level
+	// editor (!level, C = Configure levels), before immune like in the
+	// mod's table. "banner" is part of "*", "leveledit" is not. Must
+	// stay in sync with PERMISSIONS in admin_levels.py.
+	{"banner", "d"},
+	{"leveledit", "C"},
 	{"immune", "!"},
 }
 
@@ -143,6 +152,8 @@ var PermissionLabels = map[string]string{
 	"war":         i18n.N("!war: show or set the weapon war (fun mode)"),
 	"insanity":    i18n.N("!insanity: list or switch the insanity features: instant spawn, unlimited ammo, cams, ... (fun mode)"),
 	"bot":         i18n.N("!bot: Omni-bot control (add/kick bots, bot count, difficulty)"),
+	"banner":      i18n.N("!banner: edit the rotating server banners (admin menu BANNERS page)"),
+	"leveledit":   i18n.N("!level: edit the admin levels in game (admin menu LEVELS page; not part of *)"),
 	"immune":      i18n.N("immune: only the console can target this level"),
 }
 
@@ -189,14 +200,22 @@ func DefaultLevels() []Level {
 		{Level: 2, Name: "Moderator", Greeting: "^3Moderator ^7[n] ^3has connected", Flags: moderator},
 		{Level: 3, Name: "Admin", Greeting: "^3Admin ^7[n] ^3has connected", Flags: admin},
 		{Level: 4, Name: "Senior Admin", Greeting: "^3Senior Admin ^7[n] ^3has connected", Flags: "*"},
-		{Level: 5, Name: "Server Owner", Greeting: "^3Server Owner ^7[n] ^3has connected", Flags: "* immune"},
+		// v0.16.0: the owner also gets the level editor (not part of "*").
+		{Level: 5, Name: "Server Owner", Greeting: "^3Server Owner ^7[n] ^3has connected", Flags: "* immune leveledit"},
 	}
 }
 
+// notInStar reports the permissions "*" leaves out (immune, and since
+// mod v0.16.0 leveledit).
+func notInStar(n string) bool {
+	return n == Immune || n == LevelEdit
+}
+
+// allButImmune lists what "*" grants (the name predates leveledit).
 func allButImmune() []string {
 	var out []string
 	for _, n := range PermissionNames {
-		if n != Immune {
+		if !notInStar(n) {
 			out = append(out, n)
 		}
 	}
@@ -281,10 +300,15 @@ func CanonicalFlags(perms PermSet) string {
 		}
 	}
 	if all {
-		if perms[Immune] {
-			return "* immune"
+		// "*" plus the extras it leaves out, in table order
+		// (leveledit before immune), like admin_levels.py and the mod.
+		out := []string{"*"}
+		for _, n := range PermissionNames {
+			if notInStar(n) && perms[n] {
+				out = append(out, n)
+			}
 		}
-		return "*"
+		return strings.Join(out, " ")
 	}
 	var out []string
 	for _, n := range PermissionNames {
@@ -542,9 +566,10 @@ func WriteLevels(levels []Level) string {
 		VersionLine,
 		"# VanguardMod admin levels (docs/ADMIN.md). Edit freely, then run",
 		"# !readconfig or change the map. letters: one letter per permission;",
-		"# flags: permission names. '*' = everything except immune, '-name'",
-		"# (or '-' before letters) removes. [n] in a greeting is the player's",
-		"# name, [l] the level name. Permission table: docs/ADMIN.md.",
+		"# flags: permission names. '*' = everything except immune and",
+		"# leveledit, '-name' (or '-' before letters) removes. [n] in a",
+		"# greeting is the player's name, [l] the level name. Permission",
+		"# table: docs/ADMIN.md.",
 		"# Written by the VanguardMod Config Builder.",
 	}
 	sorted := append([]Level(nil), levels...)

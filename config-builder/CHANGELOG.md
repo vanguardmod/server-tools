@@ -19,6 +19,16 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
   limits, wire visibility and charge cost, with the mod's defaults and
   ranges and German texts. The read-only asset count
   `vg_fun_tripmines_assets` is listed as not configurable.
+- **Server banners and level editor (mod v0.16.0).** The catalogue
+  knows `vg_banners`, `vg_banners_interval` (10-3600 s),
+  `vg_banners_order` (file order / random) and `vg_banners_file` (same
+  file-name rule as the admin files), with German texts. The admin
+  levels editor (Python and Go) knows the two new permissions `banner`
+  (letter `d`, part of `*`) and `leveledit` (letter `C`, **not** part
+  of `*`, like `immune`); the default level 5 is now
+  `* immune leveledit`, a level with everything is written as
+  `* leveledit immune`, and the file header says what `*` leaves out.
+  Goldens regenerated.
 
 ## [0.10.2] — 2026-12-06
 

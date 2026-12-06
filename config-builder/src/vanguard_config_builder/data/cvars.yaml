@@ -852,6 +852,59 @@ cvars:
     requires:
       - { cvar: vg_admin, value: 1 }
 
+  # Mod v0.16.0 server banners (g_vg_banner.c, g_cvars.c, all
+  # CVAR_ARCHIVE): rotating messages in chat / centre / top / popup /
+  # console, edited with !banner or the admin menu's BANNERS page and
+  # stored in vg_banners_file (docs/ADMIN.md "Server banners"). The
+  # rotation is independent of vg_admin (it runs from the admin frame,
+  # but only !banner itself needs the admin system).
+  vg_banners:
+    type: bool
+    default: 1
+    category: admin
+    description: "Server banners: show the rotating messages of the banners file (chat, centre, top line, popup or console, each with its own conditions)"
+    archive: false
+    secret: false
+    since_version: "v0.16.0"
+
+  vg_banners_interval:
+    type: int
+    default: 90
+    range: [10, 3600]
+    category: admin
+    description: "Seconds between two server banners"
+    archive: false
+    secret: false
+    since_version: "v0.16.0"
+    requires:
+      - { cvar: vg_banners, value: 1 }
+
+  vg_banners_order:
+    type: enum
+    default: "0"
+    options:
+      - { value: "0", label: "In file order" }
+      - { value: "1", label: "Random, never the same twice in a row" }
+    category: admin
+    description: "Order of the server banners"
+    archive: false
+    secret: false
+    since_version: "v0.16.0"
+    requires:
+      - { cvar: vg_banners, value: 1 }
+
+  # Same name rule as the admin files (format: mod_file): the mod falls
+  # back to vg_banners.cfg for an unsafe name.
+  vg_banners_file:
+    type: string
+    default: "vg_banners.cfg"
+    format: mod_file
+    category: admin
+    description: "Banners file in the mod's home directory (one [banner] section per message; also the import/export format)"
+    archive: false
+    secret: false
+    since_version: "v0.16.0"
+
   # ---------------------------------------------------------------------------
   # Warmup & Match
   # Warmup, timelimits, intermission, stopwatch and Last Man Standing

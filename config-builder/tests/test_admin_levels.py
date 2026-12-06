@@ -42,7 +42,8 @@ from vanguard_config_builder.core.admin_levels import (
 from vanguard_config_builder.core.issues import errors_only, warnings_only
 from vanguard_config_builder.gui.admin_levels_page import levels_file_name
 
-ALL_BUT_IMMUNE = set(PERMISSION_NAMES) - {"immune"}
+# What "*" grants: everything but immune and (mod v0.16.0) leveledit.
+ALL_BUT_IMMUNE = set(PERMISSION_NAMES) - {"immune", "leveledit"}
 
 
 # ---------------------------------------------------------------------------
@@ -67,6 +68,8 @@ def test_permission_table_matches_the_mod() -> None:
         # Omni-bot control (vanguard#90), in g_vg_admin_core.c order
         ("war", "X"), ("insanity", "N"),
         ("bot", "I"),
+        # mod v0.16.0 server banners and level editor
+        ("banner", "d"), ("leveledit", "C"),
         ("immune", "!"),
     )
     letters = [letter for _n, letter in PERMISSIONS]
@@ -82,7 +85,8 @@ def test_permission_table_matches_the_mod() -> None:
     ("*", "", ALL_BUT_IMMUNE),
     ("*-sG", "", ALL_BUT_IMMUNE - {"setlevel", "readconfig"}),
     ("", "* -setlevel", ALL_BUT_IMMUNE - {"setlevel"}),
-    ("", "* immune", set(PERMISSION_NAMES)),
+    ("", "* immune", set(PERMISSION_NAMES) - {"leveledit"}),
+    ("", "* immune leveledit", set(PERMISSION_NAMES)),
     # Names are case-insensitive, commas separate like blanks.
     ("", "KICK,Mute  warn", {"kick", "mute", "warn"}),
     # flags are applied after letters, so they can remove a letter's grant.
@@ -117,7 +121,20 @@ def test_war_insanity_permissions_v014() -> None:
             if "*" not in lvl.letters and "*" not in lvl.flags:
                 assert name not in lvl.permissions(), lvl.level
     # Same order as the mod's table (g_vg_admin_core.c).
-    assert [n for n, _l in PERMISSIONS[-4:]] == ["war", "insanity", "bot", "immune"]
+    assert [n for n, _l in PERMISSIONS[-6:]] == ["war", "insanity", "bot", "banner", "leveledit", "immune"]
+
+
+def test_banner_leveledit_permissions_v016() -> None:
+    """Mod v0.16.0: "banner" / d is part of "*", "leveledit" / C is not."""
+    assert resolve_permissions("d", "") == ({"banner"}, [])
+    assert resolve_permissions("C", "") == ({"leveledit"}, [])
+    assert resolve_permissions("", "banner leveledit") == ({"banner", "leveledit"}, [])
+    assert "banner" in resolve_permissions("*", "")[0]
+    assert "leveledit" not in resolve_permissions("*", "")[0]
+    assert "leveledit" not in resolve_permissions("", "*")[0]
+    # Only the owner level of the defaults may edit levels.
+    owners = [lv.level for lv in default_levels() if "leveledit" in lv.permissions()]
+    assert owners == [5]
 
 
 def test_unknown_tokens_are_reported() -> None:
@@ -134,7 +151,9 @@ def test_canonical_flags_round_trip() -> None:
                   {"kick", "immune"}):
         assert resolve_permissions("", canonical_flags(perms))[0] == perms
     assert canonical_flags(ALL_BUT_IMMUNE) == "*"
-    assert canonical_flags(set(PERMISSION_NAMES)) == "* immune"
+    assert canonical_flags(set(PERMISSION_NAMES)) == "* leveledit immune"
+    assert canonical_flags(set(PERMISSION_NAMES) - {"leveledit"}) == "* immune"
+    assert canonical_flags(ALL_BUT_IMMUNE | {"leveledit"}) == "* leveledit"
     # Table order, independent of set order.
     assert canonical_flags({"time", "help"}) == "help time"
     assert letters_of({"time", "help", "permban"}) == "htP"
@@ -187,7 +206,7 @@ def test_default_level_flags_are_the_mods_strings() -> None:
         "finger adminchat "
         "ban unban lock shuffle swap restart map nextmap cancelvote passvote rename levlist",
         "*",
-        "* immune",
+        "* immune leveledit",
     ]
 
 

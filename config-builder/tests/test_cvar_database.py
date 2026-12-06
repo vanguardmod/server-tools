@@ -90,9 +90,10 @@ class TestBundledDatabase:
         # (charge, pliers damage/rate, smoke damage) and the 3 fun camera
         # cvars (missile cam, killer cam + time) of mod v0.14.0 = 493,
         # plus the 12 Venom rotary gun cvars of mod v0.14.0 = 505, plus the
-        # 11 trip mine cvars of mod v0.15.0 = 516.
+        # 11 trip mine cvars of mod v0.15.0 = 516, plus the 4 server banner
+        # cvars of mod v0.16.0 = 520.
         # Pinned on purpose: a lost entry must fail loudly.
-        assert len(db) == 516
+        assert len(db) == 520
 
     def test_bundled_database_categories(self) -> None:
         # The seven original ids (still used by scripts via
