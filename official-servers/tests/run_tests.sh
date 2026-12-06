@@ -153,6 +153,26 @@ else
 fi
 grep -q '^ExecStart=/.*/scripts/run.sh %i$' "$TMP/dest/etc/systemd/system/vanguard-official@.service" \
     && ok "unit ExecStart points at run.sh" || bad "unit ExecStart wrong"
+# Match stats shipper unit (server-tools/stats-shipper): bound to the
+# server unit, key only as a root-owned credential, never on the command
+# line, and it reads the instance's own games.log.
+su="$TMP/dest/etc/systemd/system/vanguard-stats@.service"
+if [ -f "$su" ]; then
+    ok "vanguard-stats@.service rendered"
+    grep -q '^BindsTo=vanguard-official@%i.service$' "$su" && grep -q '^PartOf=vanguard-official@%i.service$' "$su" \
+        && ok "stats unit stops and restarts with its server" || bad "stats unit not bound to vanguard-official@%i"
+    grep -q '^ConditionPathExists=/etc/vanguard-official/%i.stats-key$' "$su" \
+        && ok "stats unit only runs with a key file" || bad "stats unit has no key-file condition"
+    grep -q '^LoadCredential=stats-key:/etc/vanguard-official/%i.stats-key$' "$su" && grep -q -- '-key-file %d/stats-key' "$su" \
+        && ok "stats key passed as systemd credential" || bad "stats key not passed as credential"
+    grep -q -- '-log /srv/vanguard-official/%i/vanguard/games.log' "$su" \
+        && ok "stats unit tails the instance games.log" || bad "stats unit log path wrong"
+    grep -qi 'vgm_' "$su" && bad "stats unit contains a key" || ok "stats unit holds no key"
+else
+    bad "vanguard-stats@.service not rendered"
+fi
+grep -q '^VG_STATS_URL=https://vanguardmod.com$' "$TMP/dest/etc/default/vanguard-official" \
+    && ok "defaults name the stats URL" || bad "VG_STATS_URL missing in defaults"
 sec="$TMP/dest/srv/vanguard-official/cup/vanguard/secrets.cfg"
 [ "$(stat -c %a "$sec")" = 600 ] && ok "secrets.cfg installed with mode 0600" || bad "secrets.cfg mode $(stat -c %a "$sec")"
 echo 'set rconpassword "kept-by-admin-123"' >> "$sec"

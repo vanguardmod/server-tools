@@ -121,6 +121,11 @@ if [ "$SYSTEM" = 1 ]; then
     mkdir -p "$DESTDIR/etc/systemd/system" "$DESTDIR/etc/logrotate.d" "$DESTDIR/etc/default"
     render "$PKG_DIR/systemd/vanguard-official@.service" "$DESTDIR/etc/systemd/system/vanguard-official@.service"
     render "$PKG_DIR/systemd/vanguard-official.target" "$DESTDIR/etc/systemd/system/vanguard-official.target"
+    # Match stats shipper (optional per instance: it only starts when
+    # /etc/vanguard-official/<instance>.stats-key exists, see README).
+    render "$PKG_DIR/systemd/vanguard-stats@.service" "$DESTDIR/etc/systemd/system/vanguard-stats@.service"
+    mkdir -p "$DESTDIR/etc/vanguard-official"
+    chmod 0755 "$DESTDIR/etc/vanguard-official"
     render "$PKG_DIR/logrotate/vanguard-official" "$DESTDIR/etc/logrotate.d/vanguard-official"
     # Admin-owned after the first install (it may hold a changed path).
     tmp="$(mktemp)"
