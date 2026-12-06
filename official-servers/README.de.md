@@ -28,8 +28,8 @@ Insanity, Map für Map (nur Waffenkrieg-Modi, die auf Mod-`main` sind):
 | battery | sniper | nur Kopfschüsse + Instagib (ein Kopfschuss tötet), sofortiger Respawn |
 | goldrush | rifle | unendlich Munition, verrückte Schwerkraft (normale Wellen: das Gold wird eskortiert) |
 | radar | knife | halbe Schwerkraft, unendlich Sprint, sofortiger Respawn |
-| railgun | aus (alle Waffen) | unendlich Munition, keine Ladebalken-Kosten, sofortiger Respawn |
-| fueldump | aus (alle Waffen) | Instagib, verrückte Schwerkraft, sofortiger Respawn |
+| railgun | aus (alle Waffen) | unendlich Munition, keine Ladebalken-Kosten, sofortiger Respawn, Stolperdraht-Minen (ab Mod v0.15.0) |
+| fueldump | aus (alle Waffen) | Instagib, verrückte Schwerkraft, sofortiger Respawn, Stolperdraht-Minen (ab Mod v0.15.0) |
 
 ## Inhalt
 

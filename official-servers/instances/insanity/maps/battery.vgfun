@@ -8,7 +8,7 @@
 # <instance>/vanguard/maps/, where the mod looks for <map>.vgfun next to
 # the map's pk3 contents.
 #
-# Every file lists the same nine rotating keys, also the ones that are
+# Every file lists the same ten rotating keys, also the ones that are
 # "off" here: the base profile already has them off, but stating all of
 # them makes each map's rules readable in one place and keeps the files
 # comparable. Weapon wars: only the modes on mod main (panzer, sniper,
@@ -24,3 +24,4 @@ vg_fun_infiniteammo    0
 vg_fun_crazygravity    0
 vg_fun_lowgrav         1.0
 vg_fun_infinitesprint  0
+vg_fun_tripmines       0        # trip mines off: a weapon war refuses them anyway (mod v0.15.0)

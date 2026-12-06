@@ -144,7 +144,7 @@ class TestListProfiles:
 # list-cvars
 # ---------------------------------------------------------------------------
 class TestListCvars:
-    def test_lists_all_505_in_text_mode(
+    def test_lists_all_516_in_text_mode(
         self, capsys: pytest.CaptureFixture[str],
     ) -> None:
         rc = cli.main(["list-cvars"])
@@ -164,9 +164,10 @@ class TestListCvars:
         # classsteal, livesteal; v0.13.0) = 486;
         # + 4 weapon-war sub-cvars and 3 fun camera cvars (v0.14.0) = 493;
         # + 12 Venom rotary gun cvars (v0.14.0) = 505;
+        # + 11 trip mine cvars (v0.15.0) = 516;
         # each non-empty line starts with the cvar name.
         cvar_lines = [ln for ln in out.splitlines() if ln and not ln.startswith(" ")]
-        assert len(cvar_lines) == 505
+        assert len(cvar_lines) == 516
 
     def test_category_filter(
         self, capsys: pytest.CaptureFixture[str],
@@ -198,7 +199,8 @@ class TestListCvars:
         # + 35 fun group C + 31 fun group D + 43 fun group B + 8 tyranny
         # + 35 fun group A (mod v0.13.0) + 4 weapon-war sub-cvars and
         # 3 fun camera cvars (mod v0.14.0) + 12 Venom cvars (mod v0.14.0)
-        assert len(data) == 505
+        # + 11 trip mine cvars (mod v0.15.0)
+        assert len(data) == 516
         names = {entry["name"] for entry in data}
         assert "sv_fps" in names
 
