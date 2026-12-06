@@ -9,6 +9,13 @@ Not released as a tool archive yet: hosts use a checkout of `main`
 
 ### Added
 
+- Trip mines (mod v0.15.0): the insanity server turns them on for
+  railgun and fueldump (the two maps without a weapon war; a war
+  refuses them anyway) via the map sidecars, which now list ten
+  rotating keys; the fun server keeps `vg_fun_tripmines 0` explicitly
+  (archived cvar). Older mod versions ignore the unknown sidecar key
+  with a log line.
+
 - README (EN + DE), Pterodactyl settings: `AUTO_UPDATE` = `1` (egg
   v1.1.0): mod and profile update on every restart, with a daily panel
   schedule restart as the recommended way to stay current.

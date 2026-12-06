@@ -5821,6 +5821,178 @@ cvars:
       - { cvar: vg_fun_venom_heat, value: 1 }
 
   # ---------------------------------------------------------------------------
+  # Fun mode: trip mines (VanguardMod v0.15.0, settings table
+  # vg_tm_settings in src/game/bg_vg_tripmine.c, registered in
+  # g_vg_fun_tripmine.c). An engineer mounts a mine on a wall; after the
+  # arm time a wire spans to the opposite wall; an enemy touching it sets
+  # it off after the trigger delay. Teammates never trigger it; the owner
+  # or an enemy engineer defuses it with pliers. All eleven are
+  # CVAR_ARCHIVE in the mod, ignored in cup mode (vg_fun 0) and settable
+  # per map; defaults and ranges equal the mod's table, which clamps
+  # every value. The sub-settings require the master switch: unlike the
+  # Venom, nothing else hands a trip mine out. Works with stock W:ET
+  # stand-ins for every missing asset, so no "available" flag; the
+  # read-only asset count vg_fun_tripmines_assets is under
+  # not_configurable.
+  # ---------------------------------------------------------------------------
+  # Master switch; switching it off removes every placed mine at once.
+  vg_fun_tripmines:
+    type: bool
+    default: 0
+    category: fun
+    description: "Trip mines: engineers mount a mine on a wall, a wire spans the corridor and enemies who touch it set it off (also the !insanity switch tripmines)"
+    archive: true
+    secret: false
+    since_version: "v0.15.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  # Same class bits as the other fun class masks; 0 = all classes.
+  vg_fun_tripmines_classes:
+    type: bitmask
+    default: 4
+    flags:
+      - { value: 1, label: "Soldier" }
+      - { value: 2, label: "Medic" }
+      - { value: 4, label: "Engineer" }
+      - { value: 8, label: "Field ops" }
+      - { value: 16, label: "Covert ops" }
+    zero_label: "all classes"
+    category: fun
+    description: "Trip mines: classes that get a trip mine (default engineer only)"
+    archive: true
+    secret: false
+    since_version: "v0.15.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_tripmines, value: 1 }
+
+  # The placer's head start; 0 = armed at once.
+  vg_fun_tripmines_arm:
+    type: int
+    default: 2000
+    range: [0, 10000]
+    category: fun
+    description: "Trip mines: ms from placing to armed (the mine beeps meanwhile)"
+    archive: true
+    secret: false
+    since_version: "v0.15.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_tripmines, value: 1 }
+
+  # Longer wires span halls, but the blast stays at the mine.
+  vg_fun_tripmines_wire:
+    type: int
+    default: 512
+    range: [16, 2048]
+    category: fun
+    description: "Trip mines: longest wire in units; the opposite wall must be closer, or the mine cannot be placed"
+    archive: true
+    secret: false
+    since_version: "v0.15.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_tripmines, value: 1 }
+
+  # Centred on the mine, falls off over the radius.
+  vg_fun_tripmines_damage:
+    type: int
+    default: 250
+    range: [1, 1000]
+    category: fun
+    description: "Trip mines: blast damage at the mine (landmine: 250)"
+    archive: true
+    secret: false
+    since_version: "v0.15.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_tripmines, value: 1 }
+
+  # Someone touching a long wire far from the mine only gets part of the blast.
+  vg_fun_tripmines_radius:
+    type: int
+    default: 250
+    range: [16, 1000]
+    category: fun
+    description: "Trip mines: blast radius in units (landmine: 250)"
+    archive: true
+    secret: false
+    since_version: "v0.15.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_tripmines, value: 1 }
+
+  # The victim's chance to run; 0 = explodes at once.
+  vg_fun_tripmines_delay:
+    type: int
+    default: 500
+    range: [0, 5000]
+    category: fun
+    description: "Trip mines: ms from the click to the blast"
+    archive: true
+    secret: false
+    since_version: "v0.15.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_tripmines, value: 1 }
+
+  # Checked when placing; a refused placement costs nothing.
+  vg_fun_tripmines_per_player:
+    type: int
+    default: 2
+    range: [1, 20]
+    category: fun
+    description: "Trip mines: live mines per player"
+    archive: true
+    secret: false
+    since_version: "v0.15.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_tripmines, value: 1 }
+
+  # Keeps a team of engineers from wiring the whole map.
+  vg_fun_tripmines_per_team:
+    type: int
+    default: 6
+    range: [1, 64]
+    category: fun
+    description: "Trip mines: live mines per team"
+    archive: true
+    secret: false
+    since_version: "v0.15.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_tripmines, value: 1 }
+
+  # With 0 enemies have to spot the mine itself on the wall.
+  vg_fun_tripmines_wire_visible:
+    type: bool
+    default: 1
+    category: fun
+    description: "Trip mines: enemies see the wire (own team and spectators always do)"
+    archive: true
+    secret: false
+    since_version: "v0.15.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_tripmines, value: 1 }
+
+  # Same bar as landmines; the engineer's level-2 skill makes it cheaper.
+  vg_fun_tripmines_charge:
+    type: int
+    default: 50
+    range: [0, 100]
+    category: fun
+    description: "Trip mines: percent of the class charge bar one mine costs (0 = free)"
+    archive: true
+    secret: false
+    since_version: "v0.15.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_tripmines, value: 1 }
+
+  # ---------------------------------------------------------------------------
   # WolfGuard (server-side anti-cheat — VanguardMod v0.8.0+)
   # v0.9.0 added the enforcement path: wg_announce, wg_appeal_url,
   # wg_bridge, wg_bridge_secret and wg_cvarrules. wg_bridge,
@@ -5976,6 +6148,9 @@ not_configurable:
   # Mod v0.14.0 (g_vg_fun_venom.c): 1 when the Venom's asset check at map
   # start found every required file; a status value, not a setting.
   vg_fun_venom_available: "read-only (CVAR_ROM): set by the server's Venom asset check at map start; the Venom is available once the weapon assets are installed"
+  # Mod v0.15.0 (g_vg_fun_tripmine.c): "have/total" of the trip mine's own
+  # required asset files found at map start; missing ones use stock stand-ins.
+  vg_fun_tripmines_assets: "read-only (CVAR_ROM): own trip mine asset files found at map start (have/total required); missing pieces use stock W:ET stand-ins"
   # Mod v0.9.x (/vg_link, g_vg_link.c): serverinfo key with the pending
   # account-link hashes the website polls; written only by the game.
   vg_link: "read-only serverinfo key (CVAR_ROM) written by the /vg_link command"

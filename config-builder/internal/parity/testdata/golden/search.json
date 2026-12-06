@@ -254,7 +254,18 @@
    "vg_fun_venom_heat",
    "vg_fun_venom_heat_time",
    "vg_fun_venom_cooldown",
-   "vg_fun_venom_heat_recovery"
+   "vg_fun_venom_heat_recovery",
+   "vg_fun_tripmines",
+   "vg_fun_tripmines_classes",
+   "vg_fun_tripmines_arm",
+   "vg_fun_tripmines_wire",
+   "vg_fun_tripmines_damage",
+   "vg_fun_tripmines_radius",
+   "vg_fun_tripmines_delay",
+   "vg_fun_tripmines_per_player",
+   "vg_fun_tripmines_per_team",
+   "vg_fun_tripmines_wire_visible",
+   "vg_fun_tripmines_charge"
   ]
  },
  {
@@ -364,6 +375,7 @@
    "vg_fun_classsteal_keep",
    "vg_fun_classsteal_charge",
    "vg_fun_classsteal_limits",
+   "vg_fun_tripmines_classes",
    "g_motd",
    "sv_fullmsg",
    "sv_lanForceRate",
@@ -461,6 +473,10 @@
    "vg_fun_venom_spindown",
    "vg_fun_venom_firerate",
    "vg_fun_venom_clip",
+   "vg_fun_tripmines_arm",
+   "vg_fun_tripmines_wire",
+   "vg_fun_tripmines_damage",
+   "vg_fun_tripmines_charge",
    "wg_appeal_url"
   ]
  },
