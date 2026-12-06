@@ -89,9 +89,10 @@ class TestBundledDatabase:
         # livesteal; mod v0.13.0) = 486, plus the 4 weapon-war sub-cvars
         # (charge, pliers damage/rate, smoke damage) and the 3 fun camera
         # cvars (missile cam, killer cam + time) of mod v0.14.0 = 493,
-        # plus the 12 Venom rotary gun cvars of mod v0.14.0 = 505.
+        # plus the 12 Venom rotary gun cvars of mod v0.14.0 = 505, plus
+        # vg_progressdb (mod v0.15.0, the mod's own SQLite file) = 506.
         # Pinned on purpose: a lost entry must fail loudly.
-        assert len(db) == 505
+        assert len(db) == 506
 
     def test_bundled_database_categories(self) -> None:
         # The seven original ids (still used by scripts via

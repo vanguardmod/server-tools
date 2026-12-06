@@ -10323,17 +10323,7 @@
      "deprecated": {
       "bool": false
      },
-     "release": {
-      "dict": {
-       "status": {
-        "str": "unavailable"
-       },
-       "missing_on": [],
-       "reason": {
-        "str": "FEATURE_RATING"
-       }
-      }
-     },
+     "release": null,
      "options": [
       {
        "dict": {
@@ -10420,17 +10410,7 @@
      "deprecated": {
       "bool": false
      },
-     "release": {
-      "dict": {
-       "status": {
-        "str": "unavailable"
-       },
-       "missing_on": [],
-       "reason": {
-        "str": "FEATURE_PRESTIGE"
-       }
-      }
-     },
+     "release": null,
      "options": null,
      "requires": [],
      "inactive_value": null,
@@ -10464,7 +10444,7 @@
       "str": "progress"
      },
      "description": {
-      "str": "Keep players' XP across reconnects (needs the database)"
+      "str": "Keep players' XP across reconnects (needs the database, vg_progressdb); applies from the next map"
      },
      "archive": {
       "bool": false
@@ -10476,17 +10456,7 @@
      "deprecated": {
       "bool": false
      },
-     "release": {
-      "dict": {
-       "status": {
-        "str": "no_effect"
-       },
-       "missing_on": [],
-       "reason": {
-        "str": "g_xp_saver_stub.c"
-       }
-      }
-     },
+     "release": null,
      "options": null,
      "requires": [],
      "inactive_value": null,
@@ -10517,7 +10487,7 @@
          "int": "4"
         },
         "label": {
-         "str": "Never reset"
+         "str": "Never reset (else wiped every new map / campaign)"
         }
        }
       },
@@ -10527,7 +10497,7 @@
          "int": "8"
         },
         "label": {
-         "str": "Disconnect a duplicate GUID"
+         "str": "Duplicate GUID drops the old client"
         }
        }
       },
@@ -10588,7 +10558,7 @@
       "str": "progress"
      },
      "description": {
-      "str": "Seconds saved XP is kept"
+      "str": "Seconds saved XP is kept; older saves are deleted at map start; 0 = forever"
      },
      "archive": {
       "bool": false
@@ -10600,17 +10570,7 @@
      "deprecated": {
       "bool": false
      },
-     "release": {
-      "dict": {
-       "status": {
-        "str": "no_effect"
-       },
-       "missing_on": [],
-       "reason": {
-        "str": "g_xp_saver_stub.c"
-       }
-      }
-     },
+     "release": null,
      "options": null,
      "requires": [],
      "inactive_value": null,
@@ -10725,7 +10685,7 @@
       "str": "progress"
      },
      "description": {
-      "str": "SQLite database for rating, prestige and XP save (latched)"
+      "str": "Engine SQLite database etl.db (latched); VanguardMod does not use it (XP save, prestige and rating: vg_progressdb)"
      },
      "archive": {
       "bool": false
@@ -10744,7 +10704,7 @@
        },
        "missing_on": [],
        "reason": {
-        "str": "FEATURE_DBMS=OFF"
+        "str": "own database (vg_progressdb), engine etl.db unused"
        }
       }
      },
@@ -10822,7 +10782,7 @@
       "str": "progress"
      },
      "description": {
-      "str": "Database file name below fs_homepath; must end in .db (latched)"
+      "str": "Engine database file etl.db below fs_homepath (latched); VanguardMod does not use it (see vg_progressdb)"
      },
      "archive": {
       "bool": false
@@ -10841,7 +10801,7 @@
        },
        "missing_on": [],
        "reason": {
-        "str": "FEATURE_DBMS=OFF"
+        "str": "own database (vg_progressdb), engine etl.db unused"
        }
       }
      },
@@ -10857,6 +10817,56 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": null
+    }
+   }
+  ],
+  [
+   "vg_progressdb",
+   {
+    "dict": {
+     "type": {
+      "str": "string"
+     },
+     "default": {
+      "str": "vg_progress.db"
+     },
+     "category": {
+      "str": "progress"
+     },
+     "description": {
+      "str": "VanguardMod's database for XP save, prestige and skill rating (plain file name ending in .db, latched); empty = all three off; two servers on one host need different names"
+     },
+     "archive": {
+      "bool": false
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.15.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": {
+      "str": "db_file_or_empty"
+     },
      "color_codes": {
       "bool": false
      },
@@ -13062,7 +13072,7 @@
       "str": "system"
      },
      "description": {
-      "str": "Lua modules to load, space-separated (paths relative to fs_game)"
+      "str": "Lua modules to load, space-separated (paths relative to fs_game); trusted scripts only, they get full io/os"
      },
      "archive": {
       "bool": false
@@ -13074,17 +13084,7 @@
      "deprecated": {
       "bool": false
      },
-     "release": {
-      "dict": {
-       "status": {
-        "str": "unavailable"
-       },
-       "missing_on": [],
-       "reason": {
-        "str": "FEATURE_LUA"
-       }
-      }
-     },
+     "release": null,
      "options": null,
      "requires": [],
      "inactive_value": null,
@@ -13130,17 +13130,7 @@
      "deprecated": {
       "bool": false
      },
-     "release": {
-      "dict": {
-       "status": {
-        "str": "unavailable"
-       },
-       "missing_on": [],
-       "reason": {
-        "str": "FEATURE_LUA"
-       }
-      }
-     },
+     "release": null,
      "options": null,
      "requires": [],
      "inactive_value": null,
@@ -33638,6 +33628,7 @@
   "{cvar}: '{value}' is not a duration like 30m, 1h30m, 1d or perm": "{cvar}: '{value}' ist keine Dauer wie 30m, 1h30m, 1d oder perm",
   "{cvar}: '{value}' is not a duration like 30m, 12h, 90d, perm or off": "{cvar}: '{value}' ist keine Dauer wie 30m, 12h, 90d, perm oder off",
   "{cvar}: value {value} is neither 0 (off) nor in [{low}..{high}]": "{cvar}: Wert {value} ist weder 0 (aus) noch in [{low}..{high}]",
+  "{cvar}: '{value}' is not a database file name the server accepts (4-63 characters A-Z a-z 0-9 _ . -, no '/', no leading '.', no '..', must end in .db)": "{cvar}: '{value}' ist kein Datenbank-Dateiname, den der Server akzeptiert (4-63 Zeichen A-Z a-z 0-9 _ . -, kein '/', kein '.' am Anfang, kein '..', muss auf .db enden)",
   "{cvar}: '{value}' is not a file name the server accepts (1-63 characters A-Z a-z 0-9 _ . / -, relative, no '..', no .pk3/.so/.dll/.dylib/.exe)": "{cvar}: '{value}' ist kein Dateiname, den der Server akzeptiert (1-63 Zeichen A-Z a-z 0-9 _ . / -, relativ, kein '..', kein .pk3/.so/.dll/.dylib/.exe)",
   "Levels of the admin system: number, name, greeting and the commands each level may use. Saved as the levels file (vg_adminlevels) in the mod's home directory; the admin database (vg_admin.db) is managed by the server and not edited here.": "Level des Adminsystems: Nummer, Name, Begrüßung und die Befehle, die jedes Level nutzen darf. Gespeichert als Level-Datei (vg_adminlevels) im Home-Verzeichnis des Mods; die Admin-Datenbank (vg_admin.db) verwaltet der Server, sie wird hier nicht bearbeitet.",
   "Level": "Level",
@@ -33930,20 +33921,21 @@
   "On": "An",
   "On, map side bias taken into account": "An, Seitenvorteil der Map wird berücksichtigt",
   "Prestige system (latched, needs the database)": "Prestige-System (latched, benötigt die Datenbank)",
-  "Keep players' XP across reconnects (needs the database)": "XP der Spieler über Reconnects hinweg behalten (benötigt die Datenbank)",
+  "Keep players' XP across reconnects (needs the database, vg_progressdb); applies from the next map": "XP der Spieler über Reconnects hinweg behalten (benötigt die Datenbank, vg_progressdb); wirkt ab der nächsten Map",
   "Save XP on disconnect": "XP beim Verbindungsabbruch speichern",
   "Do not reset on map restart": "Bei Map-Restart nicht zurücksetzen",
-  "Never reset": "Nie zurücksetzen",
-  "Disconnect a duplicate GUID": "Doppelte GUID trennen",
+  "Never reset (else wiped every new map / campaign)": "Nie zurücksetzen (sonst bei jeder neuen Map / Kampagne gelöscht)",
+  "Duplicate GUID drops the old client": "Doppelte GUID trennt den alten Client",
   "Not in stopwatch": "Nicht in Stopwatch",
   "Import old .xp files": "Alte .xp-Dateien importieren",
-  "Seconds saved XP is kept": "Sekunden, die gespeicherte XP aufbewahrt werden",
+  "Seconds saved XP is kept; older saves are deleted at map start; 0 = forever": "Sekunden, die gespeicherte XP aufbewahrt werden; ältere Speicherstände werden beim Mapstart gelöscht; 0 = für immer",
   "GeoIP country flags (latched)": "GeoIP-Länderflaggen (latched)",
   "Show country flags (GeoIP)": "Länderflaggen anzeigen (GeoIP)",
   "Name the country in the connect message": "Land in der Verbindungsmeldung nennen",
-  "SQLite database for rating, prestige and XP save (latched)": "SQLite-Datenbank für Rating, Prestige und XP-Speicherung (latched)",
+  "Engine SQLite database etl.db (latched); VanguardMod does not use it (XP save, prestige and rating: vg_progressdb)": "SQLite-Datenbank etl.db der Engine (latched); VanguardMod nutzt sie nicht (XP-Speicherung, Prestige und Rating: vg_progressdb)",
   "In memory": "Im Arbeitsspeicher",
-  "Database file name below fs_homepath; must end in .db (latched)": "Name der Datenbankdatei unterhalb von fs_homepath; muss auf .db enden (latched)",
+  "Engine database file etl.db below fs_homepath (latched); VanguardMod does not use it (see vg_progressdb)": "Datenbankdatei etl.db der Engine unterhalb von fs_homepath (latched); VanguardMod nutzt sie nicht (siehe vg_progressdb)",
+  "VanguardMod's database for XP save, prestige and skill rating (plain file name ending in .db, latched); empty = all three off; two servers on one host need different names": "Datenbank von VanguardMod für XP-Speicherung, Prestige und Skill-Rating (reiner Dateiname mit Endung .db, latched); leer = alle drei aus; zwei Server auf einem Host brauchen verschiedene Namen",
   "Game log file (kills, chat, events); empty = no game log": "Spiel-Logfile (Kills, Chat, Ereignisse); leer = kein Spiel-Log",
   "Write the game log unbuffered (needed for live log readers)": "Spiel-Log ungepuffert schreiben (nötig für Live-Log-Reader)",
   "Prefix game log lines with a timestamp": "Zeilen im Spiel-Log mit Zeitstempel versehen",
@@ -34001,7 +33993,7 @@
   "Seconds an idle dedicated server may run without a map before the watchdog runs com_watchdog_cmd; 0 = off": "Sekunden, die ein untätiger Dedicated Server ohne Map laufen darf, bevor der Watchdog com_watchdog_cmd ausführt; 0 = aus",
   "Command the watchdog runs; empty = quit (let your service manager restart the server)": "Befehl, den der Watchdog ausführt; leer = quit (lass deinen Service-Manager den Server neu starten)",
   "Colour codes as ANSI colours in the server console/terminal": "Farbcodes als ANSI-Farben in der Serverkonsole/im Terminal",
-  "Lua modules to load, space-separated (paths relative to fs_game)": "Zu ladende Lua-Module, durch Leerzeichen getrennt (Pfade relativ zu fs_game)",
+  "Lua modules to load, space-separated (paths relative to fs_game); trusted scripts only, they get full io/os": "Zu ladende Lua-Module, durch Leerzeichen getrennt (Pfade relativ zu fs_game); nur vertrauenswürdige Skripte, sie haben vollen io/os-Zugriff",
   "SHA-1 checksums of the Lua modules allowed to load; empty = all": "SHA-1-Prüfsummen der Lua-Module, die geladen werden dürfen; leer = alle",
   "Reset the server time on every map change": "Serverzeit bei jedem Mapwechsel zurücksetzen",
   "Developer messages in the console (very verbose)": "Entwicklermeldungen in der Konsole (sehr ausführlich)",

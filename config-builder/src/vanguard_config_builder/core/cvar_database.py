@@ -253,7 +253,15 @@ class StringCvar(_CvarBase):
     #                    "off" = no name history at all)
     #   mod_file      -- file name the mod accepts (vg_adminlevels, vg_admindb)
     #   mod_file_or_empty -- same, empty allowed (= off, vg_adminlog)
-    format: Literal["duration", "duration_or_off", "mod_file", "mod_file_or_empty"] | None = None
+    #   db_file_or_empty -- plain SQLite file name ending in .db, or
+    #                    empty (0.15 mod / vg_progressdb). Stricter than
+    #                    mod_file: no "/" at all, because the mod refuses
+    #                    any path so the cvar can never point at another
+    #                    file (e.g. the engine's etl.db). A bad value
+    #                    does not fall back, it disables XP save,
+    #                    prestige and skill rating; hence its own check.
+    format: Literal["duration", "duration_or_off", "mod_file", "mod_file_or_empty",
+                    "db_file_or_empty"] | None = None
     # 0.10.2: the value is shown in game with ET colour codes (^1 red,
     # ^7 white, ...): server name, MOTD lines, server messages. The GUI
     # draws a live preview in the game's colours for these; the value
@@ -769,7 +777,8 @@ class CvarDatabase:
                                is valid next to ``range``),
                 "format":      str | None (string only: duration /
                                duration_or_off / mod_file /
-                               mod_file_or_empty, 0.7/0.8),
+                               mod_file_or_empty / db_file_or_empty,
+                               0.7/0.8/0.15 mod),
                 "color_codes": bool (string only, else False; 0.10.2:
                                show a colour preview),
             }

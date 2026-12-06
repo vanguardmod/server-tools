@@ -1942,9 +1942,12 @@ cvars:
     description: "Skill rating system (latched, needs the database)"
     archive: false
     secret: false
-    # Release builds (mod v0.10.0, manual reference.json; synced
-    # snapshot: tests/data/release_status.json).
-    release: { status: unavailable, reason: "FEATURE_RATING" }
+    # No `release:` mark since mod v0.15.0: release builds carry SQLite
+    # (FEATURE_RATING on), and the rating lives in the mod's own DB
+    # (vg_progressdb). Before v0.15.0 the cvar was compiled out; the
+    # snapshot tests/data/release_status.json follows the manual's
+    # reference.json. Default "2" is the upstream default, so every
+    # server has it on after the update.
 
   g_prestige:
     type: bool
@@ -1953,9 +1956,9 @@ cvars:
     description: "Prestige system (latched, needs the database)"
     archive: false
     secret: false
-    # Release builds (mod v0.10.0, manual reference.json; synced
-    # snapshot: tests/data/release_status.json).
-    release: { status: unavailable, reason: "FEATURE_PRESTIGE" }
+    # No `release:` mark since mod v0.15.0 (FEATURE_PRESTIGE on in the
+    # release builds, data in the mod's own DB, vg_progressdb). Default
+    # 1 = upstream: on for every server after the update.
 
   g_xpSaver:
     type: bitmask
@@ -1963,29 +1966,33 @@ cvars:
     flags:
       - { value: 1, label: "Save XP on disconnect" }
       - { value: 2, label: "Do not reset on map restart" }
-      - { value: 4, label: "Never reset" }
-      - { value: 8, label: "Disconnect a duplicate GUID" }
+      - { value: 4, label: "Never reset (else wiped every new map / campaign)" }
+      - { value: 8, label: "Duplicate GUID drops the old client" }
       - { value: 16, label: "Not in stopwatch" }
       - { value: 32, label: "Import old .xp files" }
     category: progress
-    description: "Keep players' XP across reconnects (needs the database)"
+    description: "Keep players' XP across reconnects (needs the database, vg_progressdb); applies from the next map"
     archive: false
     secret: false
-    # Release builds (mod v0.10.0, manual reference.json; synced
-    # snapshot: tests/data/release_status.json).
-    release: { status: no_effect, reason: "g_xp_saver_stub.c" }
+    # No `release:` mark since mod v0.15.0: the release builds use the
+    # real XP saver (before: g_xp_saver_stub.c, no effect). Not latched,
+    # but the mod opens its DB at map start, so a change applies from
+    # the next map; the description says so because admins otherwise
+    # expect it at once. Without bit 4 the saved XP is still wiped on
+    # every new map (Objective/Stopwatch/map vote) and campaign.
 
   g_xpSaverMaxAge:
     type: int
     default: 86400
     range: [0, 31536000]
     category: progress
-    description: "Seconds saved XP is kept"
+    description: "Seconds saved XP is kept; older saves are deleted at map start; 0 = forever"
     archive: false
     secret: false
-    # Release builds (mod v0.10.0, manual reference.json; synced
-    # snapshot: tests/data/release_status.json).
-    release: { status: no_effect, reason: "g_xp_saver_stub.c" }
+    # No `release:` mark since mod v0.15.0 (real XP saver in release
+    # builds). 0 = keep forever is a VanguardMod deviation: upstream
+    # ETLegacy treats 0 as "expire at once", which nobody wants. The
+    # mod deletes expired rows once per map start, not continuously.
 
   g_countryflags:
     type: bitmask
@@ -2006,23 +2013,46 @@ cvars:
       - { value: "1", label: "In memory" }
       - { value: "2", label: "File" }
     category: progress
-    description: "SQLite database for rating, prestige and XP save (latched)"
+    description: "Engine SQLite database etl.db (latched); VanguardMod does not use it (XP save, prestige and rating: vg_progressdb)"
     archive: false
     secret: false
-    # Release builds (mod v0.10.0, manual reference.json; synced
-    # snapshot: tests/data/release_status.json).
-    release: { status: no_effect, reason: "FEATURE_DBMS=OFF" }
+    # Still no effect for VanguardMod, with a new reason since mod
+    # v0.15.0: the release builds have SQLite now, but the mod keeps XP
+    # save / prestige / rating in its own file (vg_progressdb) and never
+    # touches the engine's etl.db, which db_mode/db_uri control. Reason
+    # string from the manual's reference.json (synced snapshot:
+    # tests/data/release_status.json); v0.10.0-v0.14.x said
+    # "FEATURE_DBMS=OFF".
+    release: { status: no_effect, reason: "own database (vg_progressdb), engine etl.db unused" }
 
   db_uri:
     type: string
     default: "etl.db"
     category: progress
-    description: "Database file name below fs_homepath; must end in .db (latched)"
+    description: "Engine database file etl.db below fs_homepath (latched); VanguardMod does not use it (see vg_progressdb)"
     archive: false
     secret: false
-    # Release builds (mod v0.10.0, manual reference.json; synced
-    # snapshot: tests/data/release_status.json).
-    release: { status: no_effect, reason: "FEATURE_DBMS=OFF" }
+    # Same as db_mode: only the engine's etl.db, which the mod does not
+    # read or write since v0.15.0 (own DB, vg_progressdb).
+    release: { status: no_effect, reason: "own database (vg_progressdb), engine etl.db unused" }
+
+  # VanguardMod's own SQLite file for XP save, prestige and skill rating
+  # (mod v0.15.0, src/game/g_db.c), in fs_homepath/<fs_game>/. Own file
+  # instead of the engine's etl.db so the mod controls schema and
+  # expiry, and so two mods on one engine cannot clash. Latched (and
+  # archived by the mod). format db_file_or_empty mirrors the mod's
+  # G_DB_ValidFileName: a plain name ending in .db, no path. Empty or an
+  # invalid name disables the DB, and the mod then forces g_xpSaver,
+  # g_prestige and g_skillRating to 0 with a log warning.
+  vg_progressdb:
+    type: string
+    default: "vg_progress.db"
+    format: db_file_or_empty
+    category: progress
+    description: "VanguardMod's database for XP save, prestige and skill rating (plain file name ending in .db, latched); empty = all three off; two servers on one host need different names"
+    archive: false
+    secret: false
+    since_version: "v0.15.0"
 
   # ---------------------------------------------------------------------------
   # Logging, Demos & IRC
@@ -2413,12 +2443,14 @@ cvars:
     type: string
     default: ""
     category: system
-    description: "Lua modules to load, space-separated (paths relative to fs_game)"
+    description: "Lua modules to load, space-separated (paths relative to fs_game); trusted scripts only, they get full io/os"
     archive: false
     secret: false
-    # Release builds (mod v0.10.0, manual reference.json; synced
-    # snapshot: tests/data/release_status.json).
-    release: { status: unavailable, reason: "FEATURE_LUA" }
+    # No `release:` mark since mod v0.15.0: release builds carry Lua
+    # (FEATURE_LUA on). Empty default = nothing loads. Native C modules
+    # are disabled on every platform, but scripts keep Lua's io/os
+    # libraries (file and process access), hence the warning in the
+    # description: only load scripts you trust.
 
   lua_allowedModules:
     type: string
@@ -2427,9 +2459,7 @@ cvars:
     description: "SHA-1 checksums of the Lua modules allowed to load; empty = all"
     archive: false
     secret: false
-    # Release builds (mod v0.10.0, manual reference.json; synced
-    # snapshot: tests/data/release_status.json).
-    release: { status: unavailable, reason: "FEATURE_LUA" }
+    # No `release:` mark since mod v0.15.0 (Lua in the release builds).
 
   sv_serverTimeReset:
     type: bool

@@ -62,6 +62,21 @@ func TestSafeFileName(t *testing.T) {
 	}
 }
 
+// TestDBFileName: vg_progressdb rule of mod v0.15.0 (G_DB_ValidFileName),
+// same cases as the Python test_db_file_name.
+func TestDBFileName(t *testing.T) {
+	for _, ok := range []string{"vg_progress.db", "server-2.db", "X.DB", "a.db", strings.Repeat("a", 60) + ".db"} {
+		if !DBFileName(ok) {
+			t.Errorf("%q refused", ok)
+		}
+	}
+	for _, bad := range []string{"", ".db", "sub/x.db", "../etl.db", ".hidden.db", "x.sqlite", "my file.db", "a..b.db", strings.Repeat("a", 61) + ".db"} {
+		if DBFileName(bad) {
+			t.Errorf("%q accepted", bad)
+		}
+	}
+}
+
 func TestFormatGreeting(t *testing.T) {
 	if got := FormatGreeting("^3[l] [n] [x]", "Bob", "Admin"); got != "^3Admin Bob [x]" {
 		t.Error(got)

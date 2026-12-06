@@ -222,7 +222,12 @@ def validate(
             # refuse a bad value, it silently falls back (default file
             # name / admin log off / warnings never expire), so the
             # builder has to say it. Lazy import like bitmask_problem.
-            from .admin_levels import duration_seconds, history_duration_ok, safe_file_name
+            from .admin_levels import (
+                db_file_name,
+                duration_seconds,
+                history_duration_ok,
+                safe_file_name,
+            )
             fmt = meta["format"]
             text = str(value)
             if fmt == "duration":
@@ -238,6 +243,16 @@ def validate(
                     error(_("{cvar}: '{value}' is not a duration like 30m, 12h, 90d, perm or off").format(
                         cvar=cvar, value=text,
                     ))
+            elif fmt == "db_file_or_empty":
+                # vg_progressdb (mod v0.15.0). Empty is legal (= no DB,
+                # the mod then forces XP save / prestige / rating off and
+                # says so in its log); anything else must pass the mod's
+                # own name check, otherwise the same thing happens
+                # silently from the admin's point of view.
+                if text != "" and not db_file_name(text):
+                    error(_("{cvar}: '{value}' is not a database file name the server accepts "
+                            "(4-63 characters A-Z a-z 0-9 _ . -, no '/', no leading '.', "
+                            "no '..', must end in .db)").format(cvar=cvar, value=text))
             elif fmt == "mod_file_or_empty" and text == "":
                 pass  # empty = feature off (vg_adminlog)
             elif not safe_file_name(text):

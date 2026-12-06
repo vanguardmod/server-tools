@@ -50,6 +50,10 @@ func TestPerCvarChecks(t *testing.T) {
 		{"vg_admin_historyexpire", value.Str("OFF"), ""},
 		{"vg_adminlog", value.Str(""), ""},
 		{"vg_admindb", value.Str("x.so"), "error: vg_admindb: 'x.so' is not a file name the server accepts"},
+		// vg_progressdb (mod v0.15.0): empty = no DB is legal, a path is not.
+		{"vg_progressdb", value.Str(""), ""},
+		{"vg_progressdb", value.Str("srv2.db"), ""},
+		{"vg_progressdb", value.Str("../etl.db"), "error: vg_progressdb: '../etl.db' is not a database file name the server accepts"},
 		{"gamename", value.Str("x"), "warning: gamename cannot be set from a cfg: "},
 		{"no_such_cvar", value.Str("x"), "warning: unknown cvar: no_such_cvar"},
 	}

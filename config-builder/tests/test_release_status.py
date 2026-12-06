@@ -54,25 +54,25 @@ def test_no_mark_without_snapshot_entry() -> None:
 
 
 def test_snapshot_matches_the_known_list() -> None:
-    # Pinned once from docs#59 (mod v0.10.0) so an accidental snapshot
-    # edit is visible in review. Update together with a re-sync.
+    # Pinned so an accidental snapshot edit is visible in review; update
+    # together with a re-sync. First pinned from docs#59 (mod v0.10.0);
+    # mod v0.15.0 builds SQLite + Lua into the release builds, so Lua,
+    # skill rating, prestige and XP save lost their marks. db_mode /
+    # db_uri stay no_effect with a new reason: the mod uses its own DB
+    # (vg_progressdb), never the engine's etl.db.
     by_status: dict[str, set[str]] = {}
     for name, rel in SNAPSHOT["cvars"].items():
         by_status.setdefault(rel["status"], set()).add(name)
     assert by_status == {
-        "unavailable": {"lua_modules", "lua_allowedModules", "g_luaModuleList",
-                        "g_skillRating", "g_prestige", "g_allowBotSwap",
-                        "g_synchronousClients"},
-        "no_effect": {"g_xpSaver", "g_xpSaverMaxAge", "db_mode", "db_uri"},
+        "unavailable": {"g_allowBotSwap", "g_synchronousClients"},
+        "no_effect": {"db_mode", "db_uri"},
         "partial": {"omnibot_path", "omnibot_flags", "omnibot_playing"},
     }
     assert all(SNAPSHOT["cvars"][n]["missing_on"] == ["linux-armv7"]
                for n in by_status["partial"])
     # The offered ones (others are read-only / internal, not_configurable).
     assert set(_marked()) == {
-        "lua_modules", "lua_allowedModules", "g_skillRating", "g_prestige",
-        "g_allowBotSwap", "g_xpSaver", "g_xpSaverMaxAge", "db_mode", "db_uri",
-        "omnibot_path", "omnibot_flags",
+        "g_allowBotSwap", "db_mode", "db_uri", "omnibot_path", "omnibot_flags",
     }
     for name in ("g_luaModuleList", "g_synchronousClients", "omnibot_playing"):
         assert name in m.NOT_CONFIGURABLE
@@ -101,7 +101,9 @@ def test_partial_needs_platforms() -> None:
 # ---------------------------------------------------------------------------
 def test_note_texts() -> None:
     assert release_note_text(None) is None
-    assert release_note_text(m.CVARS["lua_modules"]["release"]) == \
+    # g_allowBotSwap: the one offered "unavailable" cvar left after mod
+    # v0.15.0 (lua_modules served as the example before).
+    assert release_note_text(m.CVARS["g_allowBotSwap"]["release"]) == \
         "Not available in VanguardMod release builds"
     assert release_note_text(m.CVARS["db_mode"]["release"]) == \
         "No effect in VanguardMod release builds"
@@ -113,37 +115,41 @@ def test_validator_warns_only_when_set() -> None:
     # Defaults (what the GUI holds for untouched fields) stay silent.
     defaults = {n: m.CVARS[n]["default"] for n in _marked()}
     assert check_release(defaults, m.CVARS) == []
-    issues = m.validate({"lua_modules": "x.lua", "g_xpSaver": 1, "omnibot_flags": 64})
+    issues = m.validate({"g_allowBotSwap": 1, "db_uri": "x.db", "omnibot_flags": 64,
+                         "lua_modules": "x.lua", "g_xpSaver": 1})
     warns = [str(i) for i in warnings_only(issues)]
     assert errors_only(issues) == []
-    assert any(w.startswith("lua_modules is set, but VanguardMod release builds do not have it")
+    assert any(w.startswith("g_allowBotSwap is set, but VanguardMod release builds do not have it")
                for w in warns)
-    assert any(w.startswith("g_xpSaver is set, but it has no effect") for w in warns)
+    assert any(w.startswith("db_uri is set, but it has no effect") for w in warns)
+    # Since mod v0.15.0 Lua and XP save work in release builds: no
+    # release warning for them any more.
+    assert not any(w.startswith(("lua_modules", "g_xpSaver")) for w in warns)
     assert any("omnibot_flags" in w and "linux-armv7" in w for w in warns)
 
 
 def test_generator_skips_defaults_even_when_writing_all() -> None:
-    values = {"sv_hostname": "x", "lua_modules": "", "db_mode": "2", "omnibot_path": "legacy/omni-bot"}
+    values = {"sv_hostname": "x", "g_allowBotSwap": 0, "db_mode": "2", "omnibot_path": "legacy/omni-bot"}
     cfg = generate_cfg(values, m.CVARS, "test", with_header=False, only_changed=False)
-    assert "lua_modules" not in cfg
+    assert "g_allowBotSwap" not in cfg
     assert "db_mode" not in cfg
     # partial: works on every other platform, written as usual.
     assert 'set omnibot_path "legacy/omni-bot"' in cfg
 
 
 def test_generator_keeps_a_changed_value_with_a_note() -> None:
-    cfg = generate_cfg({"lua_modules": "a.lua", "db_uri": "x.db"}, m.CVARS, "test",
+    cfg = generate_cfg({"g_allowBotSwap": 1, "db_uri": "x.db"}, m.CVARS, "test",
                        with_header=False)
-    assert "// NOTE: lua_modules is not available in VanguardMod release builds\n" \
-           'set lua_modules "a.lua"' in cfg
+    assert "// NOTE: g_allowBotSwap is not available in VanguardMod release builds\n" \
+           'set g_allowBotSwap "1"' in cfg
     assert "// NOTE: db_uri has no effect in VanguardMod release builds\n" \
            'set db_uri "x.db"' in cfg
 
 
 def test_tooltip_shows_note_and_reason() -> None:
-    text = format_cvar_tooltip("g_skillRating", m.CVARS["g_skillRating"])
-    assert "Not available in VanguardMod release builds" in text
-    assert "Build detail: FEATURE_RATING" in text
+    text = format_cvar_tooltip("db_mode", m.CVARS["db_mode"])
+    assert "No effect in VanguardMod release builds" in text
+    assert "Build detail: own database (vg_progressdb), engine etl.db unused" in text
 
 
 def test_note_in_german() -> None:
@@ -151,7 +157,7 @@ def test_note_in_german() -> None:
     old = i18n.get_language()
     try:
         i18n.set_language("de")
-        assert release_note_text(m.CVARS["lua_modules"]["release"]) == \
+        assert release_note_text(m.CVARS["g_allowBotSwap"]["release"]) == \
             "In VanguardMod-Release-Builds nicht verfügbar"
     finally:
         i18n.set_language(old)
@@ -159,10 +165,12 @@ def test_note_in_german() -> None:
 
 def test_list_cvars_shows_the_mark(capsys: pytest.CaptureFixture[str]) -> None:
     from vanguard_config_builder import cli
-    assert cli.main(["list-cvars", "--category", "system"]) == cli.EXIT_SUCCESS
+    assert cli.main(["list-cvars", "--category", "progress"]) == cli.EXIT_SUCCESS
     out = capsys.readouterr().out
-    assert any(ln.startswith("lua_modules") and ln.endswith("[RELEASE:UNAVAILABLE]")
+    assert any(ln.startswith("db_mode") and ln.endswith("[RELEASE:NO_EFFECT]")
                for ln in out.splitlines())
+    # Unmarked since mod v0.15.0.
+    assert not any(ln.startswith("g_xpSaver ") and "[RELEASE:" in ln for ln in out.splitlines())
     assert cli.main(["list-cvars", "--format", "json"]) == cli.EXIT_SUCCESS
     data = {e["name"]: e for e in json.loads(capsys.readouterr().out)}
     assert data["omnibot_path"]["release"]["missing_on"] == ["linux-armv7"]

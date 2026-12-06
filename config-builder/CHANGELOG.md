@@ -9,6 +9,32 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+### Added
+
+- **`vg_progressdb`** (mod v0.15.0): VanguardMod's own SQLite file for
+  XP save, prestige and skill rating, default `vg_progress.db`. New
+  catalogue format `db_file_or_empty` checks the mod's rule
+  (`G_DB_ValidFileName`: 4–63 characters `A-Z a-z 0-9 _ . -`, no `/`,
+  no leading `.`, no `..`, ends in `.db`; empty is legal and switches
+  the three features off), in Python and Go with the same EN/DE message.
+
+### Changed
+
+- **Release marks follow mod v0.15.0**, whose release builds carry
+  SQLite and Lua: `g_xpSaver`, `g_xpSaverMaxAge`, `g_prestige`,
+  `g_skillRating`, `lua_modules` and `lua_allowedModules` are no longer
+  greyed, never-written-at-default or warned about (snapshot
+  `tests/data/release_status.json` re-synced from the manual's
+  `reference.json` of the mod branch). `db_mode` / `db_uri` stay
+  "no effect" with a new reason: the mod keeps its data in its own
+  file and never uses the engine's `etl.db`; their descriptions say so.
+- Descriptions (EN + DE): `g_xpSaverMaxAge` now says "older saves are
+  deleted at map start; 0 = forever" (VanguardMod deviation, upstream 0
+  expires at once); `g_xpSaver` names `vg_progressdb` and that a change
+  applies from the next map, its bit 4 label says XP is otherwise wiped
+  every new map / campaign, bit 8 reads "Duplicate GUID drops the old
+  client"; `lua_modules` warns that scripts get full io/os access.
+
 ## [0.10.2] — 2026-12-06
 
 ### Added
