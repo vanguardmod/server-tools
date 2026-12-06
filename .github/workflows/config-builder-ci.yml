@@ -252,10 +252,12 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -qq
-          # Fyne's documented Linux build deps (GLFW: X11 + OpenGL), plus
-          # Xvfb / xdotool for the window smoke test below.
+          # Fyne's Linux build deps: GLFW 3.4 builds its X11 AND Wayland
+          # backends (OpenGL, X11, Wayland + xkbcommon headers, Wayland
+          # protocol XMLs), plus Xvfb / xdotool for the window smoke test.
           sudo apt-get install -y -qq --no-install-recommends \
-            libgl1-mesa-dev xorg-dev xvfb xdotool x11-utils >/dev/null
+            libgl1-mesa-dev xorg-dev libwayland-dev libxkbcommon-dev wayland-protocols \
+            xvfb xdotool x11-utils >/dev/null
 
       - name: MinGW i686 toolchain (windows-x86)
         if: matrix.goarch == '386'
