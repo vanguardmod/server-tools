@@ -25,6 +25,10 @@ section here is renamed to the date.
 
 ### Changed
 
+- README: config-builder row points to the latest release v0.10.2; the
+  short "Related Repositories" list is replaced by the "Project
+  repositories" table shared by every public VanguardMod README (README
+  sweep after mod v0.14.0).
 - README: the official-servers row mentions the new Pterodactyl panel
   settings (see the official-servers changelog).
 
