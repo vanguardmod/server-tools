@@ -3253,7 +3253,7 @@ cvars:
       - { cvar: vg_fun, value: 1 }
       - { cvar: vg_fun_goomba, value: 1 }
 
-  # Enum, not free text: the mod knows exactly these four words and
+  # Enum, not free text: the mod knows exactly these mode words and
   # treats anything else as "off" (with one console warning), so a typo
   # is caught here instead of silently disabling the war. The mod also
   # accepts other upper/lower case; the builder writes the lowercase
@@ -3262,6 +3262,15 @@ cvars:
   # spellings of "no weapon war", accepted silently without the typo
   # warning. Made for map settings, which cannot be empty, but legal in
   # server.cfg too, so a config that uses them must not be refused.
+  # v0.14.0 modes (grenade .. pistol): mod v0.14.0 reads every mode word
+  # from one table (src/game/bg_vg_funwar.c) shared by the server, the
+  # client's movement prediction and !war, so these are exactly the words
+  # that table knows. The mod's aliases (mp40, thompson, nades, rnade,
+  # flame, syringe, arty, luger, colt, bazooka) are deliberately not
+  # offered: the builder writes one canonical spelling per mode, and an
+  # alias in a hand-written config is still the same war for the mod.
+  # A mod older than v0.14.0 treats the new words as a typo ("off" with a
+  # console warning), hence the version note in the labels.
   vg_fun_weaponwar:
     type: enum
     default: ""
@@ -3271,25 +3280,41 @@ cvars:
       - { value: "sniper", label: "Scoped K43 / Garand" }
       - { value: "rifle",  label: "Kar98 / M1 Carbine (no rifle grenades)" }
       - { value: "knife",  label: "Knife only" }
+      - { value: "grenade",      label: "Hand grenades, 4 for every class, +1 every 5 s (mod v0.14.0+)" }
+      - { value: "riflenade",    label: "GPG40 / M7 rifle grenades, +1 every 5 s (mod v0.14.0+)" }
+      - { value: "flamethrower", label: "Flamethrower (mod v0.14.0+)" }
+      - { value: "poison",       label: "Poison syringe for every class, +1 every 5 s (mod v0.14.0+)" }
+      - { value: "smoke",        label: "Choking smoke grenades (mod v0.14.0+)" }
+      - { value: "binoculars",   label: "Binocular artillery for every class (mod v0.14.0+)" }
+      - { value: "pliers",       label: "Pliers instead of the knife (mod v0.14.0+)" }
+      - { value: "mortar",       label: "Mortar (mod v0.14.0+)" }
+      - { value: "smg",          label: "MP40 / Thompson (mod v0.14.0+)" }
+      - { value: "mg",           label: "Mobile MG42 / Browning (mod v0.14.0+)" }
+      - { value: "pistol",       label: "Luger / Colt (mod v0.14.0+)" }
       # Last, so the dropdown opens with the real choices first. Only
       # mod v0.11.0+ accepts them silently; v0.10.0 also treats them
       # as "off", but with a typo warning in the console.
       - { value: "off",    label: "Off (written as \"off\", mod v0.11.0+)" }
       - { value: "none",   label: "Off (written as \"none\", mod v0.11.0+)" }
     category: fun
-    description: "Weapon war: everyone spawns with only this weapon plus the knife and the class tools"
+    description: "Weapon war: everyone spawns with only this weapon plus the knife and the class tools (pliers war: pliers instead of the knife); takes effect at the next spawn"
     archive: false
     secret: false
     since_version: "v0.10.0"
     requires:
       - { cvar: vg_fun, value: 1 }
 
+  # Mod v0.14.0 (vg_WW_RegenSeconds in bg_vg_funwar.c): 0 now means the
+  # mode's own default (off for the firearm modes, 5 s for grenade,
+  # riflenade and poison) and -1 means "never, even for those modes".
+  # The mod treats every negative value as -1, so the range starts at -1
+  # to report -2 and below as a value the mod would silently change.
   vg_fun_weaponwar_ammo_regen:
     type: int
     default: 0
-    range: [0, 300]
+    range: [-1, 300]
     category: fun
-    description: "Weapon war: seconds between free clips of the war weapon (0 = off; overrides vg_fun_regen_ammo while a war runs)"
+    description: "Weapon war: seconds between refills of the war weapon (0 = the mode's default: off for firearms, 5 s for grenade, riflenade and poison; -1 = never); overrides vg_fun_regen_ammo while a war runs"
     archive: false
     secret: false
     since_version: "v0.10.0"
@@ -3319,6 +3344,124 @@ cvars:
     since_version: "v0.10.0"
     requires:
       - { cvar: vg_fun, value: 1 }
+
+  # Weapon war sub-cvars of mod v0.14.0 (registered in vg_Fun_Init,
+  # g_vanguard.c, CVAR_ARCHIVE; read in vg_FunMods_Refresh,
+  # g_vg_funmods.c; admin view: vanguard docs/VG_FUN_MODE.md, "Weapon
+  # wars, cameras, !war and !insanity"). Defaults are the registered
+  # defaults, which are also the cup values (fun mode off = no war), so
+  # an untouched entry never warns. Like the v0.10.0 weapon-war entries
+  # they only require vg_fun=1: "a war is running" (or "this mode is
+  # running") cannot be written as one exact `requires` value. Map
+  # settings (worldspawn / maps/<map>.vgfun) can override them like every
+  # weapon-war cvar; the catalogue has no field for that, the mod handles
+  # it at map load.
+  # since_version v0.14.0 on all of them: the mod release that ships
+  # them.
+
+  # Float, so allow_zero (int only) cannot express "0 or 0.05..1.0":
+  # vg_WW_ChargePercent treats <= 0 as the mode default and clamps
+  # 0.01..0.04 up to 0.05 silently. The range starts at 0 so the default
+  # passes; the gap 0.01..0.04 is the one value band the validator cannot
+  # flag, and the mod's clamp there is harmless (5 % of the stock time).
+  vg_fun_weaponwar_charge:
+    type: float
+    default: 0.0
+    range: [0.0, 1.0]
+    category: fun
+    description: "Weapon war: charge-time multiplier of the class bar while a war runs (0.25 = 4x faster; 0 = the mode's default: binoculars 0.25, smoke 0.5, others 1.0; otherwise 0.05..1.0)"
+    archive: false
+    secret: false
+    since_version: "v0.14.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  # Clamp 1..200 in vg_FunMods_Refresh; the hit is credited as
+  # MOD_KNIFE, so it counts like a knife kill in stats.
+  vg_fun_weaponwar_pliers_damage:
+    type: int
+    default: 25
+    range: [1, 200]
+    category: fun
+    description: "Pliers war: damage of one pliers hit on an enemy"
+    archive: false
+    secret: false
+    since_version: "v0.14.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  # Clamp 100..2000 ms: without a rate limit the pliers would hit every
+  # server frame (the mod comment calls that "a chainsaw").
+  vg_fun_weaponwar_pliers_rate:
+    type: int
+    default: 500
+    range: [100, 2000]
+    category: fun
+    description: "Pliers war: milliseconds between two pliers hits"
+    archive: false
+    secret: false
+    since_version: "v0.14.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  # Clamp 0..50; 0 keeps the smoke war but with plain stock smoke.
+  vg_fun_weaponwar_smoke_damage:
+    type: int
+    default: 5
+    range: [0, 50]
+    category: fun
+    description: "Smoke war: HP per second an enemy of the thrower loses inside a smoke cloud (0 = plain smoke; a wall in between protects)"
+    archive: false
+    secret: false
+    since_version: "v0.14.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  # Fun cameras (mod v0.14.0, g_vg_fun_cams.c). Placed after the weapon
+  # war because the same release ships them and !insanity switches both.
+  # Server switches only: each player can still opt out with the client
+  # cvars cg_vgMissileCam / cg_vgKillerCam, which the catalogue does not
+  # list (it only holds server.cfg settings). The mod masks the missile
+  # cam to bits 1|2, so a bitmask with exactly those two flags is the
+  # same check here. The killer cam time is clamped to 1..10 s in
+  # vg_CAMS_KillerMs (g_vg_fun_cams.c); the range here is that clamp.
+  vg_fun_missilecam:
+    type: bitmask
+    default: 0
+    flags:
+      - { value: 1, label: "Rocket (Panzerfaust / Bazooka)" }
+      - { value: 2, label: "Mortar shell" }
+    category: fun
+    description: "Missile cam: a picture-in-picture view follows your own rocket or mortar shell while it flies (ETLegacy's missile camera HUD component; players can opt out with cg_vgMissileCam)"
+    archive: false
+    secret: false
+    since_version: "v0.14.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_killercam:
+    type: bool
+    default: 0
+    category: fun
+    description: "Killer cam: after being killed by a player your view follows your killer for vg_fun_killercam_time seconds (players can opt out with cg_vgKillerCam 0)"
+    archive: false
+    secret: false
+    since_version: "v0.14.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  vg_fun_killercam_time:
+    type: int
+    default: 3
+    range: [1, 10]
+    category: fun
+    description: "Killer cam: seconds the view follows the killer (ends early on revive, limbo or follow)"
+    archive: false
+    secret: false
+    since_version: "v0.14.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_killercam, value: 1 }
 
   vg_fun_headshotonly:
     type: bool
