@@ -11,6 +11,20 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ### Changed
 
+- **Documentation for the Go release.** README / README.de: status,
+  download table with the GUI / CLI-only column (Linux x86, Linux ARMv7
+  and Windows ARM64 are CLI only), the Linux GUI libraries, the search
+  field and keyboard shortcuts, profile files, building from source with
+  Go (GUI headers, `-tags nogui`), Go build/lint/test and project
+  layout; the Windows "slow start" / folder-zip advice and the
+  PyInstaller notes are gone, the Python instructions are marked legacy.
+  `docs/CLI_USAGE.md`: binaries are Go, CLI unchanged, CLI-only builds
+  exit 3 without a subcommand. `docs/TRANSLATIONS.md`: `i18n.T`/`i18n.N`
+  in Go and how `tests/test_i18n.py` scans them.
+  `docs/CVAR_DATABASE_SCHEMA.md` / `docs/PROFILE_FORMAT.md`: the data is
+  embedded (rebuild instead of Reload), Save/Load profile file, the Go
+  loader's scalar-only profile values.
+
 - **GUI rewritten in Go with Fyne** (`internal/gui`), replacing the
   Python/tkinter GUI: a native binary that starts in well under a second
   and switches categories instantly (every page is built once in the
