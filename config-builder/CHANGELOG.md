@@ -9,6 +9,21 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+### Changed
+
+- **GUI rewritten in Go with Fyne** (`internal/gui`), replacing the
+  Python/tkinter GUI: a native binary that starts in well under a second
+  and switches categories instantly (every page is built once in the
+  background right after start, a switch only flips visibility).
+  Same features as before — category list with the indented "Admin
+  levels file" entry, typed inputs with since/deprecated/release/
+  "needs X=V" hints and the description under every field, quick
+  profiles, cfg import/export, "write all cvars", live preview with
+  validation, admin levels editor, About, English/German switch at
+  runtime (same `settings.json`).
+- File → "Reload cvars & profiles" (Ctrl+R) is gone: the data is
+  embedded in the binary, there is nothing on disk to re-read.
+
 ### Added
 
 - **Go port, step 1: core + CLI** (Go code next to the Python package,
@@ -33,6 +48,19 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
   literal needs a German entry, and entries only Go uses are not stale.
 - CI: jobs `go-core` (gofmt, go vet, staticcheck, tests with cgo off,
   nogui cross-builds) and `golden`.
+
+- **Always-visible search** above the category list (Ctrl+F focuses
+  it): ranked hits with the matching text highlighted; clicking a hit
+  (or Enter for the first) opens the category, scrolls to the cvar,
+  flashes its name and focuses its input. Escape clears it.
+- **Profile → Load profile file... / Save profile...**: save the
+  current values (only those that differ from the defaults) as a
+  profile YAML and load such a file again.
+- **Copy** button under the live preview (the preview is read-only).
+- Tooltips: hover the cvar name or description, or click the (i)
+  button next to the input, for the full text, default, range/flags
+  and since version.
+- Windows: the .exe carries the VanguardMod icon and version info.
 
 ### Known differences of the Go port
 
