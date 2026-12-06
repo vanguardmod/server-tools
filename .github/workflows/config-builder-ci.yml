@@ -114,3 +114,78 @@ jobs:
         run: python -m pytest tests/ -v
 
       # TODO Phase 3: Add coverage reporting via pytest-cov + codecov upload.
+
+  # --------------------------------------------------------------------------
+  # Go port (0.10): core + CLI. The Go code lives in config-builder/ next
+  # to the Python package and shares its data files (go:embed). Until the
+  # Python implementation is retired, both must produce byte-identical
+  # output; internal/parity compares Go against goldens recorded from
+  # Python, and `golden` below proves those goldens are current.
+  # --------------------------------------------------------------------------
+  go-core:
+    name: Go core + CLI (vet, staticcheck, tests, nogui cross-builds)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # The CLI-only build must not need a C toolchain (it ships for
+      # Linux i386/armv7 servers); testing with cgo off proves it.
+      CGO_ENABLED: '0'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.x'
+          cache-dependency-path: config-builder/go.sum
+
+      - name: gofmt
+        # gofmt -l lists unformatted files; any output fails the step.
+        run: test -z "$(gofmt -l . | tee /dev/stderr)"
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: staticcheck
+        # Pinned so a new staticcheck release cannot break an unrelated PR.
+        run: go run honnef.co/go/tools/cmd/staticcheck@2026.2.2 ./...
+
+      - name: go test (CGO_ENABLED=0)
+        run: go test -count=1 ./...
+
+      - name: Cross-compile the CLI-only (nogui) binary
+        # The CLI is the server-side tool: it must build without cgo for
+        # every server architecture, plus the desktop targets.
+        run: |
+          set -e
+          build() { echo "== $*"; env "$@" go build -o /dev/null ./cmd/vanguard-config-builder; }
+          build GOOS=linux GOARCH=amd64
+          build GOOS=linux GOARCH=arm64
+          build GOOS=linux GOARCH=arm GOARM=7
+          build GOOS=linux GOARCH=386
+          build GOOS=windows GOARCH=amd64
+          build GOOS=darwin GOARCH=arm64
+
+  golden:
+    name: Go parity goldens are current (Python 3.13)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.13.5
+        # Pinned exactly: the CLI help goldens depend on argparse's
+        # layout, which changed between 3.12 and 3.13.
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+
+      - name: Install the Python package
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Regenerate goldens and compare
+        # Fails when a Python change was not followed by
+        # `python tools/make_golden.py` (and a matching Go change).
+        run: python tools/make_golden.py --check

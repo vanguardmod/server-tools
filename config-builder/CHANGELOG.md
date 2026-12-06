@@ -9,6 +9,40 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+### Added
+
+- **Go port, step 1: core + CLI** (Go code next to the Python package,
+  module root `config-builder/`, entry point
+  `cmd/vanguard-config-builder`). Every core module is ported
+  (catalogue loading with all load-time checks, EN/DE i18n incl. the
+  language resolution order, rules, validator, cfg generate/parse,
+  profiles, admin levels, search, tooltip text) and the CLI has the same
+  subcommands, flags, exit codes, help and output, byte for byte. The
+  CLI-only build needs no cgo and cross-compiles for Linux
+  amd64/arm64/armv7/i386, Windows and macOS. Without a subcommand that
+  build says it has no GUI (EN/DE) and exits with 3; the GUI build plugs
+  in through `cli.RunGUI`. Only dependency: `gopkg.in/yaml.v3` v3.0.1.
+  The Python version stays the shipped one for now.
+- Parity goldens: `tools/make_golden.py` records the Python output
+  (catalogue, generated cfgs for every profile with/without header and
+  only-changed, parse + validate of realistic cfgs, admin levels, search,
+  tooltips, a CLI matrix in EN and DE); `internal/parity` checks the Go
+  port against it, and CI regenerates the goldens with Python 3.13 and
+  fails on any difference.
+- `tests/test_i18n.py` also scans the Go code: every `i18n.T`/`i18n.N`
+  literal needs a German entry, and entries only Go uses are not stale.
+- CI: jobs `go-core` (gofmt, go vet, staticcheck, tests with cgo off,
+  nogui cross-builds) and `golden`.
+
+### Known differences of the Go port
+
+- Schema errors of a broken `cvars.yaml` / profile name the same field
+  but not always in pydantic's exact wording (the consistency messages
+  are identical).
+- Profiles accept only scalar values; YAML timestamps are rejected.
+- macOS: the OS-locale fallback is English (the Python version asks
+  `locale`); Windows: the help width comes from `COLUMNS` or is 80.
+
 ## [0.9.1] — 2026-12-06
 
 ### Added

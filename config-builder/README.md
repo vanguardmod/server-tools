@@ -274,7 +274,8 @@ tools); the CLI's `[error]`/`[warning]` tags and `list-cvars --format json`
 **Every user-visible string needs EN + DE.** Translations live in
 `src/vanguard_config_builder/data/locale/de.yaml` (English text →
 German text). `tests/test_i18n.py` fails when a new UI string, cvar
-description, enum/bitmask label, rule message or profile text has no
+description, enum/bitmask label, rule message, profile text or Go
+`i18n.T("...")` literal has no
 German entry, so add the German line in the same change. Details:
 [Translations](docs/TRANSLATIONS.md).
 
@@ -334,6 +335,25 @@ The images in `assets/` are copies of the website's generated brand set
 the logo changes. They ship as package data (`pyproject.toml`) and via
 the PyInstaller build recipe (`packaging/vanguard-config-builder.spec`); if they are missing the GUI
 still starts, just with the stock Tk icon and no logo.
+
+### Go port (in progress)
+
+A Go implementation of core + CLI lives next to the Python package
+(`go.mod` in `config-builder/`, `cmd/vanguard-config-builder/`,
+`internal/...`; the data files are embedded from
+`src/vanguard_config_builder/data/`). Its output must match the Python
+version byte for byte:
+
+```bash
+cd config-builder
+CGO_ENABLED=0 go test ./...          # unit + parity tests
+go run ./cmd/vanguard-config-builder --help
+python tools/make_golden.py          # after a Python change: refresh goldens
+```
+
+`internal/parity/testdata/golden/` is generated from the Python package
+(Python 3.13, because argparse's help layout differs between versions);
+CI fails if it is out of date.
 
 ### Versioning and releases
 

@@ -58,6 +58,13 @@ os.environ["XDG_CONFIG_HOME"] = str(_ISOLATED_HOME)
 os.environ["HOME"] = str(_ISOLATED_HOME)
 os.environ["COLUMNS"] = "80"
 
+# format_cvar_tooltip is pure, but lives in the Tk GUI package, whose
+# __init__ imports tkinter. Install the test suite's headless tkinter
+# stub (tests/conftest.py does it on import) before any package import,
+# so this script gives the same result with or without Tk installed.
+sys.path.insert(0, str(ROOT / "tests"))
+import conftest  # noqa: E402,F401,I001  (side effect: tkinter stub)
+
 from vanguard_config_builder import __version__, cli, i18n  # noqa: E402
 from vanguard_config_builder.core import admin_levels, cfg_generator  # noqa: E402
 from vanguard_config_builder.core.cfg_generator import generate_cfg  # noqa: E402
@@ -73,8 +80,6 @@ from vanguard_config_builder.core.profiles import (  # noqa: E402
 from vanguard_config_builder.core.search import search_cvars  # noqa: E402
 from vanguard_config_builder.core.validator import validate  # noqa: E402
 
-# format_cvar_tooltip is pure, but lives in the Tk GUI package; importing it
-# needs tkinter to be importable (it is, in the setup-python builds CI uses).
 from vanguard_config_builder.gui.tooltip import format_cvar_tooltip  # noqa: E402
 
 # Header version: the package's own; the Go side embeds config-builder/
