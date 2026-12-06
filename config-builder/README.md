@@ -352,7 +352,7 @@ python tools/make_golden.py          # after a Python change: refresh goldens
 ```
 
 `internal/parity/testdata/golden/` is generated from the Python package
-(Python 3.13, because argparse's help layout differs between versions);
+(Python 3.13.5, because argparse's help text differs between versions);
 CI fails if it is out of date.
 
 ### Versioning and releases

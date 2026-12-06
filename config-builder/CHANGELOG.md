@@ -40,6 +40,8 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
   but not always in pydantic's exact wording (the consistency messages
   are identical).
 - Profiles accept only scalar values; YAML timestamps are rejected.
+- The CLI help and errors follow Python 3.13.5's argparse (e.g. unquoted
+  "choose from en, de"); other Python versions print some of it differently.
 - macOS: the OS-locale fallback is English (the Python version asks
   `locale`); Windows: the help width comes from `COLUMNS` or is 80.
 

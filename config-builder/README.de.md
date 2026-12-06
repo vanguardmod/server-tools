@@ -124,7 +124,7 @@ python tools/make_golden.py          # nach Python-Änderungen: Goldens erneuern
 ```
 
 `internal/parity/testdata/golden/` wird aus dem Python-Paket erzeugt
-(Python 3.13, weil sich das Hilfe-Layout von argparse zwischen Versionen
+(Python 3.13.5, weil sich der Hilfetext von argparse zwischen Versionen
 unterscheidet); CI schlägt fehl, wenn die Dateien veraltet sind.
 
 ## Mitmachen

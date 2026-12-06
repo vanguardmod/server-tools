@@ -167,22 +167,22 @@ jobs:
           build GOOS=darwin GOARCH=arm64
 
   golden:
-    name: Go parity goldens are current (Python 3.13)
-    runs-on: ubuntu-latest
+    name: Go parity goldens are current (Python 3.13.5)
+    # ubuntu-24.04, not -latest: setup-python offers the exact 3.13.5
+    # build pinned below for this image, not for Ubuntu 26.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Python 3.13
-        # Pinned to the 3.13 line: the CLI help goldens depend on
-        # argparse's layout, which changed between 3.12 and 3.13 (and
-        # again in 3.14). Not an exact patch release: setup-python does
-        # not offer every 3.13.x for every runner image (3.13.5 is
-        # missing on Ubuntu 26.04), and 3.13 patch releases keep the
-        # help layout. The goldens were recorded with 3.13.5.
+      - name: Set up Python 3.13.5
+        # Pinned to an exact patch release: the CLI goldens contain
+        # argparse's help and error text, and that changes even within
+        # 3.13 (3.13.5 prints "choose from en, de", later 3.13.x quote
+        # the choices again). The Go port reproduces 3.13.5.
         uses: actions/setup-python@v5
         with:
-          python-version: '3.13'
+          python-version: '3.13.5'
 
       - name: Install the Python package (+ dev deps)
         # Dev deps because make_golden.py imports tests/conftest.py for
