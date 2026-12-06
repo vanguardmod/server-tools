@@ -67,6 +67,31 @@ func HistoryDurationOK(v string) bool {
 	return ok
 }
 
+// DBFileName mirrors G_DB_ValidFileName (mod v0.15.0, src/game/g_db.c)
+// for vg_progressdb: 4..63 characters of [A-Za-z0-9_.-], not starting
+// with ".", no "..", ending in ".db" (any case). No "/" at all: the mod
+// keeps its SQLite file directly in fs_homepath/<fs_game>/ and refuses
+// paths so the cvar cannot point at another file (e.g. etl.db). The
+// empty value ("no database") is handled by the caller. Same rule as
+// the Python db_file_name (parity goldens compare the messages).
+func DBFileName(name string) bool {
+	n := pyfmt.Len(name)
+	if n < 4 || n > 63 {
+		return false
+	}
+	if name[0] == '.' || strings.Contains(name, "..") {
+		return false
+	}
+	for _, r := range name {
+		ok := (r >= 'A' && r <= 'Z') || (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') ||
+			r == '_' || r == '.' || r == '-'
+		if !ok {
+			return false
+		}
+	}
+	return strings.HasSuffix(strings.ToLower(name), ".db")
+}
+
 var badExt = []string{".pk3", ".so", ".dll", ".dylib", ".exe"}
 
 // SafeFileName mirrors vg_Admin_SafeFileName: 1..63 characters of

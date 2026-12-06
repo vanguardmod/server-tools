@@ -641,6 +641,26 @@ def history_duration_ok(value: str) -> bool:
 _BAD_EXT = (".pk3", ".so", ".dll", ".dylib", ".exe")
 
 
+def db_file_name(name: str) -> bool:
+    """Whether the mod accepts *name* for vg_progressdb (mod v0.15.0).
+
+    Mirrors G_DB_ValidFileName (src/game/g_db.c): 4..63 characters of
+    ``[A-Za-z0-9_.-]`` (MAX_QPATH 64 incl. the terminator), not starting
+    with ``.``, no ``..``, ending in ``.db`` (any case). No ``/``: the
+    file always lives directly in fs_homepath/<fs_game>/. The empty
+    value is handled by the caller (it is legal: "no database").
+    Lives here next to safe_file_name because both mirror a mod-side
+    file-name guard and share the validator branch.
+    """
+    if not 4 <= len(name) <= 63:
+        return False
+    if name[0] == "." or ".." in name:
+        return False
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+", name):
+        return False
+    return name.lower().endswith(".db")
+
+
 def safe_file_name(name: str) -> bool:
     """Whether the mod accepts *name* for vg_adminlevels/vg_admindb/vg_adminlog.
 

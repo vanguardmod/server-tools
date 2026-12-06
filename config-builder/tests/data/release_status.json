@@ -1,61 +1,26 @@
 {
-  "mod_ref": "v0.10.0",
-  "commit": "e66c00c8da4c90d429d655da41587cc875be9fd9",
+  "mod_ref": "v0.15.0",
+  "commit": "13b292a52b6b6cfd6ea517b97a4c626b308d7ae6",
   "cvars": {
     "db_mode": {
       "status": "no_effect",
       "missing_on": [],
-      "reason": "FEATURE_DBMS=OFF"
+      "reason": "own database (vg_progressdb), engine etl.db unused"
     },
     "db_uri": {
       "status": "no_effect",
       "missing_on": [],
-      "reason": "FEATURE_DBMS=OFF"
+      "reason": "own database (vg_progressdb), engine etl.db unused"
     },
     "g_allowBotSwap": {
       "status": "unavailable",
       "missing_on": [],
       "reason": "ETLEGACY_DEBUG, FEATURE_OMNIBOT"
     },
-    "g_luaModuleList": {
-      "status": "unavailable",
-      "missing_on": [],
-      "reason": "FEATURE_LUA"
-    },
-    "g_prestige": {
-      "status": "unavailable",
-      "missing_on": [],
-      "reason": "FEATURE_PRESTIGE"
-    },
-    "g_skillRating": {
-      "status": "unavailable",
-      "missing_on": [],
-      "reason": "FEATURE_RATING"
-    },
     "g_synchronousClients": {
       "status": "unavailable",
       "missing_on": [],
       "reason": "ALLOW_GSYNC"
-    },
-    "g_xpSaver": {
-      "status": "no_effect",
-      "missing_on": [],
-      "reason": "g_xp_saver_stub.c"
-    },
-    "g_xpSaverMaxAge": {
-      "status": "no_effect",
-      "missing_on": [],
-      "reason": "g_xp_saver_stub.c"
-    },
-    "lua_allowedModules": {
-      "status": "unavailable",
-      "missing_on": [],
-      "reason": "FEATURE_LUA"
-    },
-    "lua_modules": {
-      "status": "unavailable",
-      "missing_on": [],
-      "reason": "FEATURE_LUA"
     },
     "omnibot_flags": {
       "status": "partial",

@@ -9,6 +9,17 @@ Not released as a tool archive yet: hosts use a checkout of `main`
 
 ### Added
 
+- Profiles: persistent player progress (needs mod v0.15.0, which
+  ships SQLite in the release builds). `official-fun` (and with it
+  `official-insanity`) sets `g_xpSaver 15` (save/restore by GUID, keep
+  over map_restart, never reset, duplicate GUID drops the old client)
+  and `g_xpSaverMaxAge 0` (keep forever, long-term ranks), plus
+  `g_prestige 1` and `g_skillRating "2"` stated explicitly.
+  `official-cup` states `g_xpSaver 0` (every match starts at 0 XP) and
+  keeps the upstream prestige/rating defaults (not updated in
+  stopwatch). The data lives in the mod's own `vanguard/vg_progress.db`,
+  not in the engine's `etl.db`. README (EN + DE) explains location,
+  backup and wipe. `profile.cfg` files re-rendered.
 - Match stats: `systemd/vanguard-stats@.service` runs the server-tools
   `stats-shipper` next to an instance (BindsTo/PartOf its
   `vanguard-official@` unit, starts only when

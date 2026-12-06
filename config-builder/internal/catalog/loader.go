@@ -567,9 +567,12 @@ func buildCvar(name string, n *pyyaml.Node) (*Cvar, error) {
 		}
 		if has {
 			switch f {
-			case "duration", "duration_or_off", "mod_file", "mod_file_or_empty":
+			// db_file_or_empty: vg_progressdb (mod v0.15.0), see
+			// adminlevels.DBFileName. The error text mirrors pydantic's
+			// Literal message, which lists every allowed value.
+			case "duration", "duration_or_off", "mod_file", "mod_file_or_empty", "db_file_or_empty":
 			default:
-				return nil, fmt.Errorf("%s: Input should be 'duration', 'duration_or_off', 'mod_file' or 'mod_file_or_empty'", o.sub("format"))
+				return nil, fmt.Errorf("%s: Input should be 'duration', 'duration_or_off', 'mod_file', 'mod_file_or_empty' or 'db_file_or_empty'", o.sub("format"))
 			}
 			c.Format = f
 		}

@@ -115,10 +115,14 @@ Map mitbringt, gelten. `vg_fun_weaponwar` akzeptiert zusätzlich `off` und
 ## Cvars, die Release-Builds nicht haben (ab 0.8)
 
 Einige ETLegacy-Cvars schalten die VanguardMod-Release-Builds ab oder
-ersetzen sie durch Platzhalter: Lua (`lua_modules`, `lua_allowedModules`),
-Skill-Rating, Prestige, `g_allowBotSwap` (nur Debug-Builds), XP-Speicher und
-Datenbank (`g_xpSaver*`, `db_*`: ohne Wirkung) sowie Omni-Bot unter
-linux-armv7. Sie sind ausgegraut mit einem orangen Hinweis („In
+ignorieren sie: `g_allowBotSwap` (nur Debug-Builds), die Engine-Datenbank
+(`db_mode`, `db_uri`: ohne Wirkung, weil die Mod ihre eigene Datei
+`vg_progressdb` nutzt und nie die `etl.db` der Engine) sowie Omni-Bot unter
+linux-armv7. Seit Mod v0.15.0 haben die Release-Builds SQLite und Lua, daher
+sind Lua (`lua_modules`, `lua_allowedModules`), Skill-Rating, Prestige und
+XP-Speicherung (`g_xpSaver`, `g_xpSaverMaxAge`, 0 = für immer) nicht mehr
+markiert; neu ist `vg_progressdb` (reiner Dateiname mit Endung `.db`, der
+Validator prüft die Regel der Mod). Die markierten Cvars sind ausgegraut mit einem orangen Hinweis („In
 VanguardMod-Release-Builds nicht verfügbar“), werden mit ihrem Standardwert
 nie in die `server.cfg` geschrieben, und der Validator warnt, wenn eine davon
 gesetzt ist. Quelle ist die `reference.json` des Handbuchs;

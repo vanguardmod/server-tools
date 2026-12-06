@@ -173,13 +173,17 @@ Severity levels exist since v0.4.0. Details: [CLI Usage](docs/CLI_USAGE.md#sever
   defaults)" for a full dump
 - Read-only / command-line-only / cheat-protected cvars are known: a cfg
   that sets one gets a warning that explains why the line does nothing
-- Cvars that VanguardMod release builds compile out or stub (Lua, skill
-  rating, prestige, XP save, the database, debug-only bot swap; Omni-Bot
-  on linux-armv7) are greyed with an orange note ("Not available in
+- Cvars that VanguardMod release builds compile out or ignore
+  (debug-only bot swap; the engine database `db_mode` / `db_uri`, which
+  the mod never uses because it keeps XP save, prestige and rating in
+  its own `vg_progressdb` file; Omni-Bot on linux-armv7) are greyed with an orange note ("Not available in
   VanguardMod release builds" / "No effect ..."), never written at their
   default, and the validator warns when one is set (0.8). The marks come
   from the manual's `reference.json`; `tools/sync_release_status.py`
-  refreshes the snapshot the tests compare against
+  refreshes the snapshot the tests compare against. Since mod v0.15.0
+  the release builds carry SQLite and Lua, so Lua, skill rating,
+  prestige and XP save are no longer marked; `vg_progressdb` is checked
+  against the mod's file-name rule (plain name ending in `.db`)
 - Three built-in profile templates: Cup/Tournament, Public Server,
   Practice/Scrim
 - Live preview pane that re-renders the `server.cfg` as you type

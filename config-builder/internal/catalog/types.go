@@ -120,7 +120,7 @@ type Cvar struct {
 	CommonValues []value.Value
 	AllowPercent bool   // int only
 	AllowZero    bool   // int only
-	Format       string // string only: duration, duration_or_off, mod_file, mod_file_or_empty
+	Format       string // string only: duration, duration_or_off, mod_file, mod_file_or_empty, db_file_or_empty
 	ColorCodes   bool   // string only (0.10.2): value uses ET colour codes; the GUI shows a colour preview
 	Options      []Option
 	Flags        []Flag
