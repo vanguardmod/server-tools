@@ -244,3 +244,21 @@ def test_module_keeps_exec_bit(etl, http):
     serve(http, [(release("v0.8.0", z), z)])
     assert update(etl, http) == 0
     assert os.stat(etl / "vanguard/qagame.mp.x86_64.so").st_mode & 0o111
+
+
+def test_update_to_padded_pk3_name(etl, http):
+    """VanguardMod v0.15.1+ ships vanguard_v000.015.001.pk3 (numbers zero-padded
+    so the engine's name-ordered pk3 loading picks the newest release). The
+    update must install it, remove the old plain-named pk3 and report v0.15.1."""
+    z = server_zip_v080("v0.15.1", pk3_name="vanguard_v000.015.001.pk3")
+    serve(http, [(release("v0.15.1", z), z)])
+
+    assert update(etl, http) == vu.EXIT_OK
+    after = snapshot(etl)
+    assert after["vanguard/vanguard_v000.015.001.pk3"] == b"pk3-new"
+    assert "vanguard/vanguard_v0.7.4.pk3" not in after
+    assert str(vu.detect_installed_version(etl / "vanguard")) == "v0.15.1"
+
+    # Second run: already current, nothing to do (no endless re-install
+    # because "v000.015.001" != "v0.15.1" as text).
+    assert vu.Version.parse("v0.15.1") == vu.detect_installed_version(etl / "vanguard")

@@ -71,8 +71,10 @@ environment variable `VANGUARD_ETL_DIR`.
 | `--version` | Print the updater's version |
 
 The installed version is read from the pk3 name
-(`vanguard/vanguard_vX.Y.Z.pk3`). Tags with three or four numbers
-(`v0.7.4`, `v0.7.2.3`) are supported. A tag with a suffix such as
+(`vanguard/vanguard_vX.Y.Z.pk3`; since VanguardMod v0.15.1 with
+zero-padded numbers, `vanguard_v000.015.001.pk3` = v0.15.1, so that
+ETLegacy's name-ordered pk3 loading always picks the newest release).
+Tags with three or four numbers (`v0.7.4`, `v0.7.2.3`) are supported. A tag with a suffix such as
 `-rc1` counts as a pre-release even if GitHub does not flag it.
 
 ### Exit codes
@@ -127,7 +129,8 @@ update available). Run the actual update while the server is stopped.
 
 Inside `vanguard/` the updater only manages these files:
 
-- the versioned mod pk3 `vanguard_vX.Y.Z.pk3` (other pk3s, such as an
+- the versioned mod pk3 `vanguard_vX.Y.Z.pk3` or
+  `vanguard_v000.015.001.pk3` (v0.15.1+; other pk3s, such as an
   own `vanguard_maps.pk3`, are not touched),
 - the game modules `qagame*` and `tvgame*` for all platforms, and the
   loose `cgame*` / `ui*` modules of pre-0.8.0 releases,
