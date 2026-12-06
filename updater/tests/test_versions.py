@@ -88,3 +88,29 @@ def test_find_etl_dir_rejects_random_dir(tmp_path):
 def test_version_file_matches_module():
     text = (Path(__file__).resolve().parents[1] / "VERSION").read_text().strip()
     assert text == "v" + vu.__version__
+
+
+# --- zero-padded pk3 names (VanguardMod v0.15.1+) ------------------------------
+# The mod pk3 is named vanguard_v000.015.001.pk3 since v0.15.1, so ETLegacy's
+# name-ordered pk3 loading picks the newest release (scripts/ci/pk3-name.sh in
+# vanguardmod/vanguard). The updater must read it as v0.15.1, newer than every
+# plain-named pk3, and print it like the release tag.
+
+
+def test_padded_pk3_is_owned_and_detected(tmp_path):
+    m = tmp_path / "vanguard"
+    m.mkdir()
+    for name in ("vanguard_v0.9.0.pk3", "vanguard_v0.15.0.pk3", "vanguard_v000.015.001.pk3", "vanguard_maps.pk3"):
+        (m / name).write_bytes(b"x")
+    assert vu.classify("vanguard_v000.015.001.pk3") == "owned"
+    assert str(vu.detect_installed_version(m)) == "v0.15.1"
+
+
+def test_padded_equals_plain_version():
+    assert vu.Version.parse("v000.015.001") == vu.Version.parse("v0.15.1")
+    assert str(vu.Version.parse("v000.016.000-rc1")) == "v0.16.0-rc1"
+    assert vu.Version.parse("v000.016.000-rc1") < vu.Version.parse("v0.16.0")
+    assert vu.Version.parse("v000.015.001") > vu.Version.parse("v0.9.0")
+    # plain spellings are unchanged
+    assert str(vu.Version.parse("v0.7.2.3")) == "v0.7.2.3"
+    assert str(vu.Version.parse("0.5.2-rc2")) == "v0.5.2-rc2"

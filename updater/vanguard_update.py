@@ -114,7 +114,8 @@ DEFAULT_KEEP_BACKUPS = 3
 # Ownership rules — which paths inside vanguard/ this tool may manage.
 # ---------------------------------------------------------------------------
 # Versioned mod pk3: vanguard_v0.7.4.pk3, vanguard_v0.7.2.3.pk3,
-# vanguard_v0.5.2-rc2.pk3. Deliberately NOT a plain "vanguard_*.pk3": an
+# vanguard_v0.5.2-rc2.pk3 and, since VanguardMod v0.15.1, the zero-padded
+# vanguard_v000.015.001.pk3 (\d+ takes the leading zeros). Deliberately NOT a plain "vanguard_*.pk3": an
 # admin may keep their own pk3 such as vanguard_maps.pk3 in the mod dir,
 # and that must never be treated as a stale mod pk3 and removed.
 PK3_RE = re.compile(r"^vanguard_v(\d+(?:\.\d+){1,3}(?:-[0-9A-Za-z.]+)?)\.pk3$")
@@ -191,10 +192,17 @@ class Version:
         if not m:
             return None
         nums = [int(x) for x in m.group(1).split(".")]
+        # Canonical spelling: since VanguardMod v0.15.1 the mod pk3 name
+        # carries zero-padded numbers (vanguard_v000.015.001.pk3), so that
+        # ETLegacy's name-ordered pk3 loading picks the newest release
+        # (scripts/ci/pk3-name.sh in vanguardmod/vanguard). int() already
+        # compares them correctly; rebuilding the text from the numbers
+        # makes "installed: v0.15.1" print like the release tag instead of
+        # "v000.015.001". Unpadded input comes out unchanged.
+        raw = "v" + ".".join(str(n) for n in nums)
+        if m.group(2):
+            raw += "-" + m.group(2)
         nums += [0] * (4 - len(nums))
-        raw = text.strip()
-        if not raw.startswith("v"):
-            raw = "v" + raw
         return cls(tuple(nums), m.group(2) or "", raw)  # type: ignore[arg-type]
 
     @property

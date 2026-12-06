@@ -7,6 +7,15 @@ Not released as a tool archive yet: hosts use a checkout of `main`
 
 ## [Unreleased]
 
+### Changed
+
+- FastDL for systemd servers (README "FastDL", `common/local.cfg`):
+  `sv_wwwDlDisconnected 1` instead of `0`. With `0` a player who
+  downloaded the 20+ MB mod pk3 while bots played was dropped with
+  "CL_GetServerCommand: a reliable command was cycled out" (more than
+  256 queued server commands); with `1` he disconnects for the download
+  and reconnects. Same change as the Pterodactyl egg v1.3.0.
+
 ### Added
 
 - Profiles: persistent player progress (needs mod v0.15.0, which
