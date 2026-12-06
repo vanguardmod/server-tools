@@ -1,0 +1,26 @@
+# =============================================================================
+# Official Insanity/War: map settings for fueldump (VanguardMod map sidecar)
+# -----------------------------------------------------------------------------
+# Read by the mod at map start because vg_fun 1 and vg_fun_mapsettings 1
+# (vanguard docs/VG_FUN_MODE.md "For mappers"). Values apply to THIS map
+# only; the server cvars are never written, the next map builds its table
+# from its own sidecar. install.sh copies this into
+# <instance>/vanguard/maps/, where the mod looks for <map>.vgfun next to
+# the map's pk3 contents.
+#
+# Every file lists the same nine rotating keys, also the ones that are
+# "off" here: the base profile already has them off, but stating all of
+# them makes each map's rules readable in one place and keeps the files
+# comparable. Weapon wars: only the modes on mod main (panzer, sniper,
+# rifle, knife, off). Values: 1..31 chars of A-Z a-z 0-9 . + -
+# =============================================================================
+# Theme: INSTAGIB WITH CRAZY GRAVITY - every hit kills
+vg_fun_weaponwar       off      # normal class weapons
+vg_fun_instagib        1        # any damaging hit on an enemy kills
+vg_fun_crazygravity    1        # new random gravity every 30 s
+vg_fun_instantspawn    1
+vg_fun_nocharge        0
+vg_fun_infiniteammo    0
+vg_fun_headshotonly    0
+vg_fun_lowgrav         1.0
+vg_fun_infinitesprint  0

@@ -1,0 +1,26 @@
+# =============================================================================
+# Official Insanity/War: map settings for radar (VanguardMod map sidecar)
+# -----------------------------------------------------------------------------
+# Read by the mod at map start because vg_fun 1 and vg_fun_mapsettings 1
+# (vanguard docs/VG_FUN_MODE.md "For mappers"). Values apply to THIS map
+# only; the server cvars are never written, the next map builds its table
+# from its own sidecar. install.sh copies this into
+# <instance>/vanguard/maps/, where the mod looks for <map>.vgfun next to
+# the map's pk3 contents.
+#
+# Every file lists the same nine rotating keys, also the ones that are
+# "off" here: the base profile already has them off, but stating all of
+# them makes each map's rules readable in one place and keeps the files
+# comparable. Weapon wars: only the modes on mod main (panzer, sniper,
+# rifle, knife, off). Values: 1..31 chars of A-Z a-z 0-9 . + -
+# =============================================================================
+# Theme: KNIFE WAR ON THE MOON
+vg_fun_weaponwar       knife    # knife only (throwing knives stay on from the profile)
+vg_fun_lowgrav         0.5      # half gravity: long jumps across the radar yard
+vg_fun_infinitesprint  1        # sprint never drains
+vg_fun_instantspawn    1
+vg_fun_nocharge        0
+vg_fun_infiniteammo    0
+vg_fun_crazygravity    0
+vg_fun_headshotonly    0
+vg_fun_instagib        0

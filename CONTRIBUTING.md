@@ -48,7 +48,11 @@ parity goldens with `python tools/make_golden.py` (Python 3.13.5):
 **updater**: Python 3.10 or newer, same commands in `updater/`
 (`ruff check .`, `python -m pytest tests/ -v`). It is a single
 stdlib-only file (`updater/vanguard_update.py`) and its tests never
-touch the network.
+touch the network. `official-servers/` is shell + config files: run
+`official-servers/tests/run_tests.sh` (with the config builder installed,
+so the generated `profile.cfg` files are compared); after changing a
+profile in `official-servers/profiles/`, run
+`official-servers/tools/build-configs.sh` and commit the result.
 
 ## Rules for this repository
 

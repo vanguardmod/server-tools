@@ -1,0 +1,96 @@
+# =============================================================================
+# Official Fun profile — the VanguardMod project's own fun public server.
+# -----------------------------------------------------------------------------
+# Rendered into official-servers/instances/fun/profile.cfg ("Official Fun",
+# marked "Official" on vanguardmod.com) by tools/build-configs.sh. Any
+# admin may use it as a "popular fun features + bots" preset (config
+# builder Go GUI: "Load profile file...").
+#
+# Extends `public` (20 fps pub, no friendly fire, unlimited classes,
+# vg_fun 1, softer fall damage) and switches on the fun features
+# players ask for most. Every vg_fun_* key here exists on mod main
+# (docs/VG_FUN_MODE.md); values not listed keep the mod defaults.
+# Stats of this server are tagged mode=fun (fun leaderboard).
+#
+# Omni-bots: omnibot_enable 1 here; how many bots and how good they are
+# is Omni-bot's own config (official-servers/instances/fun/omni-bot.cfg:
+# MaxBots, CurrentDifficulty), and omnibot_path is set by the run script
+# because it is an absolute path of the installation.
+# =============================================================================
+
+profile_name: "Official Fun (bots + fun features)"
+description: "VanguardMod official fun server: public preset + double jump, throwing knives, dog tags, sprees, Omni-bots"
+extends: public
+
+overrides:
+  sv_hostname: "^7Vanguard^1Mod ^7| ^2Official Fun ^7| bots"
+  g_motd: "VanguardMod Official Fun - double jump, throwing knives, dog tags, sprees. /vg_funinfo for details"
+  # Objective (2): one map after the other from mapcycle.cfg; campaign
+  # mode (engine default 4) would need .campaign files.
+  g_gametype: "2"
+  # 24 player slots + 2 private admin slots (sv_privatePassword).
+  sv_maxclients: 26
+  sv_privateClients: 2
+  # Bots and humans would otherwise end up stacked on one team; Omni-bot
+  # balances its own bots (BalanceTeams in omni-bot.cfg), this keeps
+  # humans from joining the bigger team.
+  g_teamForceBalance: 1
+  g_log: "games.log"
+  # Engine anti-wallhack (players behind walls are not sent to clients);
+  # WolfGuard's integrity check (wg_integrity) flags servers without it.
+  sv_wh_active: 1
+  # ETLegacy's server config system: g_customConfig (default
+  # "defaultpublic") loads configs/defaultpublic.config at EVERY map
+  # load. Before applying it, the loader resets its own list of cvars
+  # (found in the local test: g_friendlyFire went back to 1 although the
+  # public preset sets 0; timelimit and g_warmup were rewritten too).
+  # "" switches that system off, so this profile is the only source of
+  # the server's values. Lost with it: defaultpublic's 4 client network
+  # rules (rate/snaps/maxpackets/maxfps), acceptable on a public fun
+  # server; the cup server gets the full cup rule set instead.
+  g_customConfig: ""
+  # The defaultpublic value worth keeping: ETPro prone rule (1750 ms
+  # unprone lock), vanguard docs/CUP_VS_PUBLIC.md.
+  g_pronedelay: 1
+  omnibot_enable: 1
+  # --- fun features (all need vg_fun 1, set by `public`) -------------
+  # Double jump for every class (classes 0 = all), stock height.
+  vg_fun_doublejump: 1
+  # Throwing knives: 3 per life, mod defaults for damage/speed.
+  vg_fun_throwknives: 1
+  # Dog tags: kill an enemy, pick up his tag for bonus XP; teammates can
+  # deny. Mod defaults for lifetime / XP.
+  vg_fun_dogtags: 1
+  # Kill announcements: sprees, multikills, first blood, revenge, spree
+  # ended, revive sprees (63 = all six families), popup position.
+  vg_fun_sprees: 63
+  # Killer info on death: the killer's health + distance (1 + 2).
+  vg_fun_killerhp: 3
+  # Goomba stomp, shove with +activate, medics drag wounded teammates.
+  vg_fun_goomba: 1
+  vg_fun_shove: 1
+  vg_fun_dragbodies: 1
+  # Play dead (/vg_playdead) for every class.
+  vg_fun_playdead: 1
+  # Kick live hand grenades and rifle grenades away (1 + 2); dynamite
+  # and satchels stay unkickable so objectives keep working normally.
+  vg_fun_kick: 3
+  # Admin fun commands (!slap, !fling, ...) for levels with the
+  # permission (only levels 4/5 of the official admin levels file).
+  vg_fun_tyranny: 1
+  # --- chaos switches explicitly OFF (= mod defaults) ----------------
+  # vg_fun_* cvars are CVAR_ARCHIVE: an `rcon vg_fun_weaponwar panzer`
+  # typed during a map would otherwise survive in the archived server
+  # config and turn every later map into a panzer war, even after a
+  # restart. Stating the off values here resets them on every server
+  # start. official-insanity inherits this block as its per-map base
+  # (its maps/<map>.vgfun sidecars override these keys per map).
+  vg_fun_weaponwar: ""
+  vg_fun_instantspawn: 0
+  vg_fun_infiniteammo: 0
+  vg_fun_nocharge: 0
+  vg_fun_crazygravity: 0
+  vg_fun_headshotonly: 0
+  vg_fun_instagib: 0
+  vg_fun_lowgrav: 1.0
+  vg_fun_infinitesprint: 0

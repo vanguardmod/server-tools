@@ -52,7 +52,12 @@ oder gemeinsamem Verhalten die Paritäts-Goldens mit
 **Updater**: Python 3.10 oder neuer, dieselben Befehle in `updater/`
 (`ruff check .`, `python -m pytest tests/ -v`). Er ist eine einzelne
 Datei nur mit Standardbibliothek (`updater/vanguard_update.py`), seine
-Tests greifen nie aufs Netz zu.
+Tests greifen nie aufs Netz zu. `official-servers/` besteht aus Shell-
+und Konfigurationsdateien: `official-servers/tests/run_tests.sh`
+ausführen (mit installiertem Config Builder, damit die erzeugten
+`profile.cfg`-Dateien verglichen werden); nach einer Profiländerung in
+`official-servers/profiles/` `official-servers/tools/build-configs.sh`
+ausführen und das Ergebnis committen.
 
 ## Regeln für dieses Repository
 
