@@ -9,6 +9,50 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+## [0.10.1] — 2026-12-06
+
+### Fixed
+
+- **Presets no longer undone at map start.** ETLegacy loads
+  `configs/<g_customConfig>.config` (engine default `defaultpublic`) at
+  every map start, and its values replace server.cfg's — the official
+  servers ran the cup preset with public class limits (-1),
+  `g_doWarmup 0`, `g_teamForceBalance 1` and 20 server fps after the
+  first map change. All presets now write `g_customConfig ""` (via
+  `_base`) and state the values they used to get from that file:
+  cup `team_maxplayers 6`, `g_pronedelay 1` (ETPro/cup prone lock);
+  public `g_teamForceBalance 1`, `match_timeoutcount 0`,
+  `g_pronedelay 1` (plays exactly as before). `g_friendlyFire` is not
+  in `defaultpublic.config`, so a public server getting friendly fire
+  back has another source (e.g. a map or vote config).
+  Side effect on public: the four client network rules of
+  `defaultpublic.config` (`rate EQ 25000`, `cl_maxpackets EQ 125`,
+  `snaps EQ 20`, `com_maxfps IN 40 125`) are no longer loaded; cup and
+  practice are unaffected (the cup rule set has its own `rate`,
+  `cl_maxpackets`, `snaps` and `com_maxfps` rules).
+- **Cup and practice presets enable `sv_wh_active 1`**: WolfGuard's
+  integrity check (`sv_pure 1`, `sv_cheats 0`, `g_antiwarp 1`,
+  `sv_wh_active 1`) reported cup servers as "integrity weak" without
+  the engine anti-wallhack.
+
+### Added
+
+- **Validator warning for `g_customConfig`** (Go and Python, English +
+  German): when the effective `g_customConfig` is `defaultpublic` — also
+  when the cfg has no such line, since that is the engine default — and
+  the cfg sets cvars that file overrides to other values, one warning
+  lists them and suggests `set g_customConfig ""`. Values equal to the
+  catalogue default are not listed (the GUI validates every field).
+  Other config names are not checked (their contents are unknown).
+- **Rule `cup-without-wh-active`** (warning): `vanguard_netcode_profile
+  cup` together with `sv_wh_active 0`.
+
+### Changed
+
+- `g_customConfig`: description (English + German) explains the
+  per-map-start override; `archive: true` like the mod's
+  `CVAR_ARCHIVE`, so it is written with `seta`.
+
 ## [0.10.0] — 2026-12-06
 
 The first Go release: a native single binary (GUI + CLI) replaces the

@@ -398,3 +398,123 @@ def check_rules(
     for rule in rules:
         issues.extend(_RULE_CHECKERS[rule["kind"]](rule, values, cvars))
     return issues
+
+
+# ---------------------------------------------------------------------------
+# g_customConfig (0.10.1)
+# ---------------------------------------------------------------------------
+# ETLegacy's g_customConfig (engine default "defaultpublic", CVAR_ARCHIVE)
+# names a file configs/<name>.config that the game loads in G_InitGame —
+# i.e. on EVERY map start, long after server.cfg ran — and whose `set`
+# lines silently replace what server.cfg said (g_config.c G_configSet).
+# The official servers found it the hard way: the cup preset's class
+# limits and g_doWarmup were back to the public values after the first
+# map change. The presets now write g_customConfig "" (load nothing);
+# this check warns when a cfg still lets a config run over its values.
+#
+# Contents of etmain/configs/defaultpublic.config as shipped with
+# VanguardMod (the mod's copy, incl. its g_pronedelay "1" line), limited
+# to cvars this catalogue knows, spelled the catalogue's way. Only this
+# file is known; other names (legacy3, legacy6, a server's own) are not
+# checked because their contents are unknown here. Keep in sync with the
+# mod's file and with internal/rules/customconfig.go (the parity goldens
+# catch a drift between the two tables).
+CUSTOM_CONFIG_CVAR = "g_customConfig"
+DEFAULTPUBLIC_CONFIG = "defaultpublic"
+DEFAULTPUBLIC_VALUES: tuple[tuple[str, str], ...] = (
+    ("g_altStopwatchMode", "0"),
+    ("g_complaintlimit", "6"),
+    ("g_ipcomplaintlimit", "3"),
+    ("g_doWarmup", "0"),
+    ("g_maxlives", "0"),
+    ("g_teamForceBalance", "1"),
+    ("g_noTeamSwitching", "0"),
+    ("g_lms_teamForceBalance", "1"),
+    ("g_voiceChatsAllowed", "5"),
+    ("g_warmup", "30"),
+    ("match_latejoin", "1"),
+    ("match_timeoutcount", "0"),
+    ("match_warmupDamage", "0"),
+    ("team_maxplayers", "0"),
+    ("team_nocontrols", "1"),
+    ("sv_allowDownload", "1"),
+    ("sv_floodProtect", "0"),
+    ("sv_fps", "20"),
+    ("vote_limit", "5"),
+    ("team_riflegrenades", "1"),
+    ("g_pronedelay", "1"),
+    ("g_shove", "60"),
+    ("g_antiwarp", "1"),
+    ("g_fixedphysics", "1"),
+    ("g_fixedphysicsfps", "125"),
+    ("g_moverScale", "1.0"),
+    ("skill_soldier", "20 50 90 140"),
+    ("skill_medic", "20 50 90 140"),
+    ("skill_fieldops", "20 50 90 140"),
+    ("skill_engineer", "20 50 90 140"),
+    ("skill_covertops", "20 50 90 140"),
+    ("skill_battlesense", "20 50 90 140"),
+    ("skill_lightweapons", "20 50 90 140"),
+    ("team_maxSoldiers", "-1"),
+    ("team_maxMedics", "-1"),
+    ("team_maxEngineers", "-1"),
+    ("team_maxFieldops", "-1"),
+    ("team_maxCovertops", "-1"),
+    ("team_maxMortars", "-1"),
+    ("team_maxFlamers", "-1"),
+    ("team_maxMachineguns", "-1"),
+    ("team_maxRockets", "-1"),
+    ("team_maxRiflegrenades", "-1"),
+    ("team_maxAirstrikes", "0.0"),
+    ("team_maxArtillery", "0.0"),
+    ("team_maxLandmines", "10"),
+)
+
+
+def check_custom_config(
+    values: dict[str, Any],
+    cvars: dict[str, dict[str, Any]],
+) -> list[Issue]:
+    """Warn when configs/defaultpublic.config would override cfg values.
+
+    The effective g_customConfig is the cfg's value or, when the cfg
+    does not set it, the engine default "defaultpublic" (that is exactly
+    the trap: a server.cfg without the line still loads the file). The
+    name is compared case-insensitively (Windows servers open the file
+    that way too).
+
+    A cvar is reported when the cfg sets it to something that is neither
+    its catalogue default nor the value the config file sets: those are
+    the values the admin chose on purpose and will silently lose. A
+    value equal to the default is skipped because the GUI hands *every*
+    cvar to the validator, so an untouched form would otherwise list
+    half the file. One warning per cfg, the cvars in config order.
+    """
+    if CUSTOM_CONFIG_CVAR not in cvars:
+        return []
+    name = str(values.get(CUSTOM_CONFIG_CVAR, cvars[CUSTOM_CONFIG_CVAR]["default"])).strip()
+    if name.casefold() != DEFAULTPUBLIC_CONFIG:
+        return []
+    forced = dict(DEFAULTPUBLIC_VALUES)
+    lost: list[str] = []
+    for cvar, value in values.items():
+        if cvar not in forced or cvar not in cvars:
+            continue
+        meta = cvars[cvar]
+        current = normalize(value, meta["type"])
+        if current is None:
+            continue  # the type check already reports it
+        if current == normalize(meta["default"], meta["type"]):
+            continue
+        if current == normalize(forced[cvar], meta["type"]):
+            continue
+        lost.append(cvar)
+    if not lost:
+        return []
+    return [Issue(
+        _("g_customConfig \"{config}\" loads configs/{config}.config at every map start and "
+          "overrides {cvars} from this cfg; set g_customConfig \"\" to keep the cfg values").format(
+            config=name, cvars=", ".join(lost),
+        ),
+        SEVERITY_WARNING,
+    )]

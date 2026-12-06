@@ -27,6 +27,12 @@ overrides:
   team_maxFieldops: -1
   team_maxCovertops: -1
   vanguard_netcode_profile: public
+  # 0.10.1: values the public servers used to get from
+  # configs/defaultpublic.config (now off via g_customConfig "" in
+  # _base), written explicitly so the server plays exactly as before.
+  g_teamForceBalance: 1         # engine default 0; pubs auto-balance
+  match_timeoutcount: 0         # engine default 3; no timeouts on a pub
+  g_pronedelay: 1               # same prone lock as before
   # Fun mode with the public falldamage profile recommended in
   # vanguard docs/VG_FUN_MODE.md (-20% damage, no gib on fall).
   vg_fun: 1

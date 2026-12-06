@@ -271,6 +271,10 @@
    [
     "error",
     "team_maxSoldiers: value 'x%' is not an integer or a percentage like 25%"
+   ],
+   [
+    "warning",
+    "g_customConfig \"defaultpublic\" loads configs/defaultpublic.config at every map start and overrides sv_fps, g_moverScale from this cfg; set g_customConfig \"\" to keep the cfg values"
    ]
   ],
   "issues_de": [
@@ -333,6 +337,10 @@
    [
     "error",
     "team_maxSoldiers: Wert 'x%' ist keine ganze Zahl und kein Prozentwert wie 25%"
+   ],
+   [
+    "warning",
+    "g_customConfig \"defaultpublic\" lädt bei jedem Mapstart configs/defaultpublic.config und überschreibt sv_fps, g_moverScale aus dieser cfg; setze g_customConfig \"\", damit die cfg-Werte bleiben"
    ]
   ]
  },
@@ -645,6 +653,10 @@
    ],
    [
     "warning",
+    "g_customConfig \"defaultpublic\" loads configs/defaultpublic.config at every map start and overrides sv_fps from this cfg; set g_customConfig \"\" to keep the cfg values"
+   ],
+   [
+    "warning",
     "sv_fps>=40 without g_antilag=1 is unusual for high-tickrate play"
    ],
    [
@@ -684,6 +696,10 @@
    [
     "warning",
     "vg_fun_tyranny ist gesetzt, aber vg_fun=0 — vg_fun_tyranny wird ignoriert (benötigt vg_fun=1)"
+   ],
+   [
+    "warning",
+    "g_customConfig \"defaultpublic\" lädt bei jedem Mapstart configs/defaultpublic.config und überschreibt sv_fps aus dieser cfg; setze g_customConfig \"\", damit die cfg-Werte bleiben"
    ],
    [
     "warning",
@@ -1131,6 +1147,10 @@
    ],
    [
     "warning",
+    "g_customConfig \"defaultpublic\" loads configs/defaultpublic.config at every map start and overrides g_warmup from this cfg; set g_customConfig \"\" to keep the cfg values"
+   ],
+   [
+    "warning",
     "vanguard_netcode_profile cup with vanguard_cup_cvarrules 0: the shipped client cvar rules are off; make sure your own sv_cvar rules are loaded"
    ]
   ],
@@ -1170,6 +1190,10 @@
    [
     "warning",
     "omnibot_flags ist gesetzt, aber der VanguardMod-Release-Build für linux-armv7 kennt diese Cvar nicht"
+   ],
+   [
+    "warning",
+    "g_customConfig \"defaultpublic\" lädt bei jedem Mapstart configs/defaultpublic.config und überschreibt g_warmup aus dieser cfg; setze g_customConfig \"\", damit die cfg-Werte bleiben"
    ],
    [
     "warning",

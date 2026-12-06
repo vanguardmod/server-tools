@@ -25,6 +25,10 @@ section here is renamed to the date.
 
 ### Changed
 
+- config-builder release 0.10.1 (presets write `g_customConfig ""` so
+  `defaultpublic.config` no longer overrides them; cup `sv_wh_active 1`;
+  new validator warning, see its changelog).
+
 - config-builder release 0.10.0: rewritten in Go (native GUI with
   search, instant page switches; same CLI), see its changelog.
 

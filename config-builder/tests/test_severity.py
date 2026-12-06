@@ -41,7 +41,8 @@ from vanguard_config_builder.core.validator import validate
 # prerequisite g_doWarmup is 0 (unmet ``requires``).
 _WARNING_ONLY_CFG = 'seta g_doWarmup "0"\nseta g_warmup "30"\n'
 # A cfg with an error (out of range) and a warning (unknown cvar).
-_MIXED_CFG = 'seta sv_fps "9999"\nseta totally_unknown "1"\n'
+# g_customConfig "": keep the 0.10.1 defaultpublic warning out of the mix.
+_MIXED_CFG = 'seta sv_fps "9999"\nseta totally_unknown "1"\nset g_customConfig ""\n'
 
 
 def _severities(issues: list[str]) -> list[str]:
@@ -116,7 +117,8 @@ class TestValidatorSeverities:
         {"vg_fun_falldmg_delta_10": "x"},  # float unparseable
     ])
     def test_type_and_range_problems_are_errors(self, values) -> None:
-        issues = validate(values, m.CVARS, [])
+        # g_customConfig "": keep the 0.10.1 defaultpublic warning out.
+        issues = validate({**values, "g_customConfig": ""}, m.CVARS, [])
         assert issues and _severities(issues) == ["error"] * len(issues)
 
     def test_enum_option_violation_is_error(self) -> None:
@@ -142,7 +144,7 @@ class TestValidatorSeverities:
         assert _severities(issues) == ["warning"]
 
     def test_bundled_conflict_rule_is_warning(self) -> None:
-        issues = validate({"sv_fps": 40, "g_antilag": 0}, m.CVARS)
+        issues = validate({"sv_fps": 40, "g_antilag": 0, "g_customConfig": ""}, m.CVARS)
         assert _severities(issues) == ["warning"]
 
     def test_bundled_increasing_rule_is_error(self) -> None:
