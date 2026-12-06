@@ -200,7 +200,8 @@ LEVELS page; `*` does not include it). Admins are stored by GUID hash in
 
 **Server banners (mod v0.16.0):** every instance installs its own
 `vanguard/vg_banners.cfg` (rotating messages in English and German:
-vanguardmod.com, the community Discord, `!help`, `/vg_funinfo` on the
+vanguardmod.com, the community Discord as `vanguardmod.com/discord`
+(always forwards to the current invite, so it never needs an edit), `!help`, `/vg_funinfo` on the
 fun servers). Admins with the `banner` permission (levels 4 and 5) edit
 them in game with `!banner` or the admin menu's BANNERS page; the mod
 rewrites the file, so `install.sh` copies it only when it is missing.

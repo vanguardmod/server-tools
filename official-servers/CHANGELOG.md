@@ -9,6 +9,15 @@ Not released as a tool archive yet: hosts use a checkout of `main`
 
 ### Changed
 
+- Discord link in the intermission banner of `official-cup`,
+  `official-fun` and `official-insanity` (`vg_banners.cfg`) is now
+  `vanguardmod.com/discord`: the website forwards it to the current
+  invite (set once in the site's `VGM_DISCORD_INVITE`), so a new invite
+  never needs a banner change again. The package tests reject a raw
+  `discord.gg` address in the banners. `install.sh`
+  copies `vg_banners.cfg` only when an instance has none yet, so a
+  running server keeps the old text: change it in-game with `!banner`
+  (or the admin menu's BANNERS page) or copy the file over by hand.
 - `official-fun`: trip mines ON (`vg_fun_tripmines 1`, owner decision
   2026-12-06). Engineers carry the trip mine next to their landmines
   (same weapon key; the mod release after v0.15.0 also lists it in the
