@@ -31864,6 +31864,892 @@
    }
   ],
   [
+   "vg_fun_tripmines",
+   {
+    "dict": {
+     "type": {
+      "str": "bool"
+     },
+     "default": {
+      "int": "0"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Trip mines: engineers mount a mine on a wall, a wire spans the corridor and enemies who touch it set it off (also the !insanity switch tripmines)"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.15.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": null
+    }
+   }
+  ],
+  [
+   "vg_fun_tripmines_classes",
+   {
+    "dict": {
+     "type": {
+      "str": "bitmask"
+     },
+     "default": {
+      "int": "4"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Trip mines: classes that get a trip mine (default engineer only)"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.15.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_tripmines"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": [
+      {
+       "dict": {
+        "value": {
+         "int": "1"
+        },
+        "label": {
+         "str": "Soldier"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "int": "2"
+        },
+        "label": {
+         "str": "Medic"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "int": "4"
+        },
+        "label": {
+         "str": "Engineer"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "int": "8"
+        },
+        "label": {
+         "str": "Field ops"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "int": "16"
+        },
+        "label": {
+         "str": "Covert ops"
+        }
+       }
+      }
+     ],
+     "zero_label": {
+      "str": "all classes"
+     },
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "0"
+      },
+      {
+       "int": "31"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_tripmines_arm",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "2000"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Trip mines: ms from placing to armed (the mine beeps meanwhile)"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.15.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_tripmines"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "0"
+      },
+      {
+       "int": "10000"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_tripmines_wire",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "512"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Trip mines: longest wire in units; the opposite wall must be closer, or the mine cannot be placed"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.15.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_tripmines"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "16"
+      },
+      {
+       "int": "2048"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_tripmines_damage",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "250"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Trip mines: blast damage at the mine (landmine: 250)"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.15.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_tripmines"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "1"
+      },
+      {
+       "int": "1000"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_tripmines_radius",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "250"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Trip mines: blast radius in units (landmine: 250)"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.15.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_tripmines"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "16"
+      },
+      {
+       "int": "1000"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_tripmines_delay",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "500"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Trip mines: ms from the click to the blast"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.15.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_tripmines"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "0"
+      },
+      {
+       "int": "5000"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_tripmines_per_player",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "2"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Trip mines: live mines per player"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.15.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_tripmines"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "1"
+      },
+      {
+       "int": "20"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_tripmines_per_team",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "6"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Trip mines: live mines per team"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.15.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_tripmines"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "1"
+      },
+      {
+       "int": "64"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_tripmines_wire_visible",
+   {
+    "dict": {
+     "type": {
+      "str": "bool"
+     },
+     "default": {
+      "int": "1"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Trip mines: enemies see the wire (own team and spectators always do)"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.15.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_tripmines"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": null
+    }
+   }
+  ],
+  [
+   "vg_fun_tripmines_charge",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "50"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Trip mines: percent of the class charge bar one mine costs (0 = free)"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.15.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_tripmines"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "0"
+      },
+      {
+       "int": "100"
+      }
+     ]
+    }
+   }
+  ],
+  [
    "wg_telemetry",
    {
     "dict": {
@@ -32712,6 +33598,10 @@
   [
    "vg_fun_venom_available",
    "read-only (CVAR_ROM): set by the server's Venom asset check at map start; the Venom is available once the weapon assets are installed"
+  ],
+  [
+   "vg_fun_tripmines_assets",
+   "read-only (CVAR_ROM): own trip mine asset files found at map start (have/total required); missing pieces use stock W:ET stand-ins"
   ],
   [
    "vg_link",
@@ -34219,6 +35109,7 @@
   "vanguard_netcode_profile cup with vanguard_cup_cvarrules 0: the shipped client cvar rules are off; make sure your own sv_cvar rules are loaded": "vanguard_netcode_profile cup mit vanguard_cup_cvarrules 0: die mitgelieferten Client-Cvar-Regeln sind aus; stell sicher, dass deine eigenen sv_cvar-Regeln geladen werden",
   "read-only status cvar (CVAR_ROM), set by the server itself": "schreibgeschützte Status-Cvar (CVAR_ROM), wird vom Server selbst gesetzt",
   "read-only (CVAR_ROM): set by the server's Venom asset check at map start; the Venom is available once the weapon assets are installed": "schreibgeschützt (CVAR_ROM): wird von der Venom-Asset-Prüfung des Servers beim Mapstart gesetzt; die Venom ist verfügbar, sobald die Waffen-Assets installiert sind",
+  "read-only (CVAR_ROM): own trip mine asset files found at map start (have/total required); missing pieces use stock W:ET stand-ins": "schreibgeschützt (CVAR_ROM): beim Mapstart gefundene eigene Asset-Dateien der Stolperdraht-Mine (vorhanden/gesamt der Pflichtdateien); fehlende Teile nutzen Ersatz aus dem Original-W:ET",
   "read-only serverinfo key (CVAR_ROM) written by the /vg_link command": "schreibgeschützter Serverinfo-Schlüssel (CVAR_ROM), wird vom Befehl /vg_link geschrieben",
   "read-only (CVAR_ROM); cheats are enabled by loading the map with devmap": "schreibgeschützt (CVAR_ROM); Cheats werden aktiviert, indem die Map mit devmap geladen wird",
   "set by the game itself (number of players not ready yet)": "wird vom Spiel selbst gesetzt (Anzahl der noch nicht bereiten Spieler)",
@@ -34454,6 +35345,17 @@
   "Venom: the gun can overheat like the mobile MG42": "Venom: die Waffe kann wie das mobile MG42 überhitzen",
   "Venom: ms of continuous fire until it overheats (MG42: 1500)": "Venom: ms Dauerfeuer bis zum Überhitzen (MG42: 1500)",
   "Venom: heat ms cooled per second (defaults: fully cool after 5 s)": "Venom: ms Hitze, die pro Sekunde abkühlen (Standardwerte: nach 5 s ganz kalt)",
-  "Venom: ms the overheated gun stays locked (MG42: 2000)": "Venom: ms, die die überhitzte Waffe gesperrt bleibt (MG42: 2000)"
+  "Venom: ms the overheated gun stays locked (MG42: 2000)": "Venom: ms, die die überhitzte Waffe gesperrt bleibt (MG42: 2000)",
+  "Trip mines: engineers mount a mine on a wall, a wire spans the corridor and enemies who touch it set it off (also the !insanity switch tripmines)": "Stolperdraht-Minen: Pioniere bringen eine Mine an einer Wand an, ein Draht spannt sich quer durch den Gang und Gegner, die ihn berühren, lösen sie aus (auch der !insanity-Schalter tripmines)",
+  "Trip mines: classes that get a trip mine (default engineer only)": "Stolperdraht-Minen: Klassen, die eine Stolperdraht-Mine bekommen (Standard nur Pionier)",
+  "Trip mines: ms from placing to armed (the mine beeps meanwhile)": "Stolperdraht-Minen: ms vom Anbringen bis scharf (die Mine piept währenddessen)",
+  "Trip mines: longest wire in units; the opposite wall must be closer, or the mine cannot be placed": "Stolperdraht-Minen: längster Draht in Einheiten; die gegenüberliegende Wand muss näher sein, sonst lässt sich die Mine nicht anbringen",
+  "Trip mines: blast damage at the mine (landmine: 250)": "Stolperdraht-Minen: Explosionsschaden an der Mine (Landmine: 250)",
+  "Trip mines: blast radius in units (landmine: 250)": "Stolperdraht-Minen: Explosionsradius in Einheiten (Landmine: 250)",
+  "Trip mines: ms from the click to the blast": "Stolperdraht-Minen: ms vom Klicken bis zur Explosion",
+  "Trip mines: live mines per player": "Stolperdraht-Minen: aktive Minen pro Spieler",
+  "Trip mines: live mines per team": "Stolperdraht-Minen: aktive Minen pro Team",
+  "Trip mines: enemies see the wire (own team and spectators always do)": "Stolperdraht-Minen: Gegner sehen den Draht (das eigene Team und Zuschauer immer)",
+  "Trip mines: percent of the class charge bar one mine costs (0 = free)": "Stolperdraht-Minen: Prozent des Klassen-Ladebalkens, die eine Mine kostet (0 = kostenlos)"
  }
 }

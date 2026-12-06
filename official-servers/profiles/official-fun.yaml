@@ -134,3 +134,8 @@ overrides:
   vg_fun_instagib: 0
   vg_fun_lowgrav: 1.0
   vg_fun_infinitesprint: 0
+  # Trip mines (mod v0.15.0) stay off on the plain fun server: placed
+  # wires change how corridors play, which belongs on the chaos server
+  # (official-insanity turns them on per map in its sidecars). Stated
+  # explicitly for the same CVAR_ARCHIVE reason as the switches above.
+  vg_fun_tripmines: 0

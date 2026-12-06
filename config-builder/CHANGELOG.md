@@ -21,6 +21,14 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
   `fs_game` listing the Lua scripts; when set, `lua_modules` is ignored.
   It was listed as "internal, written by the game", which was wrong:
   the game only reads it (mod `src/game/g_lua.c`).
+- **Trip mines (mod v0.15.0).** The catalogue knows the eleven
+  `vg_fun_tripmines*` cvars of the new fun feature (engineers mount a
+  mine on a wall, a wire spans the corridor, enemies set it off): the
+  master switch, classes (bitmask, default engineer), arm time, wire
+  length, damage, radius, trigger delay, per-player and per-team
+  limits, wire visibility and charge cost, with the mod's defaults and
+  ranges and German texts. The read-only asset count
+  `vg_fun_tripmines_assets` is listed as not configurable.
 
 ### Changed
 

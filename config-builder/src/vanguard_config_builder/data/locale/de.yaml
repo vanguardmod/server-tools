@@ -872,6 +872,7 @@ messages:
   # --- cvars.yaml: not_configurable reasons --------------------------
   "read-only status cvar (CVAR_ROM), set by the server itself": "schreibgeschützte Status-Cvar (CVAR_ROM), wird vom Server selbst gesetzt"
   "read-only (CVAR_ROM): set by the server's Venom asset check at map start; the Venom is available once the weapon assets are installed": "schreibgeschützt (CVAR_ROM): wird von der Venom-Asset-Prüfung des Servers beim Mapstart gesetzt; die Venom ist verfügbar, sobald die Waffen-Assets installiert sind"
+  "read-only (CVAR_ROM): own trip mine asset files found at map start (have/total required); missing pieces use stock W:ET stand-ins": "schreibgeschützt (CVAR_ROM): beim Mapstart gefundene eigene Asset-Dateien der Stolperdraht-Mine (vorhanden/gesamt der Pflichtdateien); fehlende Teile nutzen Ersatz aus dem Original-W:ET"
   "read-only serverinfo key (CVAR_ROM) written by the /vg_link command": "schreibgeschützter Serverinfo-Schlüssel (CVAR_ROM), wird vom Befehl /vg_link geschrieben"
   "read-only (CVAR_ROM); cheats are enabled by loading the map with devmap": "schreibgeschützt (CVAR_ROM); Cheats werden aktiviert, indem die Map mit devmap geladen wird"
   "set by the game itself (number of players not ready yet)": "wird vom Spiel selbst gesetzt (Anzahl der noch nicht bereiten Spieler)"
@@ -1120,3 +1121,15 @@ messages:
   "Venom: ms of continuous fire until it overheats (MG42: 1500)": "Venom: ms Dauerfeuer bis zum Überhitzen (MG42: 1500)"
   "Venom: heat ms cooled per second (defaults: fully cool after 5 s)": "Venom: ms Hitze, die pro Sekunde abkühlen (Standardwerte: nach 5 s ganz kalt)"
   "Venom: ms the overheated gun stays locked (MG42: 2000)": "Venom: ms, die die überhitzte Waffe gesperrt bleibt (MG42: 2000)"
+  # --- v0.15.0: trip mines (vg_fun_tripmines*) -----------------------
+  "Trip mines: engineers mount a mine on a wall, a wire spans the corridor and enemies who touch it set it off (also the !insanity switch tripmines)": "Stolperdraht-Minen: Pioniere bringen eine Mine an einer Wand an, ein Draht spannt sich quer durch den Gang und Gegner, die ihn berühren, lösen sie aus (auch der !insanity-Schalter tripmines)"
+  "Trip mines: classes that get a trip mine (default engineer only)": "Stolperdraht-Minen: Klassen, die eine Stolperdraht-Mine bekommen (Standard nur Pionier)"
+  "Trip mines: ms from placing to armed (the mine beeps meanwhile)": "Stolperdraht-Minen: ms vom Anbringen bis scharf (die Mine piept währenddessen)"
+  "Trip mines: longest wire in units; the opposite wall must be closer, or the mine cannot be placed": "Stolperdraht-Minen: längster Draht in Einheiten; die gegenüberliegende Wand muss näher sein, sonst lässt sich die Mine nicht anbringen"
+  "Trip mines: blast damage at the mine (landmine: 250)": "Stolperdraht-Minen: Explosionsschaden an der Mine (Landmine: 250)"
+  "Trip mines: blast radius in units (landmine: 250)": "Stolperdraht-Minen: Explosionsradius in Einheiten (Landmine: 250)"
+  "Trip mines: ms from the click to the blast": "Stolperdraht-Minen: ms vom Klicken bis zur Explosion"
+  "Trip mines: live mines per player": "Stolperdraht-Minen: aktive Minen pro Spieler"
+  "Trip mines: live mines per team": "Stolperdraht-Minen: aktive Minen pro Team"
+  "Trip mines: enemies see the wire (own team and spectators always do)": "Stolperdraht-Minen: Gegner sehen den Draht (das eigene Team und Zuschauer immer)"
+  "Trip mines: percent of the class charge bar one mine costs (0 = free)": "Stolperdraht-Minen: Prozent des Klassen-Ladebalkens, die eine Mine kostet (0 = kostenlos)"

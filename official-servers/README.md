@@ -27,8 +27,8 @@ Insanity, map by map (only weapon-war modes that are on mod `main`):
 | battery | sniper | headshot only + instagib (one-shot headshots), instant spawn |
 | goldrush | rifle | infinite ammo, crazy gravity (normal waves: the gold is escorted) |
 | radar | knife | half gravity, infinite sprint, instant spawn |
-| railgun | off (all weapons) | infinite ammo, no charge cost, instant spawn |
-| fueldump | off (all weapons) | instagib, crazy gravity, instant spawn |
+| railgun | off (all weapons) | infinite ammo, no charge cost, instant spawn, trip mines (mod v0.15.0+) |
+| fueldump | off (all weapons) | instagib, crazy gravity, instant spawn, trip mines (mod v0.15.0+) |
 
 ## Contents
 
