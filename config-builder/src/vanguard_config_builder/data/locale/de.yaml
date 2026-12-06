@@ -41,6 +41,8 @@ messages:
 
   # --- UI: cli.py ------------------------------------------------------
   "(no differences)": "(keine Unterschiede)"
+  # Go port (0.10): the CGO-free CLI-only build cannot open the GUI.
+  "This build of the config builder has no GUI. Use a subcommand (see --help).": "Dieser Build des Config Builders hat keine GUI. Verwende einen Unterbefehl (siehe --help)."
   "Language of messages and help: en or de (default: VGM_LANG, the saved GUI choice, then the OS locale)": "Sprache der Meldungen und der Hilfe: en oder de (Standard: VGM_LANG, die in der GUI gespeicherte Wahl, dann die Systemsprache)"
   "Generate and validate VanguardMod server.cfg files. Run without a subcommand to launch the GUI.": "server.cfg-Dateien für VanguardMod erzeugen und prüfen. Ohne Unterbefehl startet die GUI."
   "Render a profile to a server.cfg file": "Ein Profil als server.cfg-Datei ausgeben"

@@ -1,0 +1,1195 @@
+[
+ {
+  "input": "broken.cfg",
+  "values": [
+   [
+    "sv_maxclients",
+    {
+     "int": "99999999999999999999"
+    }
+   ],
+   [
+    "sv_maxclients2",
+    {
+     "str": "1"
+    }
+   ],
+   [
+    "sv_fps",
+    {
+     "int": "999"
+    }
+   ],
+   [
+    "timelimit",
+    {
+     "float": "nan"
+    }
+   ],
+   [
+    "g_moverScale",
+    {
+     "float": "1000.5"
+    }
+   ],
+   [
+    "g_friendlyFire",
+    {
+     "str": "yes"
+    }
+   ],
+   [
+    "vanguard_netcode_profile",
+    {
+     "str": "ultra"
+    }
+   ],
+   [
+    "sv_advert",
+    {
+     "int": "999"
+    }
+   ],
+   [
+    "g_protect",
+    {
+     "int": "-1"
+    }
+   ],
+   [
+    "net_enabled",
+    {
+     "str": "1.5"
+    }
+   ],
+   [
+    "vg_adminlevels",
+    {
+     "str": "../etc/passwd"
+    }
+   ],
+   [
+    "vg_admindb",
+    {
+     "str": "admin.so"
+    }
+   ],
+   [
+    "vg_adminlog",
+    {
+     "str": ""
+    }
+   ],
+   [
+    "vg_admin_warnexpire",
+    {
+     "str": "7"
+    }
+   ],
+   [
+    "vg_admin_historyexpire",
+    {
+     "str": "OFF"
+    }
+   ],
+   [
+    "vg_fun_gravity",
+    {
+     "int": "50"
+    }
+   ],
+   [
+    "team_maxSoldiers",
+    {
+     "str": "x%"
+    }
+   ]
+  ],
+  "raw_values": [
+   [
+    "sv_maxclients",
+    {
+     "str": "99999999999999999999"
+    }
+   ],
+   [
+    "sv_maxclients2",
+    {
+     "str": "1"
+    }
+   ],
+   [
+    "sv_fps",
+    {
+     "str": "999"
+    }
+   ],
+   [
+    "timelimit",
+    {
+     "str": "nan"
+    }
+   ],
+   [
+    "g_moverScale",
+    {
+     "str": "1_000.5"
+    }
+   ],
+   [
+    "g_friendlyFire",
+    {
+     "str": "yes"
+    }
+   ],
+   [
+    "vanguard_netcode_profile",
+    {
+     "str": "ultra"
+    }
+   ],
+   [
+    "sv_advert",
+    {
+     "str": "999"
+    }
+   ],
+   [
+    "g_protect",
+    {
+     "str": "-1"
+    }
+   ],
+   [
+    "net_enabled",
+    {
+     "str": "1.5"
+    }
+   ],
+   [
+    "vg_adminlevels",
+    {
+     "str": "../etc/passwd"
+    }
+   ],
+   [
+    "vg_admindb",
+    {
+     "str": "admin.so"
+    }
+   ],
+   [
+    "vg_adminlog",
+    {
+     "str": ""
+    }
+   ],
+   [
+    "vg_admin_warnexpire",
+    {
+     "str": "7"
+    }
+   ],
+   [
+    "vg_admin_historyexpire",
+    {
+     "str": "OFF"
+    }
+   ],
+   [
+    "vg_fun_gravity",
+    {
+     "str": "50"
+    }
+   ],
+   [
+    "team_maxSoldiers",
+    {
+     "str": "x%"
+    }
+   ]
+  ],
+  "regenerated": "seta sv_maxclients \"99999999999999999999\"\n// WARNING: unknown cvar \"sv_maxclients2\" (preserved verbatim)\nset sv_maxclients2 \"1\"\nseta sv_fps \"999\"\nset timelimit \"nan\"\nset g_moverScale \"1000.5\"\nseta g_friendlyFire \"yes\"\nseta vanguard_netcode_profile \"ultra\"\nset sv_advert \"999\"\nset g_protect \"-1\"\nset net_enabled \"1.5\"\nset vg_adminlevels \"../etc/passwd\"\nset vg_admindb \"admin.so\"\nset vg_adminlog \"\"\nset vg_admin_warnexpire \"7\"\nset vg_admin_historyexpire \"OFF\"\nset vg_fun_gravity \"50\"\nseta team_maxSoldiers \"x%\"\n",
+  "regenerated_changed": "seta sv_maxclients \"99999999999999999999\"\n// WARNING: unknown cvar \"sv_maxclients2\" (preserved verbatim)\nset sv_maxclients2 \"1\"\nseta sv_fps \"999\"\nset timelimit \"nan\"\nset g_moverScale \"1000.5\"\nseta g_friendlyFire \"yes\"\nseta vanguard_netcode_profile \"ultra\"\nset sv_advert \"999\"\nset g_protect \"-1\"\nset net_enabled \"1.5\"\nset vg_adminlevels \"../etc/passwd\"\nset vg_admindb \"admin.so\"\nset vg_adminlog \"\"\nset vg_admin_warnexpire \"7\"\nset vg_admin_historyexpire \"OFF\"\nset vg_fun_gravity \"50\"\nseta team_maxSoldiers \"x%\"\n",
+  "issues_en": [
+   [
+    "error",
+    "sv_maxclients: value 99999999999999999999 out of range [1..64]"
+   ],
+   [
+    "warning",
+    "unknown cvar: sv_maxclients2"
+   ],
+   [
+    "error",
+    "sv_fps: value 999 out of range [20..125]"
+   ],
+   [
+    "error",
+    "timelimit: value nan out of range [0..1000]"
+   ],
+   [
+    "error",
+    "g_moverScale: value 1000.5 out of range [0.1..10]"
+   ],
+   [
+    "error",
+    "g_friendlyFire: bool must be 0 or 1, got 'yes'"
+   ],
+   [
+    "error",
+    "vanguard_netcode_profile: value 'ultra' not in ['cup', 'public', 'custom']"
+   ],
+   [
+    "error",
+    "sv_advert: value 999 sets unknown bit(s) 996 (known bits: mask 3)"
+   ],
+   [
+    "error",
+    "g_protect: bitmask value must not be negative, got -1"
+   ],
+   [
+    "error",
+    "net_enabled: value '1.5' is not an integer bitmask"
+   ],
+   [
+    "error",
+    "vg_adminlevels: '../etc/passwd' is not a file name the server accepts (1-63 characters A-Z a-z 0-9 _ . / -, relative, no '..', no .pk3/.so/.dll/.dylib/.exe)"
+   ],
+   [
+    "error",
+    "vg_admindb: 'admin.so' is not a file name the server accepts (1-63 characters A-Z a-z 0-9 _ . / -, relative, no '..', no .pk3/.so/.dll/.dylib/.exe)"
+   ],
+   [
+    "error",
+    "vg_admin_warnexpire: '7' is not a duration like 30m, 1h30m, 1d or perm"
+   ],
+   [
+    "error",
+    "vg_fun_gravity: value 50 is neither 0 (off) nor in [100..1600]"
+   ],
+   [
+    "error",
+    "team_maxSoldiers: value 'x%' is not an integer or a percentage like 25%"
+   ]
+  ],
+  "issues_de": [
+   [
+    "error",
+    "sv_maxclients: Wert 99999999999999999999 außerhalb des Bereichs [1..64]"
+   ],
+   [
+    "warning",
+    "unbekannte Cvar: sv_maxclients2"
+   ],
+   [
+    "error",
+    "sv_fps: Wert 999 außerhalb des Bereichs [20..125]"
+   ],
+   [
+    "error",
+    "timelimit: Wert nan außerhalb des Bereichs [0..1000]"
+   ],
+   [
+    "error",
+    "g_moverScale: Wert 1000.5 außerhalb des Bereichs [0.1..10]"
+   ],
+   [
+    "error",
+    "g_friendlyFire: Schalter muss 0 oder 1 sein, erhalten: 'yes'"
+   ],
+   [
+    "error",
+    "vanguard_netcode_profile: Wert 'ultra' nicht in ['cup', 'public', 'custom']"
+   ],
+   [
+    "error",
+    "sv_advert: Wert 999 setzt unbekannte Bits 996 (bekannte Bits: Maske 3)"
+   ],
+   [
+    "error",
+    "g_protect: Bitmaskenwert darf nicht negativ sein, erhalten: -1"
+   ],
+   [
+    "error",
+    "net_enabled: Wert '1.5' ist keine ganzzahlige Bitmaske"
+   ],
+   [
+    "error",
+    "vg_adminlevels: '../etc/passwd' ist kein Dateiname, den der Server akzeptiert (1-63 Zeichen A-Z a-z 0-9 _ . / -, relativ, kein '..', kein .pk3/.so/.dll/.dylib/.exe)"
+   ],
+   [
+    "error",
+    "vg_admindb: 'admin.so' ist kein Dateiname, den der Server akzeptiert (1-63 Zeichen A-Z a-z 0-9 _ . / -, relativ, kein '..', kein .pk3/.so/.dll/.dylib/.exe)"
+   ],
+   [
+    "error",
+    "vg_admin_warnexpire: '7' ist keine Dauer wie 30m, 1h30m, 1d oder perm"
+   ],
+   [
+    "error",
+    "vg_fun_gravity: Wert 50 ist weder 0 (aus) noch in [100..1600]"
+   ],
+   [
+    "error",
+    "team_maxSoldiers: Wert 'x%' ist keine ganze Zahl und kein Prozentwert wie 25%"
+   ]
+  ]
+ },
+ {
+  "input": "clean.cfg",
+  "values": [
+   [
+    "sv_hostname",
+    {
+     "str": "Vanguard Clean"
+    }
+   ],
+   [
+    "sv_maxclients",
+    {
+     "int": "16"
+    }
+   ],
+   [
+    "g_gametype",
+    {
+     "str": "3"
+    }
+   ]
+  ],
+  "raw_values": [
+   [
+    "sv_hostname",
+    {
+     "str": "Vanguard Clean"
+    }
+   ],
+   [
+    "sv_maxclients",
+    {
+     "str": "16"
+    }
+   ],
+   [
+    "g_gametype",
+    {
+     "str": "3"
+    }
+   ]
+  ],
+  "regenerated": "seta sv_hostname \"Vanguard Clean\"\nseta sv_maxclients \"16\"\nset g_gametype \"3\"\n",
+  "regenerated_changed": "seta sv_hostname \"Vanguard Clean\"\nseta sv_maxclients \"16\"\nset g_gametype \"3\"\n",
+  "issues_en": [],
+  "issues_de": []
+ },
+ {
+  "input": "encoding.cfg",
+  "values": [
+   [
+    "sv_hostname",
+    {
+     "str": "Café � broken � bytes"
+    }
+   ],
+   [
+    "sv_maxclients",
+    {
+     "int": "7"
+    }
+   ],
+   [
+    "timelimit",
+    {
+     "float": "3.5"
+    }
+   ],
+   [
+    "g_motd",
+    {
+     "str": "line"
+    }
+   ],
+   [
+    "g_gravity",
+    {
+     "int": "800"
+    }
+   ],
+   [
+    "g_speed",
+    {
+     "int": "320"
+    }
+   ],
+   [
+    "sv_fps",
+    {
+     "int": "20"
+    }
+   ],
+   [
+    "g_knockback",
+    {
+     "int": "1000"
+    }
+   ]
+  ],
+  "raw_values": [
+   [
+    "sv_hostname",
+    {
+     "str": "Café � broken � bytes"
+    }
+   ],
+   [
+    "sv_maxclients",
+    {
+     "str": " 007 "
+    }
+   ],
+   [
+    "timelimit",
+    {
+     "str": "٣.5"
+    }
+   ],
+   [
+    "g_motd",
+    {
+     "str": "line"
+    }
+   ],
+   [
+    "g_gravity",
+    {
+     "str": "800"
+    }
+   ],
+   [
+    "G_SPEED",
+    {
+     "str": "320"
+    }
+   ],
+   [
+    "sv_fps",
+    {
+     "str": "20"
+    }
+   ],
+   [
+    "g_knockback",
+    {
+     "str": "1000"
+    }
+   ]
+  ],
+  "regenerated": "seta sv_hostname \"Café � broken � bytes\"\nseta sv_maxclients \"7\"\nset timelimit \"3.5\"\nseta g_motd \"line\"\nseta g_gravity \"800\"\nseta g_speed \"320\"\nseta sv_fps \"20\"\nseta g_knockback \"1000\"\n",
+  "regenerated_changed": "seta sv_hostname \"Café � broken � bytes\"\nseta sv_maxclients \"7\"\nset timelimit \"3.5\"\nseta g_motd \"line\"\n",
+  "issues_en": [],
+  "issues_de": []
+ },
+ {
+  "input": "fun.cfg",
+  "values": [
+   [
+    "vg_fun",
+    {
+     "int": "0"
+    }
+   ],
+   [
+    "vg_fun_falldmg_delta_short",
+    {
+     "float": "40.0"
+    }
+   ],
+   [
+    "vg_fun_falldmg_delta_10",
+    {
+     "float": "30.0"
+    }
+   ],
+   [
+    "vg_fun_falldmg_delta_15",
+    {
+     "float": "30.0"
+    }
+   ],
+   [
+    "vg_fun_falldmg_delta_25",
+    {
+     "str": "x"
+    }
+   ],
+   [
+    "vg_fun_falldmg_delta_50",
+    {
+     "float": "20.0"
+    }
+   ],
+   [
+    "vg_fun_tyranny",
+    {
+     "int": "1"
+    }
+   ],
+   [
+    "vg_fun_gravity",
+    {
+     "int": "0"
+    }
+   ],
+   [
+    "sv_fps",
+    {
+     "int": "40"
+    }
+   ],
+   [
+    "g_antilag",
+    {
+     "int": "0"
+    }
+   ]
+  ],
+  "raw_values": [
+   [
+    "vg_fun",
+    {
+     "str": "0"
+    }
+   ],
+   [
+    "vg_fun_falldmg_delta_short",
+    {
+     "str": "40"
+    }
+   ],
+   [
+    "vg_fun_falldmg_delta_10",
+    {
+     "str": "30"
+    }
+   ],
+   [
+    "vg_fun_falldmg_delta_15",
+    {
+     "str": "30"
+    }
+   ],
+   [
+    "vg_fun_falldmg_delta_25",
+    {
+     "str": "x"
+    }
+   ],
+   [
+    "vg_fun_falldmg_delta_50",
+    {
+     "str": "20"
+    }
+   ],
+   [
+    "vg_fun_tyranny",
+    {
+     "str": "1"
+    }
+   ],
+   [
+    "vg_fun_gravity",
+    {
+     "str": "0"
+    }
+   ],
+   [
+    "sv_fps",
+    {
+     "str": "40"
+    }
+   ],
+   [
+    "g_antilag",
+    {
+     "str": "0"
+    }
+   ]
+  ],
+  "regenerated": "seta vg_fun \"0\"\nseta vg_fun_falldmg_delta_short \"40.0\"\nseta vg_fun_falldmg_delta_10 \"30.0\"\nseta vg_fun_falldmg_delta_15 \"30.0\"\nseta vg_fun_falldmg_delta_25 \"x\"\nseta vg_fun_falldmg_delta_50 \"20.0\"\nseta vg_fun_tyranny \"1\"\nset vg_fun_gravity \"0\"\nseta sv_fps \"40\"\nseta g_antilag \"0\"\n",
+  "regenerated_changed": "seta vg_fun_falldmg_delta_short \"40.0\"\nseta vg_fun_falldmg_delta_10 \"30.0\"\nseta vg_fun_falldmg_delta_15 \"30.0\"\nseta vg_fun_falldmg_delta_25 \"x\"\nseta vg_fun_falldmg_delta_50 \"20.0\"\nseta vg_fun_tyranny \"1\"\nseta sv_fps \"40\"\nseta g_antilag \"0\"\n",
+  "issues_en": [
+   [
+    "error",
+    "vg_fun_falldmg_delta_25: value 'x' is not a number"
+   ],
+   [
+    "warning",
+    "vg_fun_falldmg_delta_short is set but vg_fun=0 — vg_fun_falldmg_delta_short will be ignored (requires vg_fun=1)"
+   ],
+   [
+    "warning",
+    "vg_fun_falldmg_delta_10 is set but vg_fun=0 — vg_fun_falldmg_delta_10 will be ignored (requires vg_fun=1)"
+   ],
+   [
+    "warning",
+    "vg_fun_falldmg_delta_15 is set but vg_fun=0 — vg_fun_falldmg_delta_15 will be ignored (requires vg_fun=1)"
+   ],
+   [
+    "warning",
+    "vg_fun_falldmg_delta_50 is set but vg_fun=0 — vg_fun_falldmg_delta_50 will be ignored (requires vg_fun=1)"
+   ],
+   [
+    "warning",
+    "vg_fun_tyranny is set but vg_fun=0 — vg_fun_tyranny will be ignored (requires vg_fun=1)"
+   ],
+   [
+    "warning",
+    "sv_fps>=40 without g_antilag=1 is unusual for high-tickrate play"
+   ],
+   [
+    "error",
+    "falldamage thresholds out of order: vg_fun_falldmg_delta_10 (30.0) must be greater than vg_fun_falldmg_delta_short (40.0); keep short < 10 < 15 < 25 < 50 < die"
+   ],
+   [
+    "error",
+    "falldamage thresholds out of order: vg_fun_falldmg_delta_15 (30.0) must be greater than vg_fun_falldmg_delta_10 (30.0); keep short < 10 < 15 < 25 < 50 < die"
+   ],
+   [
+    "error",
+    "falldamage thresholds out of order: vg_fun_falldmg_delta_50 (20.0) must be greater than vg_fun_falldmg_delta_15 (30.0); keep short < 10 < 15 < 25 < 50 < die"
+   ]
+  ],
+  "issues_de": [
+   [
+    "error",
+    "vg_fun_falldmg_delta_25: Wert 'x' ist keine Zahl"
+   ],
+   [
+    "warning",
+    "vg_fun_falldmg_delta_short ist gesetzt, aber vg_fun=0 — vg_fun_falldmg_delta_short wird ignoriert (benötigt vg_fun=1)"
+   ],
+   [
+    "warning",
+    "vg_fun_falldmg_delta_10 ist gesetzt, aber vg_fun=0 — vg_fun_falldmg_delta_10 wird ignoriert (benötigt vg_fun=1)"
+   ],
+   [
+    "warning",
+    "vg_fun_falldmg_delta_15 ist gesetzt, aber vg_fun=0 — vg_fun_falldmg_delta_15 wird ignoriert (benötigt vg_fun=1)"
+   ],
+   [
+    "warning",
+    "vg_fun_falldmg_delta_50 ist gesetzt, aber vg_fun=0 — vg_fun_falldmg_delta_50 wird ignoriert (benötigt vg_fun=1)"
+   ],
+   [
+    "warning",
+    "vg_fun_tyranny ist gesetzt, aber vg_fun=0 — vg_fun_tyranny wird ignoriert (benötigt vg_fun=1)"
+   ],
+   [
+    "warning",
+    "sv_fps>=40 ohne g_antilag=1 ist für Spiel mit hoher Tickrate ungewöhnlich"
+   ],
+   [
+    "error",
+    "Fallschaden-Schwellen in falscher Reihenfolge: vg_fun_falldmg_delta_10 (30.0) muss größer sein als vg_fun_falldmg_delta_short (40.0); Reihenfolge einhalten: short < 10 < 15 < 25 < 50 < die"
+   ],
+   [
+    "error",
+    "Fallschaden-Schwellen in falscher Reihenfolge: vg_fun_falldmg_delta_15 (30.0) muss größer sein als vg_fun_falldmg_delta_10 (30.0); Reihenfolge einhalten: short < 10 < 15 < 25 < 50 < die"
+   ],
+   [
+    "error",
+    "Fallschaden-Schwellen in falscher Reihenfolge: vg_fun_falldmg_delta_50 (20.0) muss größer sein als vg_fun_falldmg_delta_15 (30.0); Reihenfolge einhalten: short < 10 < 15 < 25 < 50 < die"
+   ]
+  ]
+ },
+ {
+  "input": "other.cfg",
+  "values": [
+   [
+    "sv_hostname",
+    {
+     "str": "Vanguard Clean"
+    }
+   ],
+   [
+    "sv_maxclients",
+    {
+     "int": "18"
+    }
+   ],
+   [
+    "timelimit",
+    {
+     "float": "20.0"
+    }
+   ],
+   [
+    "new_thing",
+    {
+     "str": "1"
+    }
+   ]
+  ],
+  "raw_values": [
+   [
+    "sv_hostname",
+    {
+     "str": "Vanguard Clean"
+    }
+   ],
+   [
+    "sv_maxclients",
+    {
+     "str": "18"
+    }
+   ],
+   [
+    "timelimit",
+    {
+     "str": "20.0"
+    }
+   ],
+   [
+    "new_thing",
+    {
+     "str": "1"
+    }
+   ]
+  ],
+  "regenerated": "seta sv_hostname \"Vanguard Clean\"\nseta sv_maxclients \"18\"\nset timelimit \"20.0\"\n// WARNING: unknown cvar \"new_thing\" (preserved verbatim)\nset new_thing \"1\"\n",
+  "regenerated_changed": "seta sv_hostname \"Vanguard Clean\"\nseta sv_maxclients \"18\"\nset timelimit \"20.0\"\n// WARNING: unknown cvar \"new_thing\" (preserved verbatim)\nset new_thing \"1\"\n",
+  "issues_en": [
+   [
+    "warning",
+    "unknown cvar: new_thing"
+   ]
+  ],
+  "issues_de": [
+   [
+    "warning",
+    "unbekannte Cvar: new_thing"
+   ]
+  ]
+ },
+ {
+  "input": "realistic.cfg",
+  "values": [
+   [
+    "sv_hostname",
+    {
+     "str": "^1Vanguard ^7Public // EU"
+    }
+   ],
+   [
+    "sv_maxclients",
+    {
+     "int": "24"
+    }
+   ],
+   [
+    "g_gametype",
+    {
+     "str": "4"
+    }
+   ],
+   [
+    "sv_fps",
+    {
+     "int": "20"
+    }
+   ],
+   [
+    "timelimit",
+    {
+     "float": "20.0"
+    }
+   ],
+   [
+    "g_moverScale",
+    {
+     "float": "1.0"
+    }
+   ],
+   [
+    "team_maxSoldiers",
+    {
+     "str": "25%"
+    }
+   ],
+   [
+    "team_maxMedics",
+    {
+     "str": "30%-"
+    }
+   ],
+   [
+    "team_maxEngineers",
+    {
+     "str": "150%"
+    }
+   ],
+   [
+    "rconpassword",
+    {
+     "str": "s3cr3t pass"
+    }
+   ],
+   [
+    "g_password",
+    {
+     "str": ""
+    }
+   ],
+   [
+    "g_doWarmup",
+    {
+     "int": "0"
+    }
+   ],
+   [
+    "g_warmup",
+    {
+     "int": "45"
+    }
+   ],
+   [
+    "vg_fun",
+    {
+     "int": "0"
+    }
+   ],
+   [
+    "vg_fun_gravity",
+    {
+     "int": "400"
+    }
+   ],
+   [
+    "g_skillRating",
+    {
+     "str": "2"
+    }
+   ],
+   [
+    "g_xpSaver",
+    {
+     "int": "1"
+    }
+   ],
+   [
+    "omnibot_flags",
+    {
+     "int": "4"
+    }
+   ],
+   [
+    "my_custom_cvar",
+    {
+     "str": "keep me"
+    }
+   ],
+   [
+    "gamename",
+    {
+     "str": "etmain"
+    }
+   ],
+   [
+    "sv_wwwBaseURL",
+    {
+     "str": "https://dl.example.org/etmain"
+    }
+   ],
+   [
+    "cl_ignored",
+    {
+     "str": "x"
+    }
+   ],
+   [
+    "sv_tags",
+    {
+     "str": "eu public"
+    }
+   ],
+   [
+    "vanguard_netcode_profile",
+    {
+     "str": "cup"
+    }
+   ],
+   [
+    "vanguard_cup_cvarrules",
+    {
+     "int": "0"
+    }
+   ],
+   [
+    "g_antilag",
+    {
+     "int": "0"
+    }
+   ]
+  ],
+  "raw_values": [
+   [
+    "sv_hostname",
+    {
+     "str": "^1Vanguard ^7Public // EU"
+    }
+   ],
+   [
+    "sv_maxClients",
+    {
+     "str": "24"
+    }
+   ],
+   [
+    "g_GAMETYPE",
+    {
+     "str": "4"
+    }
+   ],
+   [
+    "sv_fps",
+    {
+     "str": "20"
+    }
+   ],
+   [
+    "timelimit",
+    {
+     "str": "20"
+    }
+   ],
+   [
+    "g_moverScale",
+    {
+     "str": "1.0"
+    }
+   ],
+   [
+    "team_maxSoldiers",
+    {
+     "str": "25%"
+    }
+   ],
+   [
+    "team_maxMedics",
+    {
+     "str": "30%-"
+    }
+   ],
+   [
+    "team_maxEngineers",
+    {
+     "str": "150%"
+    }
+   ],
+   [
+    "rconpassword",
+    {
+     "str": "s3cr3t pass"
+    }
+   ],
+   [
+    "g_password",
+    {
+     "str": ""
+    }
+   ],
+   [
+    "g_doWarmup",
+    {
+     "str": "0"
+    }
+   ],
+   [
+    "g_warmup",
+    {
+     "str": "45"
+    }
+   ],
+   [
+    "vg_fun",
+    {
+     "str": "0"
+    }
+   ],
+   [
+    "vg_fun_gravity",
+    {
+     "str": "400"
+    }
+   ],
+   [
+    "g_skillRating",
+    {
+     "str": "2"
+    }
+   ],
+   [
+    "g_xpSaver",
+    {
+     "str": "1"
+    }
+   ],
+   [
+    "omnibot_flags",
+    {
+     "str": "4"
+    }
+   ],
+   [
+    "my_custom_cvar",
+    {
+     "str": "keep me"
+    }
+   ],
+   [
+    "gamename",
+    {
+     "str": "etmain"
+    }
+   ],
+   [
+    "sv_wwwBaseURL",
+    {
+     "str": "https://dl.example.org/etmain"
+    }
+   ],
+   [
+    "cl_ignored",
+    {
+     "str": "x"
+    }
+   ],
+   [
+    "sv_tags",
+    {
+     "str": "eu public"
+    }
+   ],
+   [
+    "vanguard_netcode_profile",
+    {
+     "str": "cup"
+    }
+   ],
+   [
+    "vanguard_cup_cvarrules",
+    {
+     "str": "0"
+    }
+   ],
+   [
+    "g_antilag",
+    {
+     "str": "0"
+    }
+   ]
+  ],
+  "regenerated": "seta sv_hostname \"^1Vanguard ^7Public // EU\"\nseta sv_maxclients \"24\"\nset g_gametype \"4\"\nseta sv_fps \"20\"\nset timelimit \"20.0\"\nset g_moverScale \"1.0\"\nseta team_maxSoldiers \"25%\"\nseta team_maxMedics \"30%-\"\nseta team_maxEngineers \"150%\"\nset rconpassword \"s3cr3t pass\"\nset g_password \"\"\nseta g_doWarmup \"0\"\nseta g_warmup \"45\"\nseta vg_fun \"0\"\nset vg_fun_gravity \"400\"\n// NOTE: g_xpSaver has no effect in VanguardMod release builds\nset g_xpSaver \"1\"\nset omnibot_flags \"4\"\n// WARNING: unknown cvar \"my_custom_cvar\" (preserved verbatim)\nset my_custom_cvar \"keep me\"\n// WARNING: unknown cvar \"gamename\" (preserved verbatim)\nset gamename \"etmain\"\nset sv_wwwBaseURL \"https://dl.example.org/etmain\"\n// WARNING: unknown cvar \"cl_ignored\" (preserved verbatim)\nset cl_ignored \"x\"\n// WARNING: unknown cvar \"sv_tags\" (preserved verbatim)\nset sv_tags \"eu public\"\nseta vanguard_netcode_profile \"cup\"\nset vanguard_cup_cvarrules \"0\"\nseta g_antilag \"0\"\n",
+  "regenerated_changed": "seta sv_hostname \"^1Vanguard ^7Public // EU\"\nseta sv_maxclients \"24\"\nset timelimit \"20.0\"\nseta team_maxSoldiers \"25%\"\nseta team_maxMedics \"30%-\"\nseta team_maxEngineers \"150%\"\nset rconpassword \"s3cr3t pass\"\nset g_password \"\"\nseta g_warmup \"45\"\nset vg_fun_gravity \"400\"\n// NOTE: g_xpSaver has no effect in VanguardMod release builds\nset g_xpSaver \"1\"\nset omnibot_flags \"4\"\n// WARNING: unknown cvar \"my_custom_cvar\" (preserved verbatim)\nset my_custom_cvar \"keep me\"\n// WARNING: unknown cvar \"gamename\" (preserved verbatim)\nset gamename \"etmain\"\nset sv_wwwBaseURL \"https://dl.example.org/etmain\"\n// WARNING: unknown cvar \"cl_ignored\" (preserved verbatim)\nset cl_ignored \"x\"\n// WARNING: unknown cvar \"sv_tags\" (preserved verbatim)\nset sv_tags \"eu public\"\nseta vanguard_netcode_profile \"cup\"\nset vanguard_cup_cvarrules \"0\"\nseta g_antilag \"0\"\n",
+  "issues_en": [
+   [
+    "error",
+    "team_maxEngineers: percentage 150% is above 100%"
+   ],
+   [
+    "warning",
+    "unknown cvar: my_custom_cvar"
+   ],
+   [
+    "warning",
+    "gamename cannot be set from a cfg: read-only status cvar (CVAR_ROM), set by the server itself"
+   ],
+   [
+    "warning",
+    "unknown cvar: cl_ignored"
+   ],
+   [
+    "warning",
+    "unknown cvar: sv_tags"
+   ],
+   [
+    "warning",
+    "g_warmup is set but g_doWarmup=0 — warmup will be ignored"
+   ],
+   [
+    "warning",
+    "vg_fun_gravity is set but vg_fun=0 — vg_fun_gravity will be ignored (requires vg_fun=1)"
+   ],
+   [
+    "warning",
+    "g_xpSaver is set, but it has no effect in VanguardMod release builds"
+   ],
+   [
+    "warning",
+    "omnibot_flags is set, but the VanguardMod release build for linux-armv7 does not have it"
+   ],
+   [
+    "warning",
+    "vanguard_netcode_profile cup with vanguard_cup_cvarrules 0: the shipped client cvar rules are off; make sure your own sv_cvar rules are loaded"
+   ]
+  ],
+  "issues_de": [
+   [
+    "error",
+    "team_maxEngineers: Prozentwert 150% liegt über 100%"
+   ],
+   [
+    "warning",
+    "unbekannte Cvar: my_custom_cvar"
+   ],
+   [
+    "warning",
+    "gamename lässt sich nicht per cfg setzen: schreibgeschützte Status-Cvar (CVAR_ROM), wird vom Server selbst gesetzt"
+   ],
+   [
+    "warning",
+    "unbekannte Cvar: cl_ignored"
+   ],
+   [
+    "warning",
+    "unbekannte Cvar: sv_tags"
+   ],
+   [
+    "warning",
+    "g_warmup ist gesetzt, aber g_doWarmup=0 — Warmup wird ignoriert"
+   ],
+   [
+    "warning",
+    "vg_fun_gravity ist gesetzt, aber vg_fun=0 — vg_fun_gravity wird ignoriert (benötigt vg_fun=1)"
+   ],
+   [
+    "warning",
+    "g_xpSaver ist gesetzt, hat in VanguardMod-Release-Builds aber keine Wirkung"
+   ],
+   [
+    "warning",
+    "omnibot_flags ist gesetzt, aber der VanguardMod-Release-Build für linux-armv7 kennt diese Cvar nicht"
+   ],
+   [
+    "warning",
+    "vanguard_netcode_profile cup mit vanguard_cup_cvarrules 0: die mitgelieferten Client-Cvar-Regeln sind aus; stell sicher, dass deine eigenen sv_cvar-Regeln geladen werden"
+   ]
+  ]
+ },
+ {
+  "input": "@profile:cup",
+  "issues_en": [],
+  "issues_de": []
+ },
+ {
+  "input": "@profile:public",
+  "issues_en": [],
+  "issues_de": []
+ },
+ {
+  "input": "@profile:scrim",
+  "issues_en": [],
+  "issues_de": []
+ }
+]

@@ -1,0 +1,279 @@
+[
+ {
+  "input": "broken.levels",
+  "issues_en": [
+   [
+    "warning",
+    "first line is not '# vg_adminlevels 1' (the server still loads the file)"
+   ],
+   [
+    "warning",
+    "line 1: key outside of a section is ignored"
+   ],
+   [
+    "warning",
+    "line 2: [admin] belongs in the admin database (vg_admin.db), not in the levels file"
+   ],
+   [
+    "warning",
+    "line 4: line without '=' is ignored"
+   ],
+   [
+    "warning",
+    "line 10: unknown key 'colour' is ignored"
+   ],
+   [
+    "error",
+    "line 12: invalid level number 'abc' (0..999999)"
+   ],
+   [
+    "error",
+    "line 11: [level] without a valid 'level =' is dropped by the server"
+   ],
+   [
+    "error",
+    "line 17: line longer than 511 characters; the server cuts it"
+   ],
+   [
+    "warning",
+    "line 18: unknown section [weird] is ignored"
+   ],
+   [
+    "error",
+    "line 20: broken section header"
+   ],
+   [
+    "warning",
+    "line 21: key outside of a section is ignored"
+   ],
+   [
+    "warning",
+    "level 2 (line 5): name contains characters the server replaces: '\"' ';' '\\\\'"
+   ],
+   [
+    "error",
+    "level 2 (line 5): unknown permission(s): z ? bogus -nonsense -"
+   ],
+   [
+    "error",
+    "level 2 (line 14): level number is used twice; the server keeps only the later one"
+   ],
+   [
+    "warning",
+    "level 2 (line 14): level has no name (shown by !levlist and !admintest)"
+   ],
+   [
+    "error",
+    "level 2 (line 14): flags is longer than 255 characters; the server cuts it"
+   ],
+   [
+    "error",
+    "level 2 (line 14): unknown permission(s): xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   ],
+   [
+    "warning",
+    "no level 0 defined: players without an admin record get no commands at all"
+   ]
+  ],
+  "issues_de": [
+   [
+    "warning",
+    "erste Zeile ist nicht '# vg_adminlevels 1' (der Server lädt die Datei trotzdem)"
+   ],
+   [
+    "warning",
+    "Zeile 1: Schlüssel außerhalb eines Abschnitts wird ignoriert"
+   ],
+   [
+    "warning",
+    "Zeile 2: [admin] gehört in die Admin-Datenbank (vg_admin.db), nicht in die Level-Datei"
+   ],
+   [
+    "warning",
+    "Zeile 4: Zeile ohne '=' wird ignoriert"
+   ],
+   [
+    "warning",
+    "Zeile 10: unbekannter Schlüssel 'colour' wird ignoriert"
+   ],
+   [
+    "error",
+    "Zeile 12: ungültige Level-Nummer 'abc' (0..999999)"
+   ],
+   [
+    "error",
+    "Zeile 11: [level] ohne gültiges 'level =' wird vom Server verworfen"
+   ],
+   [
+    "error",
+    "Zeile 17: Zeile länger als 511 Zeichen; der Server schneidet sie ab"
+   ],
+   [
+    "warning",
+    "Zeile 18: unbekannter Abschnitt [weird] wird ignoriert"
+   ],
+   [
+    "error",
+    "Zeile 20: kaputte Abschnittsüberschrift"
+   ],
+   [
+    "warning",
+    "Zeile 21: Schlüssel außerhalb eines Abschnitts wird ignoriert"
+   ],
+   [
+    "warning",
+    "Level 2 (Zeile 5): name enthält Zeichen, die der Server ersetzt: '\"' ';' '\\\\'"
+   ],
+   [
+    "error",
+    "Level 2 (Zeile 5): unbekannte(s) Recht(e): z ? bogus -nonsense -"
+   ],
+   [
+    "error",
+    "Level 2 (Zeile 14): Level-Nummer ist doppelt vergeben; der Server behält nur die spätere"
+   ],
+   [
+    "warning",
+    "Level 2 (Zeile 14): Level hat keinen Namen (wird von !levlist und !admintest angezeigt)"
+   ],
+   [
+    "error",
+    "Level 2 (Zeile 14): flags ist länger als 255 Zeichen; der Server schneidet es ab"
+   ],
+   [
+    "error",
+    "Level 2 (Zeile 14): unbekannte(s) Recht(e): xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   ],
+   [
+    "warning",
+    "kein Level 0 definiert: Spieler ohne Admin-Eintrag bekommen gar keine Befehle"
+   ]
+  ],
+  "written": "# vg_adminlevels 1\n# VanguardMod admin levels (docs/ADMIN.md). Edit freely, then run\n# !readconfig or change the map. letters: one letter per permission;\n# flags: permission names. '*' = everything except immune, '-name'\n# (or '-' before letters) removes. [n] in a greeting is the player's\n# name, [l] the level name. Permission table: docs/ADMIN.md.\n# Written by the VanguardMod Config Builder.\n\n[level]\nlevel = 2\nname = Mod\"erator; with\\backslash\ngreeting = \nletters = hz?-k\nflags = kick, bogus, -nonsense, -\n\n[level]\nlevel = 2\nname = \ngreeting = \nletters = \nflags = xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n",
+  "levels": [
+   [
+    2,
+    "Mod\"erator; with\\backslash",
+    "",
+    "hz?-k",
+    "kick, bogus, -nonsense, -",
+    5,
+    [
+     "help",
+     "kick"
+    ],
+    "hk",
+    "help kick"
+   ],
+   [
+    2,
+    "",
+    "",
+    "",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    14,
+    [],
+    "",
+    ""
+   ]
+  ]
+ },
+ {
+  "input": "good.levels",
+  "issues_en": [],
+  "issues_de": [],
+  "written": "# vg_adminlevels 1\n# VanguardMod admin levels (docs/ADMIN.md). Edit freely, then run\n# !readconfig or change the map. letters: one letter per permission;\n# flags: permission names. '*' = everything except immune, '-name'\n# (or '-' before letters) removes. [n] in a greeting is the player's\n# name, [l] the level name. Permission table: docs/ADMIN.md.\n# Written by the VanguardMod Config Builder.\n\n[level]\nlevel = 0\nname = Guest\ngreeting = \nletters = \nflags = help admintest time report\n\n[level]\nlevel = 3\nname = Admin\ngreeting = ^3Admin ^7[n] ^3(level [l]) has connected\nletters = hatikbu\nflags = -ban, map nextmap\n\n[level]\nlevel = 5\nname = Owner\ngreeting = \nletters = \nflags = * immune\n",
+  "levels": [
+   [
+    0,
+    "Guest",
+    "",
+    "",
+    "help admintest time report",
+    4,
+    [
+     "admintest",
+     "help",
+     "report",
+     "time"
+    ],
+    "hatT",
+    "help admintest time report"
+   ],
+   [
+    3,
+    "Admin",
+    "^3Admin ^7[n] ^3(level [l]) has connected",
+    "hatikbu",
+    "-ban, map nextmap",
+    11,
+    [
+     "admintest",
+     "help",
+     "kick",
+     "listplayers",
+     "map",
+     "nextmap",
+     "time",
+     "unban"
+    ],
+    "hatikuMn",
+    "help admintest time listplayers kick unban map nextmap"
+   ],
+   [
+    5,
+    "Owner",
+    "",
+    "",
+    "* immune",
+    18,
+    [
+     "adminchat",
+     "admintest",
+     "ban",
+     "burn",
+     "cancelvote",
+     "finger",
+     "fling",
+     "help",
+     "immune",
+     "kick",
+     "launch",
+     "levlist",
+     "listplayers",
+     "lock",
+     "lol",
+     "map",
+     "mute",
+     "nextmap",
+     "passvote",
+     "permban",
+     "pip",
+     "pop",
+     "put",
+     "readconfig",
+     "rename",
+     "report",
+     "restart",
+     "seen",
+     "setlevel",
+     "showbans",
+     "shuffle",
+     "slap",
+     "spec999",
+     "swap",
+     "throw",
+     "time",
+     "unban",
+     "warn"
+    ],
+    "hatikbPuBmwpSslGKfWrMncVRFEATxyLojOUD!",
+    "* immune"
+   ]
+  ]
+ },
+ {
+  "input": "@defaults",
+  "written": "# vg_adminlevels 1\n# VanguardMod admin levels (docs/ADMIN.md). Edit freely, then run\n# !readconfig or change the map. letters: one letter per permission;\n# flags: permission names. '*' = everything except immune, '-name'\n# (or '-' before letters) removes. [n] in a greeting is the player's\n# name, [l] the level name. Permission table: docs/ADMIN.md.\n# Written by the VanguardMod Config Builder.\n\n[level]\nlevel = 0\nname = Guest\ngreeting = \nletters = \nflags = help admintest time report\n\n[level]\nlevel = 1\nname = Regular\ngreeting = \nletters = \nflags = help admintest time report listplayers seen\n\n[level]\nlevel = 2\nname = Moderator\ngreeting = ^3Moderator ^7[n] ^3has connected\nletters = \nflags = help admintest time report listplayers seen kick mute warn put spec999 showbans finger adminchat\n\n[level]\nlevel = 3\nname = Admin\ngreeting = ^3Admin ^7[n] ^3has connected\nletters = \nflags = help admintest time report listplayers seen kick mute warn put spec999 showbans finger adminchat ban unban lock shuffle swap restart map nextmap cancelvote passvote rename levlist\n\n[level]\nlevel = 4\nname = Senior Admin\ngreeting = ^3Senior Admin ^7[n] ^3has connected\nletters = \nflags = *\n\n[level]\nlevel = 5\nname = Server Owner\ngreeting = ^3Server Owner ^7[n] ^3has connected\nletters = \nflags = * immune\n"
+ }
+]

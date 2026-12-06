@@ -1,0 +1,21 @@
+# vg_adminlevels 1
+# hand-made levels file
+
+[level]
+level = 0
+name = Guest
+greeting =
+letters =
+flags = help admintest time report
+
+[level]
+level = 3
+name = Admin
+greeting = ^3Admin ^7[n] ^3(level [l]) has connected
+letters = hatikbu
+flags = -ban, map nextmap
+
+[level]
+level = 5
+name = Owner
+flags = * immune

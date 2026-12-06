@@ -89,6 +89,11 @@ DROP_DATA_PREFIXES = (
 
 def _keep(entry) -> bool:
     dest = entry[0].replace("\\", "/")
+    # assets/ also holds embed.go, the go:embed hook of the Go port
+    # (go:embed cannot reach files outside its package directory); it
+    # is source code, not a runtime asset, so it stays out of the bundle.
+    if dest.endswith(".go"):
+        return False
     return not dest.startswith(DROP_DATA_PREFIXES)
 
 

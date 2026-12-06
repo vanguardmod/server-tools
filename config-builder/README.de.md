@@ -108,10 +108,30 @@ vanguard-config-builder            # GUI
 vanguard-config-builder --help     # CLI
 ```
 
+## Go-Version (in Arbeit)
+
+Neben dem Python-Paket entsteht eine Go-Version von Kern und CLI
+(`go.mod` in `config-builder/`, `cmd/vanguard-config-builder/`,
+`internal/...`; die Datendateien werden aus
+`src/vanguard_config_builder/data/` eingebettet). Ihre Ausgabe muss
+Byte für Byte der Python-Version entsprechen:
+
+```bash
+cd config-builder
+CGO_ENABLED=0 go test ./...          # Unit- und Paritätstests
+go run ./cmd/vanguard-config-builder --help
+python tools/make_golden.py          # nach Python-Änderungen: Goldens erneuern
+```
+
+`internal/parity/testdata/golden/` wird aus dem Python-Paket erzeugt
+(Python 3.13.5, weil sich der Hilfetext von argparse zwischen Versionen
+unterscheidet); CI schlägt fehl, wenn die Dateien veraltet sind.
+
 ## Mitmachen
 
 **Jeder sichtbare Text braucht Englisch und Deutsch.** Neue Texte (auch neue
 Cvars in `cvars.yaml`) bekommen ihren deutschen Eintrag in
 `src/vanguard_config_builder/data/locale/de.yaml` im selben Commit;
-`tests/test_i18n.py` schlägt sonst fehl. Siehe
+`tests/test_i18n.py` schlägt sonst fehl (auch für Texte im Go-Code,
+`i18n.T("...")`). Siehe
 [docs/TRANSLATIONS.md](docs/TRANSLATIONS.md).
