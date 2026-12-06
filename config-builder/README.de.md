@@ -22,6 +22,17 @@ Absichtlich englisch bleiben: die Cvar-Namen, die erzeugte `server.cfg` samt
 Kommentaren (cfg-Dateien werden zwischen Communities geteilt), die
 `[error]`/`[warning]`-Markierungen der CLI und `list-cvars --format json`.
 
+## Cvar suchen (ab 0.9.1)
+
+**Datei → Cvar suchen...** oder **Strg+F** öffnet ein Suchfenster, das alle
+Bereiche auf einmal durchsucht: Cvar-Name, englische und deutsche
+Beschreibung sowie die Bezeichnungen von Optionen und Bits. Enter oder ein
+Doppelklick öffnet den passenden Bereich, scrollt zur Zeile und lässt den
+Namen kurz aufleuchten — so findest du z. B. `vg_fun_tyranny` auf der langen
+Fun-Modus-Seite sofort. Cvars, deren Voraussetzung gerade nicht erfüllt ist
+(etwa `vg_fun_tyranny` bei `vg_fun 0`), bleiben sichtbar und bearbeitbar; ihr
+Name ist ausgegraut und darunter steht orange „benötigt vg_fun=1“.
+
 ## Admin-System (ab 0.7)
 
 Der Bereich **Server-Admin** enthält die Cvars des VanguardMod-Adminsystems

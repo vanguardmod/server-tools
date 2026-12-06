@@ -3,7 +3,10 @@
 Desktop GUI tool for generating and validating VanguardMod `server.cfg`
 files. Save server admins the pain of hand-editing cvars in a text editor.
 
-**Status:** latest release **v0.9.0** (`config-builder-v0.9.0`: every
+**Status:** latest release **v0.9.1** (`config-builder-v0.9.1`: "Find
+cvar" search, File menu / Ctrl+F, across all categories by name and
+English or German description; names of cvars whose prerequisite is
+unmet are greyed. v0.9.0: every
 fun-mode setting of VanguardMod v0.13.0 — explosives & projectiles,
 sprees and insanity, admin fun command rights and `vg_fun_tyranny`,
 play dead / poison / dog tags / hurt speed, items & classes — with
@@ -27,7 +30,7 @@ GitHub Release of this repository — pick the newest
 [Releases page](https://github.com/vanguardmod/server-tools/releases).
 Asset names follow `vanguard-config-builder-<platform>-<version>[.exe]`:
 
-| Platform | Asset (`<version>` e.g. `v0.9.0`) | Notes |
+| Platform | Asset (`<version>` e.g. `v0.9.1`) | Notes |
 |---|---|---|
 | Linux x64 | `vanguard-config-builder-linux-x64-<version>` | always included; glibc 2.35+ (Ubuntu 22.04+, Debian 12+) |
 | Linux ARM64 (aarch64) | `vanguard-config-builder-linux-arm64-<version>` | Raspberry Pi 3/4/5 with 64-bit OS, ARM servers; glibc 2.35+ |
@@ -57,9 +60,9 @@ Run the binary without arguments for the GUI, or with a subcommand for
 the CLI. On Linux and macOS make it executable first:
 
 ```bash
-chmod +x vanguard-config-builder-linux-x64-v0.9.0
-./vanguard-config-builder-linux-x64-v0.9.0 generate --profile cup -o server.cfg
-./vanguard-config-builder-linux-x64-v0.9.0 validate server.cfg
+chmod +x vanguard-config-builder-linux-x64-v0.9.1
+./vanguard-config-builder-linux-x64-v0.9.1 generate --profile cup -o server.cfg
+./vanguard-config-builder-linux-x64-v0.9.1 validate server.cfg
 ```
 
 The macOS binaries are not notarized by Apple. After downloading,
@@ -67,7 +70,7 @@ clear the quarantine flag once (or allow the binary under System
 Settings → Privacy & Security):
 
 ```bash
-xattr -d com.apple.quarantine vanguard-config-builder-macos-arm64-v0.9.0
+xattr -d com.apple.quarantine vanguard-config-builder-macos-arm64-v0.9.1
 ```
 
 **Windows: slow start?** The single `.exe` unpacks its bundled
@@ -183,7 +186,13 @@ Severity levels exist since v0.4.0. Details: [CLI Usage](docs/CLI_USAGE.md#sever
 - Tooltips on every cvar field (hover or keyboard focus): full
   description, default, range / options, prerequisites, `since_version`
 - Cross-cvar checks declared in `data/cvars.yaml` (`requires` per cvar,
-  `rules:` list) with a live "needs X=V" hint in the GUI
+  `rules:` list) with a live "needs X=V" hint in the GUI; while the
+  prerequisite is unmet the cvar name is greyed (0.9.1), the row stays
+  visible and editable
+- **Find cvar** (File → Find cvar..., Ctrl+F, 0.9.1): searches every
+  category at once by cvar name, English and German description and
+  option / flag labels; Enter or a double-click opens the category,
+  scrolls to the row and flashes the name
 - VanguardMod version badges and deprecation markers per cvar
 - `admin-levels generate|validate` on the CLI: write the default levels
   file or check / normalise an existing one — see

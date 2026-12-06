@@ -85,10 +85,13 @@ from .admin_levels_page import (
 )
 from .branding import apply_window_icon
 from .cfg_preview import PreviewWidgets, build_preview_panel, render_preview
+from .find_dialog import show_find_dialog
 from .lazy import Debouncer, LazyPages
 from .section_panels import (
+    DEPENDENT_NAME_COLOR,
     HINT_COLOR_MET,
     HINT_COLOR_UNMET,
+    base_name_color,
     build_category_tab,
     display_value,
     stored_value,
@@ -111,6 +114,8 @@ LANGUAGE_MENU_LABEL = "Language / Sprache"
 REFRESH_DELAY_MS = 100
 # 0.7: the admin levels editor is listed right after this category.
 ADMIN_CATEGORY = "admin"
+# 0.9.1: background the cvar name blinks in after a "Find cvar" jump.
+FIND_HIGHLIGHT = "#ffe066"
 
 
 class ConfigBuilderApp:
@@ -145,6 +150,14 @@ class ConfigBuilderApp:
         # cvar name; filled by build_category_tab, recoloured on every
         # refresh so the admin sees which fields are currently ignored.
         self._hint_labels: dict[str, ttk.Label] = {}
+        # 0.9.1: bold name label of every built cvar row, by cvar name.
+        # Greyed while a requirement is unmet (_update_requirement_hints)
+        # and used as the scroll target of "Find cvar" (_goto_cvar).
+        # Only rows of pages built so far are in here (pages are lazy).
+        self._name_labels: dict[str, ttk.Label] = {}
+        # The open "Find cvar" window, so Ctrl+F re-focuses it instead
+        # of stacking a second one.
+        self._find_window: tk.Toplevel | None = None
         # Top-level layout container, the category list and one page
         # per category (keyed by category id); kept so ``_reload_data``
         # can tear the editor down and rebuild it.
@@ -165,6 +178,11 @@ class ConfigBuilderApp:
 
         # Keyboard shortcut for the reload action (shown in the menu).
         self.root.bind("<Control-r>", lambda _e: self._reload_data())
+        # 0.9.1: search across all categories (owner could not find
+        # vg_fun_tyranny on the 199-cvar Fun page). Lower and upper
+        # case, so it also works with Caps Lock on.
+        self.root.bind("<Control-f>", lambda _e: self._open_find())
+        self.root.bind("<Control-F>", lambda _e: self._open_find())
 
     def _build_vars(self, previous: dict[str, Any] | None = None) -> None:
         """(Re)create one ``tk.Variable`` per cvar in ``CVARS``.
@@ -212,6 +230,11 @@ class ConfigBuilderApp:
         self._menubar = menubar
 
         filemenu = tk.Menu(menubar, tearoff=0)
+        # 0.9.1: first entry, so the search is easy to spot.
+        filemenu.add_command(
+            label=_("Find cvar..."), accelerator="Ctrl+F", command=self._open_find,
+        )
+        filemenu.add_separator()
         filemenu.add_command(label=_("Import server.cfg..."), command=self._import_cfg)
         filemenu.add_command(label=_("Export server.cfg..."), command=self._export_cfg)
         filemenu.add_separator()
@@ -330,7 +353,9 @@ class ConfigBuilderApp:
             build=lambda key: (
                 build_admin_levels_page(pages, self._admin_levels, self._levels_file_name)
                 if key == ADMIN_LEVELS_PAGE
-                else build_category_tab(pages, key, CVARS, self.vars, self._hint_labels)
+                else build_category_tab(
+                    pages, key, CVARS, self.vars, self._hint_labels, self._name_labels,
+                )
             ),
             show=lambda page: page.grid(row=0, column=0, sticky=tk.NSEW),
             hide=lambda page: page.grid_remove(),
@@ -484,6 +509,7 @@ class ConfigBuilderApp:
         self._refresh_debounce.cancel()
         self._preview = None
         self._hint_labels = {}
+        self._name_labels = {}
         self._sash_width = 0  # new paned window: place the sash again
         if self._paned is not None:
             self._paned.destroy()
@@ -643,6 +669,71 @@ class ConfigBuilderApp:
             label.configure(
                 foreground=HINT_COLOR_UNMET if unmet else HINT_COLOR_MET,
             )
+            # 0.9.1: grey the name too, so a dependent cvar reads as
+            # "inactive" at a glance — but never hide it (hidden rows
+            # are undiscoverable, see core/search.py).
+            name_label = self._name_labels.get(name)
+            if name_label is not None:
+                name_label.configure(
+                    foreground=DEPENDENT_NAME_COLOR if unmet else base_name_color(CVARS[name]),
+                )
+
+    # ----------------------------------------------------------------------
+    # Find cvar (0.9.1)
+    # ----------------------------------------------------------------------
+    def _open_find(self) -> None:
+        """Open the "Find cvar" window, or bring the open one back."""
+        win = self._find_window
+        if win is not None and win.winfo_exists():
+            win.deiconify()
+            win.lift()
+            win.focus_set()
+            return
+        self._find_window = show_find_dialog(self.root, CVARS, CATEGORIES, self._goto_cvar)
+
+    def _goto_cvar(self, name: str) -> None:
+        """Show *name*'s category page, scroll its row into view, flash it.
+
+        The page may not exist yet (lazy pages): selecting the category
+        builds it, and ``update_idletasks`` gives Tk the layout pass that
+        the row's y position depends on.
+        """
+        meta = CVARS.get(name)
+        if meta is None or self._nav is None:
+            return
+        category = meta["category"]
+        if not self._nav.exists(category):
+            return
+        self._nav.selection_set(category)
+        self._nav.see(category)
+        self._show_selected_page()
+        self.root.update_idletasks()
+        label = self._name_labels.get(name)
+        if label is None:
+            return
+        # name label -> name cell (gridded in the form) -> form frame ->
+        # canvas, see section_panels.build_cvar_row/build_category_tab.
+        cell = label.master
+        form = cell.master
+        canvas = form.master
+        height = form.winfo_height()
+        if isinstance(canvas, tk.Canvas) and height > 1:
+            # A little context above the row instead of gluing it to
+            # the top edge.
+            canvas.yview_moveto(max(0, cell.winfo_y() - 24) / height)
+        self._flash(label)
+
+    def _flash(self, label: ttk.Label, times: int = 6) -> None:
+        """Blink *label*'s background so the eye finds the jumped-to row."""
+        def step(n: int) -> None:
+            if not label.winfo_exists():
+                return  # page rebuilt (language switch) mid-flash
+            label.configure(background=FIND_HIGHLIGHT if n % 2 == 0 else "")
+            if n + 1 < times:
+                label.after(250, lambda: step(n + 1))
+            else:
+                label.configure(background="")
+        step(0)
 
 
 def run_gui(lang: str | None = None) -> int:

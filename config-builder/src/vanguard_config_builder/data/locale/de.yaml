@@ -155,6 +155,15 @@ messages:
   "Saved to\n{path}": "Gespeichert unter\n{path}"
   "Load: {profile}": "Laden: {profile}"
 
+  # --- UI: gui/find_dialog.py + main_window.py (0.9.1, Ctrl+F) --------
+  "Find cvar...": "Cvar suchen..."
+  "Find cvar": "Cvar suchen"
+  "Name, description or label (English or German):": "Name, Beschreibung oder Bezeichnung (Englisch oder Deutsch):"
+  "{count} matches": "{count} Treffer"
+  "{count} matches, showing the first {shown}": "{count} Treffer, die ersten {shown} werden angezeigt"
+  "Go to": "Anzeigen"
+  "Close": "Schließen"
+
   # --- UI: gui/section_panels.py ---------------------------------------
   "deprecated": "veraltet"
   "needs {requirements}": "benötigt {requirements}"
