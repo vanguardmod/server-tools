@@ -43,6 +43,11 @@ Gelesene Zeilen (ETLegacy + VanguardMod): `InitGame … mode=cup|fun`,
 `axis:/allies:` sowie die Mod-eigenen Zeilen `VG_Player:` (GUID-Hash, Mod
 v0.15.0), `VG_Match:` (Gewinner, nach v0.15.0) und `VG_DogTag: stats`
 (Hundemarken, v0.15.0).
+Noch nicht übertragen: die Verstecken-Zeilen `VG_HnS:` (Mod v0.16.0;
+Rundenstart/-ende, Funde, eine `score`-Zeile pro Spieler und Runde; Format
+in `docs/VG_FUN_MODE.md` der Mod, "Hide 'n Seek"). Der Parser überspringt
+sie, eine Verstecken-Map überträgt also weiter ihre Kills und das
+Map-Ergebnis.
 
 ## Stats-Schlüssel holen
 

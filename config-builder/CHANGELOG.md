@@ -11,6 +11,15 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ### Added
 
+- **Hide 'n Seek (mod v0.16.0).** The catalogue knows the 29
+  `vg_fun_hns*` cvars of the new fun mode (one team hides, the other
+  seeks; seekers frozen and blind in the hide phase, infection, taunts,
+  XP, Omni-bot handling): master switch, phase times, round limit,
+  pick / team mode, infection, speeds, the two loadout words (weapon-war
+  words or `class`), taunt bitmask, sound and timing, XP rewards and the
+  bots mode. Defaults and ranges equal the mod's table
+  (`src/game/bg_vg_hns.c`); every sub-cvar requires `vg_fun 1` and
+  `vg_fun_hns 1`. EN + DE texts, goldens regenerated.
 - **`vg_progressdb`** (mod v0.15.0): VanguardMod's own SQLite file for
   XP save, prestige and skill rating, default `vg_progress.db`. New
   catalogue format `db_file_or_empty` checks the mod's rule

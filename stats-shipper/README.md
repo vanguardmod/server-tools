@@ -42,6 +42,10 @@ Lines it reads (ETLegacy + VanguardMod): `InitGame … mode=cup|fun`, `map:`,
 `WeaponStats:`, `ClientDisconnect:`, `Exit:`, `score:`, `axis:/allies:`,
 and the mod's own `VG_Player:` (GUID hash, mod v0.15.0), `VG_Match:`
 (winner, after v0.15.0) and `VG_DogTag: stats` (dog tags, v0.15.0).
+Not shipped yet: the Hide 'n Seek lines `VG_HnS:` (mod v0.16.0; round
+start/end, finds, one `score` line per player and round; format in the
+mod's `docs/VG_FUN_MODE.md`, "Hide 'n Seek"). The parser skips them, so a
+Hide 'n Seek map still ships its kills and the map result.
 
 ## Get a stats key
 
