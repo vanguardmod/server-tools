@@ -210,8 +210,8 @@ class TestBundledRequires:
         # livesteal) + the 4 weapon-war sub-cvars and 3 fun camera cvars
         # of mod v0.14.0 (charge, pliers, smoke, missile/killer cam) + the
         # 12 Venom rotary gun cvars of mod v0.14.0 + the 11 trip mine
-        # cvars of mod v0.15.0.
-        assert len(subs) == 228
+        # cvars of mod v0.15.0 + the 29 Hide 'n Seek cvars of mod v0.16.0.
+        assert len(subs) == 257
         for name in subs:
             assert ("vg_fun", 1) in [(r.cvar, r.value) for r in db[name].requires], name
 
