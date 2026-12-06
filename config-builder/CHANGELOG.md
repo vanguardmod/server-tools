@@ -9,6 +9,28 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+## [0.10.2] — 2026-12-06
+
+### Added
+
+- **Live preview of ET colour codes.** Fields whose value the game
+  shows with `^` colour codes — `sv_hostname`, `g_motd`,
+  `server_motd0`–`server_motd5`, `sv_fullmsg`, `sv_tempbanmessage`,
+  `sv_etltv_clientname` — get a dark strip under the input that draws
+  the text in the game's colours while you type ("In game:" /
+  "Im Spiel:"). The admin level greeting preview works the same way,
+  with `[n]` filled with a sample name and `[l]` with the level name.
+  Parsing follows the ETLegacy engine exactly: the 32-colour
+  `g_color_table` including the extended codes `^:`–`^O`, lower case
+  folding onto upper case (`^a` = `^A`), `^^` drawing a `^`, `^*`
+  back to white, `^` before a space or at the end drawn as is (Go
+  package `internal/etcolor`, Python `core/etcolor.py`, both GUIs).
+  New catalogue field `color_codes` (string cvars) marks these cvars.
+- **Admin rights `war` (`X`) and `insanity` (`N`)** (mod v0.14.0,
+  vanguard#92) in the level editor and the `admin-levels` checks, with
+  English and German descriptions. Like the other fun rights only `*`
+  grants them by default; a pre-v0.14.0 server ignores them.
+
 ## [0.10.1] — 2026-12-06
 
 ### Fixed
@@ -50,6 +72,16 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ### Added
 
+- **Mod v0.14.0 weapon wars and fun cameras** (#43; entry added after
+  the release): `vg_fun_weaponwar` gains the eleven v0.14.0 modes
+  (`grenade`, `riflenade`, `flamethrower`, `poison`, `smoke`,
+  `binoculars`, `pliers`, `mortar`, `smg`, `mg`, `pistol`) with English
+  and German labels; `vg_fun_weaponwar_ammo_regen` takes -1..300
+  (0 = mode default, -1 = never); new cvars `vg_fun_weaponwar_charge`,
+  `vg_fun_weaponwar_pliers_damage`, `vg_fun_weaponwar_pliers_rate`,
+  `vg_fun_weaponwar_smoke_damage`, `vg_fun_missilecam`,
+  `vg_fun_killercam` and `vg_fun_killercam_time` (defaults and ranges
+  as registered and clamped by the mod). Catalogue: 493 cvars.
 - **Validator warning for `g_customConfig`** (Go and Python, English +
   German): when the effective `g_customConfig` is `defaultpublic` — also
   when the cfg has no such line, since that is the engine default — and

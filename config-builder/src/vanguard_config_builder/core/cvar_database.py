@@ -254,6 +254,11 @@ class StringCvar(_CvarBase):
     #   mod_file      -- file name the mod accepts (vg_adminlevels, vg_admindb)
     #   mod_file_or_empty -- same, empty allowed (= off, vg_adminlog)
     format: Literal["duration", "duration_or_off", "mod_file", "mod_file_or_empty"] | None = None
+    # 0.10.2: the value is shown in game with ET colour codes (^1 red,
+    # ^7 white, ...): server name, MOTD lines, server messages. The GUI
+    # draws a live preview in the game's colours for these; the value
+    # itself is not checked (any text is legal).
+    color_codes: bool = False
 
 
 class EnumOption(BaseModel):
@@ -765,6 +770,8 @@ class CvarDatabase:
                 "format":      str | None (string only: duration /
                                duration_or_off / mod_file /
                                mod_file_or_empty, 0.7/0.8),
+                "color_codes": bool (string only, else False; 0.10.2:
+                               show a colour preview),
             }
 
         ``since_version``, ``deprecated``, ``options``, ``requires`` and
@@ -802,6 +809,8 @@ class CvarDatabase:
                 "allow_zero": False,
                 # String value format (0.7, admin cvars); None = free text.
                 "format": None,
+                # 0.10.2: ET colour codes in the value (GUI preview).
+                "color_codes": False,
             }
             if isinstance(cvar, IntCvar):
                 entry["range"] = cvar.range
@@ -812,6 +821,7 @@ class CvarDatabase:
             elif isinstance(cvar, StringCvar):
                 entry["range"] = None
                 entry["format"] = cvar.format
+                entry["color_codes"] = cvar.color_codes
             elif isinstance(cvar, BitmaskCvar):
                 # (0, mask): every legal value lies in it, so code that
                 # only knows "int with range" still checks something

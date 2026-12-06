@@ -37,6 +37,7 @@ type cvarInfo struct {
 	Lo, Hi                            float64
 	AllowZero, AllowPercent           bool
 	Secret, Deprecated                bool
+	ColorCodes                        bool // 0.10.2: show the ET colour preview (colorpreview.go)
 	Options                           []catalog.Option
 	Flags                             []catalog.Flag
 	ZeroLabel, SinceVersion           string
@@ -89,7 +90,7 @@ func loadBackend() (*backend, error) {
 		ci := &cvarInfo{
 			Name: c.Name, Category: c.Category, Type: c.Type, Description: c.Description,
 			Default: c.Default, AllowZero: c.AllowZero, AllowPercent: c.AllowPercent,
-			Secret: c.Secret, Deprecated: c.Deprecated, Options: c.Options, Flags: c.Flags,
+			Secret: c.Secret, Deprecated: c.Deprecated, ColorCodes: c.ColorCodes, Options: c.Options, Flags: c.Flags,
 			ZeroLabel: c.ZeroLabel, SinceVersion: c.SinceVersion, src: c,
 		}
 		if c.Range != nil && (c.Type == "int" || c.Type == "float") {

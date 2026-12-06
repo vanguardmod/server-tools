@@ -78,6 +78,9 @@ type cvarRow struct {
 	name *canvas.Text
 	// flash is the rectangle behind the name that blinks after a jump.
 	flash *canvas.Rectangle
+	// colorPreview is the ET colour strip of colour-code fields (nil
+	// for every other cvar; 0.10.2, colorpreview.go).
+	colorPreview *colorPreview
 	// hint is the "needs X=V" line (nil when the cvar has no requires).
 	hint *canvas.Text
 	// set pushes a new widget text into the input without firing the
@@ -341,7 +344,24 @@ func (u *ui) buildInput(r *cvarRow, c *cvarInfo) (fyne.CanvasObject, bool) {
 	e.OnChanged = changed
 	r.set = func(text string) { e.SetText(text) }
 	r.focus = e
-	return wheelThrough(e, r.pageScroll), true
+	field := wheelThrough(e, r.pageScroll)
+	if !c.ColorCodes || c.Secret {
+		return field, true
+	}
+	// 0.10.2: ET colour preview under the field, updated on every
+	// keystroke and on programmatic sets (profile load, cfg import).
+	pv := newColorPreview()
+	pv.Set(cur)
+	r.colorPreview = pv
+	e.OnChanged = func(text string) {
+		pv.Set(text)
+		changed(text)
+	}
+	r.set = func(text string) {
+		e.SetText(text)
+		pv.Set(text)
+	}
+	return container.NewVBox(field, pv.obj), true
 }
 
 // pageScroll is the scroll container of the row's page, the target of

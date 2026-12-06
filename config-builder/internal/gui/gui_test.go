@@ -12,8 +12,10 @@ import (
 	"testing"
 
 	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/canvas"
 	"fyne.io/fyne/v2/test"
 
+	"github.com/vanguardmod/server-tools/config-builder/internal/etcolor"
 	"github.com/vanguardmod/server-tools/config-builder/internal/i18n"
 	"github.com/vanguardmod/server-tools/config-builder/internal/rules"
 )
@@ -231,5 +233,47 @@ func TestWheelOverEntryScrollsPage(t *testing.T) {
 			t.Errorf("%s: wheel over the field did not scroll the page (offset %v)", name, before)
 		}
 		u.search.entry.SetText("")
+	}
+}
+
+// TestColorPreview (0.10.2): colour-code fields get the ET preview,
+// which follows every set; other string fields and secrets get none.
+func TestColorPreview(t *testing.T) {
+	u := newTestUI(t)
+	buildAll(u)
+	r := u.rows["sv_hostname"]
+	if r == nil || r.colorPreview == nil {
+		t.Fatal("sv_hostname has no colour preview")
+	}
+	r.set("^1Vanguard^7Mod")
+	objs := r.colorPreview.spans.Objects
+	if len(objs) != 2 {
+		t.Fatalf("want 2 spans, got %d", len(objs))
+	}
+	a, b := objs[0].(*canvas.Text), objs[1].(*canvas.Text)
+	if a.Text != "Vanguard" || a.Color != etcolor.Palette[1] || b.Text != "Mod" || b.Color != etcolor.Palette[7] {
+		t.Errorf("spans: %q %v / %q %v", a.Text, a.Color, b.Text, b.Color)
+	}
+	// A very long value must not widen the page: the strip claims no
+	// width and cuts the text with "…" at its own width.
+	long := strings.Repeat("^1red^2green", 60)
+	r.set(long)
+	if w := r.colorPreview.obj.MinSize().Width; w > 400 {
+		t.Errorf("preview MinSize width %v grows with the text", w)
+	}
+	r.colorPreview.spans.Resize(fyne.NewSize(120, 30))
+	var drawn float32
+	for _, o := range r.colorPreview.spans.Objects {
+		if o.Visible() {
+			drawn += o.Size().Width
+		}
+	}
+	if drawn > 120 {
+		t.Errorf("spans draw %v px in a 120 px strip", drawn)
+	}
+	for _, name := range []string{"g_log", "g_password"} {
+		if r := u.rows[name]; r != nil && r.colorPreview != nil {
+			t.Errorf("%s must not have a colour preview", name)
+		}
 	}
 }

@@ -39,6 +39,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": true
+     },
      "range": null
     }
    }
@@ -82,6 +85,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": true
+     },
      "range": null
     }
    }
@@ -125,6 +131,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -168,6 +177,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -211,6 +223,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": true
+     },
      "range": null
     }
    }
@@ -254,6 +269,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": true
+     },
      "range": null
     }
    }
@@ -297,6 +315,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": true
+     },
      "range": null
     }
    }
@@ -340,6 +361,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": true
+     },
      "range": null
     }
    }
@@ -383,6 +407,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": true
+     },
      "range": null
     }
    }
@@ -426,6 +453,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": true
+     },
      "range": null
     }
    }
@@ -469,6 +499,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -512,6 +545,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": true
+     },
      "range": null
     }
    }
@@ -555,6 +591,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -621,6 +660,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -671,6 +713,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -714,6 +759,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -757,6 +805,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -800,6 +851,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -843,6 +897,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -888,6 +945,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -931,6 +991,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "20"
@@ -981,6 +1044,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1"
@@ -1031,6 +1097,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -1074,6 +1143,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -1148,6 +1220,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "str": "cup"
@@ -1203,6 +1278,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -1246,6 +1324,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -1296,6 +1377,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -1346,6 +1430,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -1396,6 +1483,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -1446,6 +1536,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1"
@@ -1496,6 +1589,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1"
@@ -1546,6 +1642,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -1589,6 +1688,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -1639,6 +1741,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -1682,6 +1787,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -1737,6 +1845,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1"
@@ -1787,6 +1898,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -1830,6 +1944,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "8"
@@ -1880,6 +1997,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -1930,6 +2050,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -1973,6 +2096,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1"
@@ -2023,6 +2149,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -2066,6 +2195,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1"
@@ -2159,6 +2291,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -2209,6 +2344,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -2252,6 +2390,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -2295,6 +2436,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -2338,6 +2482,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -2388,6 +2535,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -2431,6 +2581,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -2474,6 +2627,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -2538,6 +2694,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -2619,6 +2778,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -2669,6 +2831,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -2712,6 +2877,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -2762,6 +2930,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -2812,6 +2983,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -2862,6 +3036,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": true
+     },
      "range": null
     }
    }
@@ -2905,6 +3082,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -2948,6 +3128,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -2991,6 +3174,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -3046,6 +3232,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1"
@@ -3108,6 +3297,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -3158,6 +3350,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -3208,6 +3403,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -3258,6 +3456,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "-1"
@@ -3339,6 +3540,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -3389,6 +3593,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -3439,6 +3646,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -3489,6 +3699,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -3539,6 +3752,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -3584,6 +3800,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -3642,6 +3861,9 @@
      },
      "format": {
       "str": "mod_file"
+     },
+     "color_codes": {
+      "bool": false
      },
      "range": null
     }
@@ -3702,6 +3924,9 @@
      "format": {
       "str": "mod_file"
      },
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -3760,6 +3985,9 @@
      },
      "format": {
       "str": "mod_file_or_empty"
+     },
+     "color_codes": {
+      "bool": false
      },
      "range": null
     }
@@ -3820,6 +4048,9 @@
      "format": {
       "str": "duration"
      },
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -3877,6 +4108,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -3943,6 +4177,9 @@
      "format": {
       "str": "duration_or_off"
      },
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -3986,6 +4223,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -4045,6 +4285,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -4095,6 +4338,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.0"
@@ -4145,6 +4391,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -4188,6 +4437,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -4238,6 +4490,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -4281,6 +4536,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -4331,6 +4589,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -4381,6 +4642,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -4462,6 +4726,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "str": "0"
@@ -4515,6 +4782,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -4558,6 +4828,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -4601,6 +4874,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -4651,6 +4927,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -4701,6 +4980,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -4744,6 +5026,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -4787,6 +5072,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1"
@@ -4837,6 +5125,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1"
@@ -4887,6 +5178,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -4930,6 +5224,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -4973,6 +5270,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -5016,6 +5316,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -5059,6 +5362,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "100"
@@ -5109,6 +5415,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1"
@@ -5159,6 +5468,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -5209,6 +5521,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1000"
@@ -5259,6 +5574,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1000"
@@ -5309,6 +5627,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -5359,6 +5680,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -5409,6 +5733,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -5459,6 +5786,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -5509,6 +5839,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -5559,6 +5892,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -5609,6 +5945,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -5659,6 +5998,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -5709,6 +6051,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -5759,6 +6104,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -5802,6 +6150,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -5852,6 +6203,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -5895,6 +6249,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -5938,6 +6295,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -5981,6 +6341,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "-1"
@@ -6031,6 +6394,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "-1"
@@ -6081,6 +6447,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -6155,6 +6524,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "str": "0"
@@ -6229,6 +6601,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -6279,6 +6654,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -6329,6 +6707,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -6383,6 +6764,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -6433,6 +6817,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -6483,6 +6870,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -6526,6 +6916,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -6569,6 +6962,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -6612,6 +7008,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.1"
@@ -6662,6 +7061,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "-1"
@@ -6712,6 +7114,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "-1"
@@ -6762,6 +7167,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "-1"
@@ -6812,6 +7220,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "-1"
@@ -6862,6 +7273,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "-1"
@@ -6912,6 +7326,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "-1"
@@ -6962,6 +7379,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "-1"
@@ -7012,6 +7432,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "-1"
@@ -7062,6 +7485,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "-1"
@@ -7112,6 +7538,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "-1"
@@ -7162,6 +7591,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -7212,6 +7644,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -7255,6 +7690,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.0"
@@ -7305,6 +7743,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.0"
@@ -7355,6 +7796,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -7405,6 +7849,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -7455,6 +7902,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -7498,6 +7948,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -7548,6 +8001,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -7591,6 +8047,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -7665,6 +8124,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "str": "0"
@@ -7718,6 +8180,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -7768,6 +8233,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1"
@@ -7849,6 +8317,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -7899,6 +8370,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -7942,6 +8416,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -7985,6 +8462,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -8028,6 +8508,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -8071,6 +8554,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -8114,6 +8600,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -8157,6 +8646,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -8200,6 +8692,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -8243,6 +8738,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -8286,6 +8784,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -8329,6 +8830,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -8372,6 +8876,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -8415,6 +8922,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -8458,6 +8968,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -8501,6 +9014,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -8544,6 +9060,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -8587,6 +9106,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -8630,6 +9152,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -8673,6 +9198,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -8716,6 +9244,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -8759,6 +9290,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -8802,6 +9336,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -8845,6 +9382,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -8939,6 +9479,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "str": "2"
@@ -8998,6 +9541,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -9041,6 +9587,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -9084,6 +9633,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -9158,6 +9710,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -9208,6 +9763,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1"
@@ -9258,6 +9816,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -9308,6 +9869,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -9351,6 +9915,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -9394,6 +9961,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -9437,6 +10007,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -9480,6 +10053,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -9523,6 +10099,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -9566,6 +10145,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -9609,6 +10191,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -9652,6 +10237,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -9695,6 +10283,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -9786,6 +10377,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "str": "0"
@@ -9849,6 +10443,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -9963,6 +10560,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -10023,6 +10623,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -10094,6 +10697,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -10185,6 +10791,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "str": "0"
@@ -10248,6 +10857,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -10291,6 +10903,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -10334,6 +10949,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -10377,6 +10995,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -10451,6 +11072,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "str": "0"
@@ -10535,6 +11159,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "str": "0"
@@ -10588,6 +11215,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -10631,6 +11261,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -10674,6 +11307,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -10724,6 +11360,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -10767,6 +11406,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": true
+     },
      "range": null
     }
    }
@@ -10810,6 +11452,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -10860,6 +11505,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1"
@@ -10910,6 +11558,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -10953,6 +11604,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -10996,6 +11650,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -11060,6 +11717,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -11151,6 +11811,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -11201,6 +11864,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -11244,6 +11910,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1"
@@ -11294,6 +11963,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -11337,6 +12009,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -11380,6 +12055,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -11423,6 +12101,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "5"
@@ -11473,6 +12154,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -11516,6 +12200,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -11559,6 +12246,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -11609,6 +12299,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "10"
@@ -11659,6 +12352,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -11702,6 +12398,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -11745,6 +12444,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -11788,6 +12490,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -11831,6 +12536,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -11888,6 +12596,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -12016,6 +12727,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -12076,6 +12790,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -12119,6 +12836,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1"
@@ -12169,6 +12889,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1"
@@ -12219,6 +12942,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -12269,6 +12995,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -12312,6 +13041,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -12365,6 +13097,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -12418,6 +13153,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -12461,6 +13199,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -12504,6 +13245,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -12578,6 +13322,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "str": "0"
@@ -12631,6 +13378,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -12674,6 +13424,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "-2"
@@ -12755,6 +13508,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -12805,6 +13561,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "-1"
@@ -12855,6 +13614,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -12929,6 +13691,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "str": "0"
@@ -12982,6 +13747,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -13032,6 +13800,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -13075,6 +13846,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -13120,6 +13894,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -13163,6 +13940,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -13206,6 +13986,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -13249,6 +14032,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -13306,6 +14092,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.0"
@@ -13370,6 +14159,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.0"
@@ -13434,6 +14226,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.0"
@@ -13498,6 +14293,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.0"
@@ -13562,6 +14360,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.0"
@@ -13626,6 +14427,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.0"
@@ -13690,6 +14494,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.0"
@@ -13754,6 +14561,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.0"
@@ -13818,6 +14628,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.0"
@@ -13882,6 +14695,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.0"
@@ -13932,6 +14748,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -13977,6 +14796,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -14022,6 +14844,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -14065,6 +14890,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -14120,6 +14948,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "10"
@@ -14182,6 +15013,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "10"
@@ -14244,6 +15078,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -14287,6 +15124,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -14332,6 +15172,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -14389,6 +15232,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -14446,6 +15292,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -14510,6 +15359,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -14574,6 +15426,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -14638,6 +15493,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -14702,6 +15560,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "-1000"
@@ -14766,6 +15627,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.0"
@@ -14830,6 +15694,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.0"
@@ -14894,6 +15761,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.0"
@@ -14958,6 +15828,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.0"
@@ -15022,6 +15895,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.0"
@@ -15086,6 +15962,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.0"
@@ -15150,6 +16029,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -15214,6 +16096,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -15278,6 +16163,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -15342,6 +16230,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -15406,6 +16297,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -15474,6 +16368,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -15602,6 +16499,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -15677,6 +16577,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -15741,6 +16644,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.1"
@@ -15805,6 +16711,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -15873,6 +16782,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -15948,6 +16860,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1"
@@ -16023,6 +16938,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "300"
@@ -16151,6 +17069,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -16226,6 +17147,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "5"
@@ -16290,6 +17214,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -16358,6 +17285,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "50"
@@ -16433,6 +17363,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "100"
@@ -16497,6 +17430,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -16565,6 +17501,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.1"
@@ -16810,6 +17749,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "str": ""
@@ -16922,6 +17864,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "-1"
@@ -16986,6 +17931,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.1"
@@ -17050,6 +17998,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.1"
@@ -17114,6 +18065,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.0"
@@ -17178,6 +18132,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1"
@@ -17242,6 +18199,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "100"
@@ -17306,6 +18266,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -17391,6 +18354,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -17455,6 +18421,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -17523,6 +18492,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1"
@@ -17587,6 +18559,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -17644,6 +18619,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -17701,6 +18679,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -17758,6 +18739,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.1"
@@ -17822,6 +18806,9 @@
       "bool": true
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "100"
@@ -17886,6 +18873,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -17950,6 +18940,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -18014,6 +19007,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -18078,6 +19074,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.0"
@@ -18142,6 +19141,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -18262,6 +19264,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -18326,6 +19331,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "2"
@@ -18390,6 +19398,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "2"
@@ -18454,6 +19465,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "500"
@@ -18518,6 +19532,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "2"
@@ -18613,6 +19630,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "str": "0"
@@ -18680,6 +19700,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1"
@@ -18744,6 +19767,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -18801,6 +19827,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -18858,6 +19887,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -18915,6 +19947,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -18972,6 +20007,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -19029,6 +20067,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -19119,6 +20160,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -19183,6 +20227,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "8.0"
@@ -19247,6 +20294,9 @@
       "bool": true
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "100"
@@ -19311,6 +20361,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -19368,6 +20421,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -19425,6 +20481,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -19493,6 +20552,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -19599,6 +20661,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "str": "0"
@@ -19689,6 +20754,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -19753,6 +20821,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -19810,6 +20881,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -19931,6 +21005,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -19995,6 +21072,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "64"
@@ -20059,6 +21139,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -20127,6 +21210,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "100"
@@ -20202,6 +21288,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "100"
@@ -20277,6 +21366,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "5"
@@ -20352,6 +21444,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -20427,6 +21522,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -20495,6 +21593,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -20559,6 +21660,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.0"
@@ -20656,6 +21760,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -20720,6 +21827,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -20841,6 +21951,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -20916,6 +22029,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -20991,6 +22107,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -21066,6 +22185,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -21141,6 +22263,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -21216,6 +22341,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -21284,6 +22412,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -21341,6 +22472,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -21409,6 +22543,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1"
@@ -21484,6 +22621,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "250"
@@ -21559,6 +22699,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -21634,6 +22777,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -21735,6 +22881,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -21810,6 +22959,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "250"
@@ -21885,6 +23037,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -21953,6 +23108,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "32"
@@ -22061,6 +23219,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -22136,6 +23297,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.3"
@@ -22200,6 +23364,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -22268,6 +23435,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "5"
@@ -22343,6 +23513,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1"
@@ -22418,6 +23591,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -22493,6 +23669,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -22561,6 +23740,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -22662,6 +23844,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -22737,6 +23922,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -22794,6 +23982,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -22862,6 +24053,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1"
@@ -22937,6 +24131,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.1"
@@ -23065,6 +24262,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -23129,6 +24329,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -23197,6 +24400,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -23272,6 +24478,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -23340,6 +24549,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -23415,6 +24627,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -23483,6 +24698,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -23558,6 +24776,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "100"
@@ -23633,6 +24854,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1"
@@ -23770,6 +24994,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -23834,6 +25061,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "100"
@@ -23898,6 +25128,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -23962,6 +25195,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "32"
@@ -24026,6 +25262,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "5"
@@ -24090,6 +25329,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "100"
@@ -24185,6 +25427,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "str": "0"
@@ -24305,6 +25550,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -24400,6 +25648,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "str": "1"
@@ -24467,6 +25718,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -24535,6 +25789,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -24603,6 +25860,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.5"
@@ -24678,6 +25938,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.0"
@@ -24753,6 +26016,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1"
@@ -24828,6 +26094,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "10"
@@ -24903,6 +26172,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -25009,6 +26281,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "str": "1"
@@ -25076,6 +26351,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -25140,6 +26418,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1"
@@ -25204,6 +26485,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "200"
@@ -25268,6 +26552,9 @@
       "bool": true
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "300"
@@ -25332,6 +26619,9 @@
       "bool": true
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "50"
@@ -25427,6 +26717,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "str": "0"
@@ -25494,6 +26787,9 @@
       "bool": true
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "300"
@@ -25558,6 +26854,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "10"
@@ -25622,6 +26921,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -25686,6 +26988,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "200"
@@ -25750,6 +27055,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "5"
@@ -25814,6 +27122,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -25871,6 +27182,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1"
@@ -26018,6 +27332,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -26082,6 +27399,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1"
@@ -26146,6 +27466,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "2"
@@ -26210,6 +27533,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -26267,6 +27593,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -26324,6 +27653,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -26381,6 +27713,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -26445,6 +27780,9 @@
       "bool": true
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "5"
@@ -26540,6 +27878,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "str": "0"
@@ -26607,6 +27948,9 @@
       "bool": true
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "32"
@@ -26671,6 +28015,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -26735,6 +28082,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -26823,6 +28173,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "str": "0"
@@ -26923,6 +28276,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -27018,6 +28374,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "str": "1"
@@ -27085,6 +28444,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "250"
@@ -27149,6 +28511,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -27213,6 +28578,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "5"
@@ -27277,6 +28645,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1"
@@ -27341,6 +28712,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1"
@@ -27405,6 +28779,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1"
@@ -27469,6 +28846,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1"
@@ -27533,6 +28913,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -27654,6 +29037,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -27772,6 +29158,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -27836,6 +29225,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.5"
@@ -27900,6 +29292,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "30"
@@ -27964,6 +29359,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -28059,6 +29457,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "str": "1"
@@ -28159,6 +29560,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -28223,6 +29627,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "32"
@@ -28287,6 +29694,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "1000"
@@ -28351,6 +29761,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -28408,6 +29821,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.0"
@@ -28472,6 +29888,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -28540,6 +29959,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "250"
@@ -28668,6 +30090,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -28774,6 +30199,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "str": "0"
@@ -28852,6 +30280,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -28920,6 +30351,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -28988,6 +30422,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -29045,6 +30482,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -29113,6 +30553,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "500"
@@ -29188,6 +30631,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "32"
@@ -29263,6 +30709,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "30"
@@ -29338,6 +30787,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "int": "0"
@@ -29413,6 +30865,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -29481,6 +30936,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "float": "0.0"
@@ -29564,6 +31022,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "str": "0"
@@ -29619,6 +31080,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -29695,6 +31159,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": [
       {
        "str": "0"
@@ -29750,6 +31217,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -29795,6 +31265,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -29840,6 +31313,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -29885,6 +31361,9 @@
       "bool": false
      },
      "format": null,
+     "color_codes": {
+      "bool": false
+     },
      "range": null
     }
    }
@@ -31302,7 +32781,7 @@
   "Imported {count} levels from\n{path}\n\n{issues}": "{count} Level importiert aus\n{path}\n\n{issues}",
   "Levels file exists": "Level-Datei existiert",
   "Levels file OK ({count} levels)": "Level-Datei OK ({count} Level)",
-  "Preview: {text}": "Vorschau: {text}",
+  "In game:": "Im Spiel:",
   "{path} already exists and differs from the levels in the editor. Replace it?": "{path} existiert bereits und weicht von den Leveln im Editor ab. Ersetzen?",
   "Saved to\n{path}\nand the admin levels to\n{levels}": "Gespeichert unter\n{path}\nund die Admin-Level unter\n{levels}",
   "Admin levels file": "Admin-Level-Datei",
@@ -31912,6 +33391,8 @@
   "!pop: knock a player's helmet off (fun mode)": "!pop: einem Spieler den Helm abschlagen (Fun-Mode)",
   "!burn: set a player on fire (fun mode)": "!burn: einen Spieler anzünden (Fun-Mode)",
   "!lol: a player drops live grenades (fun mode)": "!lol: ein Spieler lässt scharfe Granaten fallen (Fun-Mode)",
+  "!war: show or set the weapon war (fun mode)": "!war: Waffenkrieg anzeigen oder setzen (Fun-Modus)",
+  "!insanity: list or switch the insanity features: instant spawn, unlimited ammo, cams, ... (fun mode)": "!insanity: Insanity-Funktionen auflisten oder schalten: Sofort-Spawn, unbegrenzte Munition, Kameras, ... (Fun-Modus)",
   "!bot: Omni-bot control (add/kick bots, bot count, difficulty)": "!bot: Omni-Bot-Steuerung (Bots hinzufügen/kicken, Bot-Anzahl, Schwierigkeit)",
   "Admin fun commands (!slap, !fling, ...): needs vg_fun 1 as well; admins also need the command's permission": "Admin-Spaßbefehle (!slap, !fling, ...): braucht auch vg_fun 1; Admins brauchen außerdem die Berechtigung des Befehls",
   "Per-admin wait in ms between two fun commands": "Wartezeit pro Admin in ms zwischen zwei Spaßbefehlen",

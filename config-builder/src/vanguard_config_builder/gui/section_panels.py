@@ -57,6 +57,7 @@ from ..core.rules import format_requirement, release_note_text
 # zero_label). The page is rebuilt on a language switch, so translating
 # once at build time is enough.
 from ..i18n import _
+from .color_preview import ColorPreview
 from .lazy import Debouncer
 from .tooltip import Tooltip, format_cvar_tooltip
 
@@ -456,6 +457,14 @@ def build_cvar_row(
     info = ttk.Frame(parent)
     info.grid(row=row + 1, column=0, columnspan=2, sticky=tk.EW,
               padx=(4 + DESC_INDENT, 4), pady=(1, 4))
+
+    # 0.10.2: ET colour preview for values the game shows with ^ codes;
+    # follows every change of the variable (typing, profile, cfg import).
+    if meta["type"] == "string" and meta.get("color_codes") and not meta.get("secret"):
+        preview = ColorPreview(info)
+        preview.pack(side=tk.TOP, anchor=tk.W, fill=tk.X, pady=(0, 2))
+        preview.set(str(var.get()))
+        var.trace_add("write", lambda *_a, p=preview, v=var: p.set(str(v.get())))
 
     # 0.8: release-build note first: when the server does not even know
     # the cvar, that matters more than any requirement or description.

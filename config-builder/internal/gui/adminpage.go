@@ -105,8 +105,23 @@ func (u *ui) buildAdminLevelsPage() fyne.CanvasObject {
 	levelEntry := widget.NewEntry()
 	nameEntry := widget.NewEntry()
 	greetEntry := widget.NewEntry()
-	greetPreview := widget.NewLabel("")
-	greetPreview.Wrapping = fyne.TextWrapWord
+	// 0.10.2: the greeting preview is drawn in the game's colours
+	// (colorpreview.go) instead of showing raw "^3...^7" codes; [n] is
+	// filled with samplePlayer and [l] with the level name, like the mod.
+	greetPreview := newColorPreview()
+	// "(no greeting)" stays a normal label: it is a UI note, not game text.
+	noGreeting := widget.NewLabel(i18n.T("(no greeting)"))
+	greetBox := container.NewVBox(greetPreview.obj, noGreeting)
+	showGreeting := func(text string, has bool) {
+		greetPreview.Set(text)
+		if has {
+			greetPreview.obj.Show()
+			noGreeting.Hide()
+		} else {
+			greetPreview.obj.Hide()
+			noGreeting.Show()
+		}
+	}
 	letters := widget.NewLabel("")
 	letters.Wrapping = fyne.TextWrapWord
 	status := widget.NewLabel("")
@@ -173,15 +188,14 @@ func (u *ui) buildAdminLevelsPage() fyne.CanvasObject {
 	refreshDerived := func() {
 		lv := st.current()
 		if lv == nil {
-			greetPreview.SetText("")
+			showGreeting("", true)
 			letters.SetText("")
 			return
 		}
 		if lv.Greeting != "" {
-			greetPreview.SetText(fill(i18n.T("Preview: {text}"), "text",
-				adminlevels.FormatGreeting(lv.Greeting, samplePlayer, lv.Name)))
+			showGreeting(adminlevels.FormatGreeting(lv.Greeting, samplePlayer, lv.Name), true)
 		} else {
-			greetPreview.SetText(i18n.T("(no greeting)"))
+			showGreeting("", false)
 		}
 		l := adminlevels.LettersOf(lv.Permissions())
 		if l == "" {
@@ -354,7 +368,7 @@ func (u *ui) buildAdminLevelsPage() fyne.CanvasObject {
 		field(i18n.T("Level number"), wheelThrough(container.New(&fixedWidth{w: numberWidth}, levelEntry), scrollTarget)),
 		field(i18n.T("Name"), wheelThrough(nameEntry, scrollTarget)),
 		field(i18n.T("Greeting"), wheelThrough(greetEntry, scrollTarget)),
-		greetPreview, letters)
+		greetBox, letters)
 
 	// 2x2 grid instead of one row of three: the German labels
 	// ("Hinzufügen", "Duplizieren", "Entfernen") do not fit three

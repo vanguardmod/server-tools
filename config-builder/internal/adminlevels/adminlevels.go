@@ -69,6 +69,11 @@ var Permissions = []Permission{
 	// checkboxes; only "*" grants it by default, so DefaultLevels is
 	// unchanged. Must stay in sync with PERMISSIONS in admin_levels.py
 	// (the parity goldens catch a drift).
+	// v0.14.0 (vanguard#92): weapon wars / insanity switches, fun mode
+	// only, "*" only by default; placed like in the mod's table
+	// (g_vg_admin_core.c: war, insanity, bot, immune).
+	{"war", "X"},
+	{"insanity", "N"},
 	{"bot", "I"},
 	{"immune", "!"},
 }
@@ -135,6 +140,8 @@ var PermissionLabels = map[string]string{
 	"pop":         i18n.N("!pop: knock a player's helmet off (fun mode)"),
 	"burn":        i18n.N("!burn: set a player on fire (fun mode)"),
 	"lol":         i18n.N("!lol: a player drops live grenades (fun mode)"),
+	"war":         i18n.N("!war: show or set the weapon war (fun mode)"),
+	"insanity":    i18n.N("!insanity: list or switch the insanity features: instant spawn, unlimited ammo, cams, ... (fun mode)"),
 	"bot":         i18n.N("!bot: Omni-bot control (add/kick bots, bot count, difficulty)"),
 	"immune":      i18n.N("immune: only the console can target this level"),
 }
