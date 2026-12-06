@@ -100,9 +100,10 @@ download quarantine once with `xattr -d com.apple.quarantine <file>`
 (or allow it under System Settings -> Privacy & Security).
 
 **Linux GUI** (x64 / ARM64): needs glibc 2.35 or newer (Ubuntu 22.04,
-Debian 12 or later) and the usual desktop libraries: OpenGL plus X11
-(`libgl1 libx11-6 libxcursor1 libxrandr2 libxinerama1 libxi6
-libxxf86vm1` on Debian/Ubuntu - present on any desktop install). On a
+Debian 12 or later) and the usual desktop libraries: OpenGL, X11 and
+the Wayland client library (`libgl1 libx11-6 libwayland-client0
+libxcursor1 libxrandr2 libxinerama1 libxi6` on Debian/Ubuntu - present
+on any desktop install). On a
 server without a desktop, use the subcommands (`generate`, `validate`,
 ...), which need none of these.
 

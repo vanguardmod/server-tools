@@ -167,8 +167,11 @@ jobs:
         if: env.RECIPE == 'go' && inputs.go_gui && runner.os == 'Linux'
         run: |
           sudo apt-get update -qq
-          # Fyne's documented Linux build deps (GLFW: X11 + OpenGL).
-          sudo apt-get install -y -qq --no-install-recommends libgl1-mesa-dev xorg-dev >/dev/null
+          # Fyne's Linux build deps: GLFW 3.4 builds its X11 AND Wayland
+          # backends (OpenGL, X11, Wayland + xkbcommon headers, Wayland
+          # protocol XMLs).
+          sudo apt-get install -y -qq --no-install-recommends \
+            libgl1-mesa-dev xorg-dev libwayland-dev libxkbcommon-dev wayland-protocols >/dev/null
 
       - name: Windows exe icon + version resource (Go)
         if: env.RECIPE == 'go' && runner.os == 'Windows'
