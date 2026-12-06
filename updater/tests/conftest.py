@@ -73,13 +73,15 @@ def make_zip(entries: dict[str, bytes | None], symlinks: dict[str, str] | None =
     return buf.getvalue()
 
 
-def server_zip_v080(version: str = "v0.8.0", marker: bytes = b"new") -> bytes:
-    """A v0.8.0-style server zip: pk3 = cgame+ui, only qagame/tvgame loose."""
+def server_zip_v080(version: str = "v0.8.0", marker: bytes = b"new", pk3_name: str | None = None) -> bytes:
+    """A v0.8.0-style server zip: pk3 = cgame+ui, only qagame/tvgame loose.
+
+    pk3_name overrides the pk3 file name (v0.15.1+ zero-padded naming)."""
     entries = {
         "COPYRIGHT": b"c",
         "INSTALL.md": b"i",
         "vanguard/": None,
-        f"vanguard/vanguard_{version}.pk3": b"pk3-" + marker,
+        f"vanguard/{pk3_name or f'vanguard_{version}.pk3'}": b"pk3-" + marker,
         "vanguard/description.txt": b"VanguardMod",
         "vanguard/qagame.mp.x86_64.so": b"qa-" + marker,
         "vanguard/tvgame.mp.x86_64.so": b"tv-" + marker,

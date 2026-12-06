@@ -482,7 +482,8 @@ so geschrieben wie die Datei auf dem Gameserver heißt; Groß-/Kleinschreibung
 zählt):
 
 ```
-https://dl.vanguardmod.com/vanguard/vanguard_v<version>.pk3   die Mod (lädt der Release-Workflow von vanguard hoch)
+https://dl.vanguardmod.com/vanguard/vanguard_v<version>.pk3   die Mod (lädt der Release-Workflow von vanguard hoch;
+                                                              seit v0.15.1 mit Nullen aufgefüllt: vanguard_v000.015.001.pk3)
 https://dl.vanguardmod.com/etmain/<map>.pk3                   eigene Maps (lädt der Owner hoch)
 https://dl.vanguardmod.com/etmain/maps.txt                    sha256-Manifest der eigenen Maps
 ```
@@ -519,17 +520,23 @@ In die `vanguard/local.cfg` jeder Instanz:
 set sv_allowDownload "1"
 set sv_wwwDownload "1"
 set sv_wwwBaseURL "https://dl.vanguardmod.com"
-set sv_wwwDlDisconnected "0"
+set sv_wwwDlDisconnected "1"
 ```
 
 Warum diese Werte: `sv_allowDownload 1` ist Pflicht, sonst lehnt
 ETLegacy jeden Download ab, bevor es den Rest ansieht; `sv_wwwBaseURL`
 ohne abschließendes `/` (ETLegacy hängt es selbst an);
-`sv_wwwDlDisconnected 0` hält den Slot des Spielers während des
-Downloads (der Server wartet bis zu `sv_dl_timeout`, 300 s).
-`sv_wwwFallbackURL` leer lassen: es würde bei einem gescheiterten
-HTTP-Download das Spiel des Clients beenden und eine Webseite öffnen;
-ohne fällt der Client auf den normalen Download vom Server zurück.
+`sv_wwwDlDisconnected 1` lässt den Spieler den Server während des
+Downloads verlassen; danach verbindet er sich von selbst neu. Mit `0`
+bleibt er verbunden, und der Server sammelt für ihn jede Chatzeile,
+Kill-Meldung und Spieler-Änderung (die Bots!); nach einem langen
+Download (die Mod-pk3 ist über 20 MB groß) waren mehr als die 256
+Befehle aufgelaufen, die die Engine puffert, und der Spieler flog mit
+„CL_GetServerCommand: a reliable command was cycled out". Der Preis von
+`1`: Der Slot ist währenddessen frei, und ein gescheiterter HTTP-Download
+endet mit einer Fehlermeldung statt mit dem langsamen UDP-Download vom
+Server. `sv_wwwFallbackURL` leer lassen: es würde bei einem gescheiterten
+HTTP-Download das Spiel des Clients beenden und eine Webseite öffnen.
 
 Die systemd-Server haben keinen automatischen Map-Abgleich. Die eigenen
 Maps müssen in `/opt/etlegacy/etmain/` liegen (gemeinsam für alle drei

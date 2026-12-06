@@ -469,7 +469,8 @@ Web space layout (ETLegacy requests `<URL>/<folder>/<file>`, exactly as
 the file is named on the game server; names are case-sensitive):
 
 ```
-https://dl.vanguardmod.com/vanguard/vanguard_v<version>.pk3   the mod (uploaded by the vanguard release workflow)
+https://dl.vanguardmod.com/vanguard/vanguard_v<version>.pk3   the mod (uploaded by the vanguard release workflow;
+                                                              since v0.15.1 zero-padded: vanguard_v000.015.001.pk3)
 https://dl.vanguardmod.com/etmain/<map>.pk3                   custom maps (uploaded by the owner)
 https://dl.vanguardmod.com/etmain/maps.txt                    sha256 manifest of the custom maps
 ```
@@ -504,16 +505,22 @@ Add to each instance's `vanguard/local.cfg`:
 set sv_allowDownload "1"
 set sv_wwwDownload "1"
 set sv_wwwBaseURL "https://dl.vanguardmod.com"
-set sv_wwwDlDisconnected "0"
+set sv_wwwDlDisconnected "1"
 ```
 
 Why these values: `sv_allowDownload 1` is required, or ETLegacy refuses
 every download before it looks at the rest; `sv_wwwBaseURL` has no
-trailing `/` (ETLegacy adds it); `sv_wwwDlDisconnected 0` keeps the
-player's slot while it downloads (the server waits up to
-`sv_dl_timeout`, 300 s). Leave `sv_wwwFallbackURL` empty: it would quit a
-client's game whose HTTP download failed and open a web page; without it
-the client falls back to the normal download from the server.
+trailing `/` (ETLegacy adds it); `sv_wwwDlDisconnected 1` makes the
+player leave the server while it downloads and reconnect by itself
+afterwards. With `0` the player stays connected, and the server queues
+every chat line, kill message and player update (the bots!) for him;
+after a long download (the mod pk3 is over 20 MB) more than the
+engine's 256 buffered commands piled up and the player was dropped with
+"CL_GetServerCommand: a reliable command was cycled out". The price of
+`1`: the slot is free meanwhile, and a failed HTTP download ends with an
+error instead of the slow UDP download from the server. Leave
+`sv_wwwFallbackURL` empty: it would quit a client's game whose HTTP
+download failed and open a web page.
 
 The systemd servers have no automatic map sync. The custom maps must be
 in `/opt/etlegacy/etmain/` (shared by all three instances): copy them

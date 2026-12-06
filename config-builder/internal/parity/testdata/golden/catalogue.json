@@ -32750,6 +32750,2725 @@
    }
   ],
   [
+   "vg_fun_hns",
+   {
+    "dict": {
+     "type": {
+      "str": "bool"
+     },
+     "default": {
+      "int": "0"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Hide 'n Seek: one team hides, the other seeks; seekers are frozen and blind while the hiders hide (also !hns and the !insanity switch hns)"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.16.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": null
+    }
+   }
+  ],
+  [
+   "vg_fun_hns_hidetime",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "60"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Hide 'n Seek: seconds of the hide phase"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.16.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_hns"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "5"
+      },
+      {
+       "int": "600"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_hns_seektime",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "300"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Hide 'n Seek: seconds of the seek phase"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.16.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_hns"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "30"
+      },
+      {
+       "int": "3600"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_hns_endtime",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "8"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Hide 'n Seek: seconds between two rounds"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.16.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_hns"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "3"
+      },
+      {
+       "int": "60"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_hns_maxrounds",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "0"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Hide 'n Seek: end the map after this many rounds (0 = only the timelimit)"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.16.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_hns"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "0"
+      },
+      {
+       "int": "100"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_hns_minplayers",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "2"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Hide 'n Seek: players needed for a round"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.16.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_hns"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "2"
+      },
+      {
+       "int": "64"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_hns_seekers",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "2"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Hide 'n Seek: seekers per round, picked in rotation; 0 = team mode (the seeking team seeks)"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.16.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_hns"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "0"
+      },
+      {
+       "int": "32"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_hns_seekerteam",
+   {
+    "dict": {
+     "type": {
+      "str": "enum"
+     },
+     "default": {
+      "str": "1"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Hide 'n Seek: team that seeks first"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.16.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": [
+      {
+       "dict": {
+        "value": {
+         "str": "1"
+        },
+        "label": {
+         "str": "Axis"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "2"
+        },
+        "label": {
+         "str": "Allies"
+        }
+       }
+      }
+     ],
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_hns"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "str": "1"
+      },
+      {
+       "str": "2"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_hns_swap",
+   {
+    "dict": {
+     "type": {
+      "str": "bool"
+     },
+     "default": {
+      "int": "1"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Hide 'n Seek: the seeking team alternates every round"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.16.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_hns"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": null
+    }
+   }
+  ],
+  [
+   "vg_fun_hns_infect",
+   {
+    "dict": {
+     "type": {
+      "str": "bool"
+     },
+     "default": {
+      "int": "1"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Hide 'n Seek: found hiders become seekers (infection)"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.16.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_hns"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": null
+    }
+   }
+  ],
+  [
+   "vg_fun_hns_found_delay",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "2000"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Hide 'n Seek: ms from a hider's death to \"found\""
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.16.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_hns"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "0"
+      },
+      {
+       "int": "10000"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_hns_seeker_respawn",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "3000"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Hide 'n Seek: ms a dead seeker waits before respawning"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.16.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_hns"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "0"
+      },
+      {
+       "int": "30000"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_hns_blind",
+   {
+    "dict": {
+     "type": {
+      "str": "bool"
+     },
+     "default": {
+      "int": "1"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Hide 'n Seek: seekers see nothing during the hide phase (0 = only frozen)"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.16.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_hns"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": null
+    }
+   }
+  ],
+  [
+   "vg_fun_hns_hider_speed",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "110"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Hide 'n Seek: hiders' speed in percent"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.16.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_hns"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "50"
+      },
+      {
+       "int": "200"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_hns_seeker_speed",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "100"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Hide 'n Seek: seekers' speed in percent"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.16.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_hns"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "50"
+      },
+      {
+       "int": "200"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_hns_hider_tools",
+   {
+    "dict": {
+     "type": {
+      "str": "bool"
+     },
+     "default": {
+      "int": "0"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Hide 'n Seek: hiders keep their class tools"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.16.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_hns"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": null
+    }
+   }
+  ],
+  [
+   "vg_fun_hns_hider_weapon",
+   {
+    "dict": {
+     "type": {
+      "str": "enum"
+     },
+     "default": {
+      "str": "knife"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Hide 'n Seek: hiders' loadout"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.16.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": [
+      {
+       "dict": {
+        "value": {
+         "str": "class"
+        },
+        "label": {
+         "str": "Normal class weapons (a running weapon war included)"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "knife"
+        },
+        "label": {
+         "str": "Knife only"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "pistol"
+        },
+        "label": {
+         "str": "Luger / Colt (mod v0.14.0+)"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "smg"
+        },
+        "label": {
+         "str": "MP40 / Thompson (mod v0.14.0+)"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "rifle"
+        },
+        "label": {
+         "str": "Kar98 / M1 Carbine (no rifle grenades)"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "sniper"
+        },
+        "label": {
+         "str": "Scoped K43 / Garand"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "panzer"
+        },
+        "label": {
+         "str": "Panzerfaust / Bazooka"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "grenade"
+        },
+        "label": {
+         "str": "Hand grenades, 4 for every class, +1 every 5 s (mod v0.14.0+)"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "riflenade"
+        },
+        "label": {
+         "str": "GPG40 / M7 rifle grenades, +1 every 5 s (mod v0.14.0+)"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "flamethrower"
+        },
+        "label": {
+         "str": "Flamethrower (mod v0.14.0+)"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "poison"
+        },
+        "label": {
+         "str": "Poison syringe for every class, +1 every 5 s (mod v0.14.0+)"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "smoke"
+        },
+        "label": {
+         "str": "Choking smoke grenades (mod v0.14.0+)"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "binoculars"
+        },
+        "label": {
+         "str": "Binocular artillery for every class (mod v0.14.0+)"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "pliers"
+        },
+        "label": {
+         "str": "Pliers instead of the knife (mod v0.14.0+)"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "mortar"
+        },
+        "label": {
+         "str": "Mortar (mod v0.14.0+)"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "mg"
+        },
+        "label": {
+         "str": "Mobile MG42 / Browning (mod v0.14.0+)"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "venom"
+        },
+        "label": {
+         "str": "Venom rotary gun, once its weapon assets are installed (mod v0.14.0+)"
+        }
+       }
+      }
+     ],
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_hns"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "str": "class"
+      },
+      {
+       "str": "knife"
+      },
+      {
+       "str": "pistol"
+      },
+      {
+       "str": "smg"
+      },
+      {
+       "str": "rifle"
+      },
+      {
+       "str": "sniper"
+      },
+      {
+       "str": "panzer"
+      },
+      {
+       "str": "grenade"
+      },
+      {
+       "str": "riflenade"
+      },
+      {
+       "str": "flamethrower"
+      },
+      {
+       "str": "poison"
+      },
+      {
+       "str": "smoke"
+      },
+      {
+       "str": "binoculars"
+      },
+      {
+       "str": "pliers"
+      },
+      {
+       "str": "mortar"
+      },
+      {
+       "str": "mg"
+      },
+      {
+       "str": "venom"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_hns_seeker_weapon",
+   {
+    "dict": {
+     "type": {
+      "str": "enum"
+     },
+     "default": {
+      "str": "class"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Hide 'n Seek: seekers' loadout"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.16.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": [
+      {
+       "dict": {
+        "value": {
+         "str": "class"
+        },
+        "label": {
+         "str": "Normal class weapons (a running weapon war included)"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "knife"
+        },
+        "label": {
+         "str": "Knife only"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "pistol"
+        },
+        "label": {
+         "str": "Luger / Colt (mod v0.14.0+)"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "smg"
+        },
+        "label": {
+         "str": "MP40 / Thompson (mod v0.14.0+)"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "rifle"
+        },
+        "label": {
+         "str": "Kar98 / M1 Carbine (no rifle grenades)"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "sniper"
+        },
+        "label": {
+         "str": "Scoped K43 / Garand"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "panzer"
+        },
+        "label": {
+         "str": "Panzerfaust / Bazooka"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "grenade"
+        },
+        "label": {
+         "str": "Hand grenades, 4 for every class, +1 every 5 s (mod v0.14.0+)"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "riflenade"
+        },
+        "label": {
+         "str": "GPG40 / M7 rifle grenades, +1 every 5 s (mod v0.14.0+)"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "flamethrower"
+        },
+        "label": {
+         "str": "Flamethrower (mod v0.14.0+)"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "poison"
+        },
+        "label": {
+         "str": "Poison syringe for every class, +1 every 5 s (mod v0.14.0+)"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "smoke"
+        },
+        "label": {
+         "str": "Choking smoke grenades (mod v0.14.0+)"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "binoculars"
+        },
+        "label": {
+         "str": "Binocular artillery for every class (mod v0.14.0+)"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "pliers"
+        },
+        "label": {
+         "str": "Pliers instead of the knife (mod v0.14.0+)"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "mortar"
+        },
+        "label": {
+         "str": "Mortar (mod v0.14.0+)"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "mg"
+        },
+        "label": {
+         "str": "Mobile MG42 / Browning (mod v0.14.0+)"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "venom"
+        },
+        "label": {
+         "str": "Venom rotary gun, once its weapon assets are installed (mod v0.14.0+)"
+        }
+       }
+      }
+     ],
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_hns"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "str": "class"
+      },
+      {
+       "str": "knife"
+      },
+      {
+       "str": "pistol"
+      },
+      {
+       "str": "smg"
+      },
+      {
+       "str": "rifle"
+      },
+      {
+       "str": "sniper"
+      },
+      {
+       "str": "panzer"
+      },
+      {
+       "str": "grenade"
+      },
+      {
+       "str": "riflenade"
+      },
+      {
+       "str": "flamethrower"
+      },
+      {
+       "str": "poison"
+      },
+      {
+       "str": "smoke"
+      },
+      {
+       "str": "binoculars"
+      },
+      {
+       "str": "pliers"
+      },
+      {
+       "str": "mortar"
+      },
+      {
+       "str": "mg"
+      },
+      {
+       "str": "venom"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_hns_taunt",
+   {
+    "dict": {
+     "type": {
+      "str": "bitmask"
+     },
+     "default": {
+      "int": "1"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Hide 'n Seek: taunts against camping"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.16.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_hns"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": [
+      {
+       "dict": {
+        "value": {
+         "int": "1"
+        },
+        "label": {
+         "str": "Sound at the hider"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "int": "2"
+        },
+        "label": {
+         "str": "Radar ping for the seekers"
+        }
+       }
+      }
+     ],
+     "zero_label": {
+      "str": "no taunts"
+     },
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "0"
+      },
+      {
+       "int": "3"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_hns_taunt_interval",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "30"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Hide 'n Seek: seconds between two taunts"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.16.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_hns"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "5"
+      },
+      {
+       "int": "300"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_hns_taunt_start",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "60"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Hide 'n Seek: seconds of seeking before the first taunt"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.16.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_hns"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "0"
+      },
+      {
+       "int": "3600"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_hns_taunt_sound",
+   {
+    "dict": {
+     "type": {
+      "str": "string"
+     },
+     "default": {
+      "str": "sound/world/rooster.wav"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Hide 'n Seek: taunt sound, a sound/...wav or .ogg file the clients have"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.16.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_hns"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": null
+    }
+   }
+  ],
+  [
+   "vg_fun_hns_ping_time",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "3000"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Hide 'n Seek: ms a radar ping stays on the seekers' screens"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.16.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_hns"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "500"
+      },
+      {
+       "int": "10000"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_hns_xp_find",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "5"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Hide 'n Seek: XP for the seeker per found hider"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.16.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_hns"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "0"
+      },
+      {
+       "int": "100"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_hns_xp_survive",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "1"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Hide 'n Seek: XP per survived interval of seeking"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.16.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_hns"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "0"
+      },
+      {
+       "int": "100"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_hns_survive_interval",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "30"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Hide 'n Seek: seconds per survive interval"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.16.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_hns"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "5"
+      },
+      {
+       "int": "600"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_hns_xp_round",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "10"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Hide 'n Seek: XP for every surviving hider when the hiders win"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.16.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_hns"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "0"
+      },
+      {
+       "int": "100"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_hns_xp_seekwin",
+   {
+    "dict": {
+     "type": {
+      "str": "int"
+     },
+     "default": {
+      "int": "2"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Hide 'n Seek: XP for every seeker when all hiders are found"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.16.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": null,
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_hns"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "int": "0"
+      },
+      {
+       "int": "100"
+      }
+     ]
+    }
+   }
+  ],
+  [
+   "vg_fun_hns_bots",
+   {
+    "dict": {
+     "type": {
+      "str": "enum"
+     },
+     "default": {
+      "str": "1"
+     },
+     "category": {
+      "str": "fun"
+     },
+     "description": {
+      "str": "Hide 'n Seek: Omni-bots"
+     },
+     "archive": {
+      "bool": true
+     },
+     "secret": {
+      "bool": false
+     },
+     "since_version": {
+      "str": "v0.16.0"
+     },
+     "deprecated": {
+      "bool": false
+     },
+     "release": null,
+     "options": [
+      {
+       "dict": {
+        "value": {
+         "str": "0"
+        },
+        "label": {
+         "str": "Kicked while Hide 'n Seek runs"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "1"
+        },
+        "label": {
+         "str": "Always seekers"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
+         "str": "2"
+        },
+        "label": {
+         "str": "Both roles (tests, bot-only servers)"
+        }
+       }
+      }
+     ],
+     "requires": [
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      },
+      {
+       "dict": {
+        "cvar": {
+         "str": "vg_fun_hns"
+        },
+        "value": {
+         "int": "1"
+        },
+        "message": null
+       }
+      }
+     ],
+     "inactive_value": null,
+     "flags": null,
+     "zero_label": null,
+     "allow_percent": {
+      "bool": false
+     },
+     "allow_zero": {
+      "bool": false
+     },
+     "format": null,
+     "color_codes": {
+      "bool": false
+     },
+     "range": [
+      {
+       "str": "0"
+      },
+      {
+       "str": "1"
+      },
+      {
+       "str": "2"
+      }
+     ]
+    }
+   }
+  ],
+  [
    "wg_telemetry",
    {
     "dict": {
@@ -35356,6 +38075,44 @@
   "Trip mines: live mines per player": "Stolperdraht-Minen: aktive Minen pro Spieler",
   "Trip mines: live mines per team": "Stolperdraht-Minen: aktive Minen pro Team",
   "Trip mines: enemies see the wire (own team and spectators always do)": "Stolperdraht-Minen: Gegner sehen den Draht (das eigene Team und Zuschauer immer)",
-  "Trip mines: percent of the class charge bar one mine costs (0 = free)": "Stolperdraht-Minen: Prozent des Klassen-Ladebalkens, die eine Mine kostet (0 = kostenlos)"
+  "Trip mines: percent of the class charge bar one mine costs (0 = free)": "Stolperdraht-Minen: Prozent des Klassen-Ladebalkens, die eine Mine kostet (0 = kostenlos)",
+  "Hide 'n Seek: one team hides, the other seeks; seekers are frozen and blind while the hiders hide (also !hns and the !insanity switch hns)": "Verstecken (Hide 'n Seek): ein Team versteckt sich, das andere sucht; die Sucher sind eingefroren und blind, solange sich die anderen verstecken (auch !hns und der !insanity-Schalter hns)",
+  "Hide 'n Seek: seconds of the hide phase": "Verstecken: Sekunden der Versteckphase",
+  "Hide 'n Seek: seconds of the seek phase": "Verstecken: Sekunden der Suchphase",
+  "Hide 'n Seek: seconds between two rounds": "Verstecken: Sekunden zwischen zwei Runden",
+  "Hide 'n Seek: end the map after this many rounds (0 = only the timelimit)": "Verstecken: die Map nach so vielen Runden beenden (0 = nur das Zeitlimit)",
+  "Hide 'n Seek: players needed for a round": "Verstecken: Spieler, die für eine Runde nötig sind",
+  "Hide 'n Seek: seekers per round, picked in rotation; 0 = team mode (the seeking team seeks)": "Verstecken: Sucher pro Runde, reihum ausgewählt; 0 = Team-Modus (das suchende Team sucht)",
+  "Hide 'n Seek: team that seeks first": "Verstecken: Team, das zuerst sucht",
+  "Hide 'n Seek: the seeking team alternates every round": "Verstecken: das suchende Team wechselt jede Runde",
+  "Hide 'n Seek: found hiders become seekers (infection)": "Verstecken: gefundene Versteckte werden zu Suchern (Ansteckung)",
+  "Hide 'n Seek: ms from a hider's death to \"found\"": "Verstecken: ms vom Tod eines Versteckten bis \"gefunden\"",
+  "Hide 'n Seek: ms a dead seeker waits before respawning": "Verstecken: ms, die ein toter Sucher bis zum Respawn wartet",
+  "Hide 'n Seek: seekers see nothing during the hide phase (0 = only frozen)": "Verstecken: Sucher sehen während der Versteckphase nichts (0 = nur eingefroren)",
+  "Hide 'n Seek: hiders' speed in percent": "Verstecken: Tempo der Versteckten in Prozent",
+  "Hide 'n Seek: seekers' speed in percent": "Verstecken: Tempo der Sucher in Prozent",
+  "Hide 'n Seek: hiders keep their class tools": "Verstecken: Versteckte behalten ihre Klassen-Werkzeuge",
+  "Hide 'n Seek: hiders' loadout": "Verstecken: Ausrüstung der Versteckten",
+  "Hide 'n Seek: seekers' loadout": "Verstecken: Ausrüstung der Sucher",
+  "Hide 'n Seek: taunts against camping": "Verstecken: Lockrufe gegen Camper",
+  "Hide 'n Seek: seconds between two taunts": "Verstecken: Sekunden zwischen zwei Lockrufen",
+  "Hide 'n Seek: seconds of seeking before the first taunt": "Verstecken: Sekunden Suche vor dem ersten Lockruf",
+  "Hide 'n Seek: taunt sound, a sound/...wav or .ogg file the clients have": "Verstecken: Lockruf-Sound, eine sound/...wav- oder .ogg-Datei, die die Clients haben",
+  "Hide 'n Seek: ms a radar ping stays on the seekers' screens": "Verstecken: ms, die ein Radar-Ping auf den Bildschirmen der Sucher bleibt",
+  "Hide 'n Seek: XP for the seeker per found hider": "Verstecken: XP für den Sucher pro gefundenem Versteckten",
+  "Hide 'n Seek: XP per survived interval of seeking": "Verstecken: XP pro überlebtem Suchintervall",
+  "Hide 'n Seek: seconds per survive interval": "Verstecken: Sekunden pro Überlebensintervall",
+  "Hide 'n Seek: XP for every surviving hider when the hiders win": "Verstecken: XP für jeden überlebenden Versteckten, wenn die Versteckten gewinnen",
+  "Hide 'n Seek: XP for every seeker when all hiders are found": "Verstecken: XP für jeden Sucher, wenn alle Versteckten gefunden sind",
+  "Hide 'n Seek: Omni-bots": "Verstecken: Omni-Bots",
+  "Normal class weapons (a running weapon war included)": "Normale Klassenwaffen (inkl. laufendem Waffenkrieg)",
+  "Kicked while Hide 'n Seek runs": "Werden gekickt, solange Verstecken läuft",
+  "Always seekers": "Immer Sucher",
+  "Both roles (tests, bot-only servers)": "Beide Rollen (Tests, reine Bot-Server)",
+  "Sound at the hider": "Sound beim Versteckten",
+  "Radar ping for the seekers": "Radar-Ping für die Sucher",
+  "no taunts": "keine Lockrufe",
+  "Axis": "Axis",
+  "Allies": "Allies"
  }
 }
