@@ -74,6 +74,69 @@ def code_strings() -> dict[str, str]:
     return found
 
 
+# Go port (0.10): config-builder/**/*.go next to the Python package. Its
+# translated literals share data/locale/de.yaml with the Python code, so
+# they take part in the completeness *and* the stale check: a Go-only
+# string needs a German entry, and an entry only Go uses is not stale.
+GO_ROOT = PKG.parent.parent  # config-builder/ (src/vanguard_config_builder -> ..)
+# A call i18n.T(...) / i18n.N(...) or a package-local tr(...) helper whose
+# first argument is one string literal or literals joined with "+"
+# (interpreted "..." or raw `...`), across line breaks.
+_GO_LIT = r'(?:"(?:[^"\\\n]|\\.)*"|`[^`]*`)'
+_GO_CALL = re.compile(
+    r"(?<![\w.])(?:i18n\.T|i18n\.N|tr)\(\s*(" + _GO_LIT + r"(?:\s*\+\s*" + _GO_LIT + r")*)\s*[,)]",
+)
+_GO_PIECE = re.compile(_GO_LIT)
+
+
+def _go_literal(piece: str) -> str:
+    """Value of one Go string literal (raw or interpreted)."""
+    if piece.startswith("`"):
+        return piece[1:-1]
+    # Go's interpreted-string escapes used here (\n, \t, \", \\, \uXXXX)
+    # mean the same in a Python string literal.
+    return ast.literal_eval(piece)
+
+
+def go_strings() -> dict[str, str]:
+    """Every literal the Go port passes to i18n.T / i18n.N / tr.
+
+    Test files are skipped: they may pass English on purpose.
+    """
+    found: dict[str, str] = {}
+    for path in sorted(GO_ROOT.rglob("*.go")):
+        if path.name.endswith("_test.go"):
+            continue
+        # Blank out full-line comments (doc comments quote example calls
+        # like i18n.T("...")); keeping the line breaks keeps line numbers.
+        text = re.sub(r"(?m)^[ \t]*//.*$", "", path.read_text(encoding="utf-8"))
+        for match in _GO_CALL.finditer(text):
+            value = "".join(_go_literal(p) for p in _GO_PIECE.findall(match.group(1)))
+            line = text.count("\n", 0, match.start()) + 1
+            found.setdefault(value, f"{path.relative_to(GO_ROOT)}:{line}")
+    return found
+
+
+def test_go_scanner_finds_go_strings() -> None:
+    # Guard against the regex silently matching nothing (it would turn
+    # both Go checks into no-ops): the Go CLI translates these.
+    found = go_strings()
+    assert "error: {message}" in found
+    assert "{n} warnings" in found
+    # A "+"-joined literal is collected as one text.
+    assert ("Language of messages and help: en or de (default: VGM_LANG, "
+            "the saved GUI choice, then the OS locale)") in found
+
+
+def test_every_go_string_has_german() -> None:
+    de = german()
+    missing = {t: w for t, w in go_strings().items() if t not in de}
+    assert not missing, (
+        "Go strings without German translation (add them to data/locale/de.yaml):\n"
+        + "\n".join(f"  {w}: {t!r}" for t, w in missing.items())
+    )
+
+
 def catalogue_strings() -> dict[str, str]:
     """Every user-visible text in cvars.yaml and the profile YAMLs.
 
@@ -144,7 +207,7 @@ def test_no_stale_german_entries() -> None:
     # An entry nobody uses any more is usually an English text that was
     # edited (the German then hangs on the old key). Removing it keeps
     # the catalogue honest.
-    used = set(code_strings()) | set(catalogue_strings())
+    used = set(code_strings()) | set(catalogue_strings()) | set(go_strings())
     stale = sorted(set(german()) - used)
     assert not stale, "unused entries in data/locale/de.yaml:\n" + "\n".join(
         f"  {t!r}" for t in stale

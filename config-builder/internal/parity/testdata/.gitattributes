@@ -1,0 +1,3 @@
+# Byte-exact test inputs and goldens: never normalise line endings
+# (encoding.cfg deliberately mixes CRLF, CR and odd separators).
+* -text
