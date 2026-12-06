@@ -16,20 +16,43 @@ name the tool and its version (`--version` or the About dialog).
 
 ## Build, lint and test
 
-Python 3.10 or newer. Run the same checks as CI from the tool folder:
+**config-builder** is written in Go since v0.10.0 (Go 1.24 or newer, CI
+uses 1.27; module root `config-builder/`). Run the same checks as CI:
 
-    cd config-builder            # or: cd updater
+    cd config-builder
+    test -z "$(gofmt -l .)"
+    go vet ./...
+    go run honnef.co/go/tools/cmd/staticcheck@2026.2.2 ./...
+    CGO_ENABLED=0 go test ./...      # core, CLI, parity goldens
+    go test ./internal/gui/...       # GUI logic (cgo + GL/X11/Wayland headers)
+    go build ./cmd/vanguard-config-builder   # GUI + CLI binary
+
+A CLI-only binary needs no C compiler:
+`CGO_ENABLED=0 go build -tags nogui ./cmd/vanguard-config-builder`. The
+GUI build needs cgo and, on Linux, the OpenGL/X11/Wayland development
+packages listed in the config builder's
+[README](config-builder/README.md#run-from-source).
+
+The legacy Python implementation stays in the folder until the Go
+release is verified; its tests still run in CI, and two of them guard
+data Go uses too (`tests/test_i18n.py` also scans the Go `i18n.T`/`i18n.N`
+literals). After changing data files or shared behaviour, refresh the
+parity goldens with `python tools/make_golden.py` (Python 3.13.5):
+
+    cd config-builder
     python -m venv .venv && . .venv/bin/activate
     pip install -r requirements-dev.txt
     ruff check .
     python -m pytest tests/ -v
 
-Run the config builder from source: `pip install -e .` in
-`config-builder/`, then `vanguard-config-builder` (GUI) or
-`vanguard-config-builder --help` (CLI); see its
-[README](config-builder/README.md). The updater is a single
+**updater**: Python 3.10 or newer, same commands in `updater/`
+(`ruff check .`, `python -m pytest tests/ -v`). It is a single
 stdlib-only file (`updater/vanguard_update.py`) and its tests never
-touch the network.
+touch the network. `official-servers/` is shell + config files: run
+`official-servers/tests/run_tests.sh` (with the config builder installed,
+so the generated `profile.cfg` files are compared); after changing a
+profile in `official-servers/profiles/`, run
+`official-servers/tools/build-configs.sh` and commit the result.
 
 ## Rules for this repository
 
@@ -39,8 +62,8 @@ touch the network.
   root [CHANGELOG.md](CHANGELOG.md). The release workflow uses the
   tool's changelog section as release text.
 - **English and German.** Every user-visible string of the config
-  builder needs EN + DE, in the code (`_()`) and in the data YAMLs; the
-  test suite enforces it. How: [config-builder/docs/TRANSLATIONS.md](config-builder/docs/TRANSLATIONS.md).
+  builder needs EN + DE, in the code (Go `i18n.T()`, legacy Python `_()`)
+  and in the data YAMLs; the test suite enforces it. How: [config-builder/docs/TRANSLATIONS.md](config-builder/docs/TRANSLATIONS.md).
   The config builder README has a German version
   ([README.de.md](config-builder/README.de.md)); keep both in step.
 - **Cvars follow the mod.** New or changed cvars in `cvars.yaml` use the

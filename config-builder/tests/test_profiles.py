@@ -71,6 +71,8 @@ class TestBundledProfiles:
         assert resolved.values == {
             # From _base (0.6): placeholder instead of "ETLHost".
             "sv_hostname": "VanguardMod Server",
+            # From _base (0.10.1): load no configs/*.config at map start.
+            "g_customConfig": "",
             "sv_fps": 40,
             "sv_maxclients": 12,
             "g_antilag": 1,
@@ -94,6 +96,10 @@ class TestBundledProfiles:
             "vanguard_cup_cvarrules": 1,
             "vanguard_dev": 0,
             "vg_fun": 0,
+            # 0.10.1: stated instead of coming from defaultpublic.config.
+            "team_maxplayers": 6,
+            "g_pronedelay": 1,
+            "sv_wh_active": 1,
         }
 
     def test_public_resolves_to_v01_inline_dict(self) -> None:
@@ -103,6 +109,8 @@ class TestBundledProfiles:
         assert resolved.values == {
             # From _base (0.6): placeholder instead of "ETLHost".
             "sv_hostname": "VanguardMod Server",
+            # From _base (0.10.1): load no configs/*.config at map start.
+            "g_customConfig": "",
             "sv_fps": 20,
             "sv_maxclients": 32,
             "g_antilag": 1,
@@ -128,6 +136,10 @@ class TestBundledProfiles:
             "vg_fun_falldmg_dmg_25": 20,
             "vg_fun_falldmg_dmg_50": 40,
             "vg_fun_falldmg_gib_health": -300,
+            # 0.10.1: what defaultpublic.config used to set for pubs.
+            "g_teamForceBalance": 1,
+            "match_timeoutcount": 0,
+            "g_pronedelay": 1,
         }
 
     def test_scrim_resolves_to_v01_inline_dict(self) -> None:
@@ -142,6 +154,8 @@ class TestBundledProfiles:
         assert resolved.values == {
             # From _base (0.6): placeholder instead of "ETLHost".
             "sv_hostname": "VanguardMod Server",
+            # From _base (0.10.1): load no configs/*.config at map start.
+            "g_customConfig": "",
             "sv_fps": 40,
             "sv_maxclients": 16,
             "g_antilag": 1,
@@ -164,6 +178,8 @@ class TestBundledProfiles:
             # client cvar rules on as well (config-builder 0.5.0).
             "vanguard_cup_cvarrules": 1,
             "vanguard_dev": 1,
+            # 0.10.1: cup netcode profile -> engine anti-wallhack on.
+            "sv_wh_active": 1,
         }
 
     def test_chain_attribute_records_inheritance(self) -> None:

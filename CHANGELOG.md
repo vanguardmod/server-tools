@@ -15,6 +15,7 @@ changelog, not here:**
 |---|---|
 | config-builder | [config-builder/CHANGELOG.md](config-builder/CHANGELOG.md) |
 | updater (`vanguard-update`) | [updater/CHANGELOG.md](updater/CHANGELOG.md) |
+| official-servers | [official-servers/CHANGELOG.md](official-servers/CHANGELOG.md) |
 
 Every change adds a line under `[Unreleased]` in the matching
 changelog; when a batch of repository-level changes is done, the
@@ -24,6 +25,19 @@ section here is renamed to the date.
 
 ### Changed
 
+- config-builder release 0.10.1 (presets write `g_customConfig ""` so
+  `defaultpublic.config` no longer overrides them; cup `sv_wh_active 1`;
+  new validator warning, see its changelog).
+
+- config-builder release 0.10.0: rewritten in Go (native GUI with
+  search, instant page switches; same CLI), see its changelog.
+
+- README and `CONTRIBUTING.md` / `CONTRIBUTING.de.md`: build, lint and
+  test the config builder with Go (gofmt, go vet, staticcheck, go test,
+  GUI build headers, CLI-only `nogui` build); the Python commands stay
+  as legacy until the Python code is removed. The README's tools table
+  and "at a glance" list name the CLI-only platforms.
+
 - config-builder release 0.9.1 ("Find cvar" search with Ctrl+F, greyed
   names of cvars with an unmet prerequisite, see its changelog).
 
@@ -31,6 +45,10 @@ section here is renamed to the date.
   its changelog).
 
 ### Added
+
+- `official-servers/`: configuration package for the official
+  VanguardMod servers, with its own CI workflow
+  `official-servers-ci.yml` (see its changelog).
 
 - This repository-level changelog, `CONTRIBUTING.md` and
   `CONTRIBUTING.de.md` (build, lint and test per tool, changelog and

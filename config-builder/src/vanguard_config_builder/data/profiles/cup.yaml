@@ -27,3 +27,12 @@ overrides:
   # so the generated cfg states it instead of relying on the default.
   vanguard_cup_cvarrules: 1
   vg_fun: 0                     # cup-orthodox: every vg_fun_* cvar ignored
+  # 0.10.1 (g_customConfig "" in _base, so nothing from defaultpublic
+  # any more): 6v6 stated explicitly instead of only via sv_maxclients.
+  team_maxplayers: 6
+  # ETPro/cup standard 1750 ms prone lock; defaultpublic used to set
+  # it (the mod's copy says "cup-orthodox"), now the preset does.
+  g_pronedelay: 1
+  # Engine anti-wallhack. WolfGuard's integrity check wants it on a cup
+  # server and reported "integrity weak:sv_wh_active" without it.
+  sv_wh_active: 1

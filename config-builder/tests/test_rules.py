@@ -216,11 +216,12 @@ class TestBundledRules:
         db = load_cvar_database(default_database_path())
         assert [r.id for r in db.rules] == [
             "high-fps-without-antilag", "vg-fun-falldmg-delta-order",
-            "cup-without-cvarrules",
+            "cup-without-cvarrules", "cup-without-wh-active",
         ]
 
     def test_fps_rule_message_unchanged_from_v010(self) -> None:
-        assert m.validate({"sv_fps": 40, "g_antilag": 0}) == [
+        # g_customConfig "": keep the 0.10.1 defaultpublic warning out.
+        assert m.validate({"sv_fps": 40, "g_antilag": 0, "g_customConfig": ""}) == [
             "sv_fps>=40 without g_antilag=1 is unusual for high-tickrate play",
         ]
 
@@ -247,7 +248,7 @@ class TestBundledRules:
         assert validate({"sv_fps": 40, "g_antilag": 0}, m.CVARS) != []
 
     def test_empty_rule_list_disables_rules(self) -> None:
-        assert validate({"sv_fps": 40, "g_antilag": 0}, m.CVARS, []) == []
+        assert validate({"sv_fps": 40, "g_antilag": 0, "g_customConfig": ""}, m.CVARS, []) == []
 
     def test_cli_validate_reports_rule(self, tmp_path: Path, capsys) -> None:
         cfg = tmp_path / "server.cfg"

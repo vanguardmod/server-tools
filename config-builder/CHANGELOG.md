@@ -9,7 +9,84 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+## [0.10.1] — 2026-12-06
+
+### Fixed
+
+- **Presets no longer undone at map start.** ETLegacy loads
+  `configs/<g_customConfig>.config` (engine default `defaultpublic`) at
+  every map start, and its values replace server.cfg's — the official
+  servers ran the cup preset with public class limits (-1),
+  `g_doWarmup 0`, `g_teamForceBalance 1` and 20 server fps after the
+  first map change. All presets now write `g_customConfig ""` (via
+  `_base`) and state the values they used to get from that file:
+  cup `team_maxplayers 6`, `g_pronedelay 1` (ETPro/cup prone lock);
+  public `g_teamForceBalance 1`, `match_timeoutcount 0`,
+  `g_pronedelay 1` (plays exactly as before). `g_friendlyFire` is not
+  in `defaultpublic.config`, so a public server getting friendly fire
+  back has another source (e.g. a map or vote config).
+  Side effect on public: the four client network rules of
+  `defaultpublic.config` (`rate EQ 25000`, `cl_maxpackets EQ 125`,
+  `snaps EQ 20`, `com_maxfps IN 40 125`) are no longer loaded; cup and
+  practice are unaffected (the cup rule set has its own `rate`,
+  `cl_maxpackets`, `snaps` and `com_maxfps` rules).
+- **Mouse wheel over an input field scrolls the page again** (owner
+  report "when my mouse is over an input field I can't scroll
+  anymore"). A Fyne entry renders its text in its own scroll container,
+  and the driver hands the wheel to the deepest scrollable object under
+  the pointer, so text, number and admin-level fields swallowed it.
+  Every single-line field now has a transparent layer on top that only
+  takes the wheel and passes it to the page (clicks, selection, cursor
+  and tooltips still reach the field); test
+  `TestWheelOverEntryScrollsPage`, also checked under Xvfb. The Python
+  GUI had a related bug: the wheel over a number spinbox or a drop-down
+  silently changed its value (`sv_fps` 20 -> 19, netcode profile
+  public -> custom) while scrolling. There the wheel now only scrolls
+  the page.
+- **Cup and practice presets enable `sv_wh_active 1`**: WolfGuard's
+  integrity check (`sv_pure 1`, `sv_cheats 0`, `g_antiwarp 1`,
+  `sv_wh_active 1`) reported cup servers as "integrity weak" without
+  the engine anti-wallhack.
+
+### Added
+
+- **Validator warning for `g_customConfig`** (Go and Python, English +
+  German): when the effective `g_customConfig` is `defaultpublic` — also
+  when the cfg has no such line, since that is the engine default — and
+  the cfg sets cvars that file overrides to other values, one warning
+  lists them and suggests `set g_customConfig ""`. Values equal to the
+  catalogue default are not listed (the GUI validates every field).
+  Other config names are not checked (their contents are unknown).
+- **Rule `cup-without-wh-active`** (warning): `vanguard_netcode_profile
+  cup` together with `sv_wh_active 0`.
+
 ### Changed
+
+- `g_customConfig`: description (English + German) explains the
+  per-map-start override; `archive: true` like the mod's
+  `CVAR_ARCHIVE`, so it is written with `seta`.
+
+## [0.10.0] — 2026-12-06
+
+The first Go release: a native single binary (GUI + CLI) replaces the
+Python/PyInstaller build. The Python code stays in the repository until
+this release is verified.
+
+### Changed
+
+- **Documentation for the Go release.** README / README.de: status,
+  download table with the GUI / CLI-only column (Linux x86, Linux ARMv7
+  and Windows ARM64 are CLI only), the Linux GUI libraries, the search
+  field and keyboard shortcuts, profile files, building from source with
+  Go (GUI headers, `-tags nogui`), Go build/lint/test and project
+  layout; the Windows "slow start" / folder-zip advice and the
+  PyInstaller notes are gone, the Python instructions are marked legacy.
+  `docs/CLI_USAGE.md`: binaries are Go, CLI unchanged, CLI-only builds
+  exit 3 without a subcommand. `docs/TRANSLATIONS.md`: `i18n.T`/`i18n.N`
+  in Go and how `tests/test_i18n.py` scans them.
+  `docs/CVAR_DATABASE_SCHEMA.md` / `docs/PROFILE_FORMAT.md`: the data is
+  embedded (rebuild instead of Reload), Save/Load profile file, the Go
+  loader's scalar-only profile values.
 
 - **GUI rewritten in Go with Fyne** (`internal/gui`), replacing the
   Python/tkinter GUI: a native binary that starts in well under a second
@@ -21,6 +98,13 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
   profiles, cfg import/export, "write all cvars", live preview with
   validation, admin levels editor, About, English/German switch at
   runtime (same `settings.json`).
+- **Release binaries are built with Go** instead of PyInstaller (same
+  asset names, same nine platforms). Linux x64/ARM64, Windows x64/x86
+  and macOS get the GUI; Linux x86, Linux ARMv7 and Windows ARM64 get a
+  static CLI-only build (marked "CLI only" in the release
+  table). The Linux GUI needs glibc 2.35+ and the usual OpenGL/X11
+  desktop libraries. The Windows x64 one-folder zip is gone (the Go exe
+  starts fast on its own).
 - File → "Reload cvars & profiles" (Ctrl+R) is gone: the data is
   embedded in the binary, there is nothing on disk to re-read.
 

@@ -985,8 +985,11 @@ cvars:
     type: string
     default: "defaultpublic"
     category: match
-    description: "ETLegacy server config (configs/<name>.config) loaded at start, e.g. defaultpublic, legacy3, legacy6"
-    archive: false
+    # 0.10.1: the description now says what bit the official servers:
+    # the file is loaded at EVERY map start (G_InitGame -> G_configSet)
+    # and its values replace server.cfg's. The presets write "".
+    description: "ETLegacy server config (configs/<name>.config) loaded at every map start; its values override server.cfg. Empty = load none (the presets use that); engine default defaultpublic, others e.g. legacy3, legacy6"
+    archive: true
     secret: false
 
   g_multiview:
@@ -3291,6 +3294,11 @@ cvars:
       - { value: "smg",          label: "MP40 / Thompson (mod v0.14.0+)" }
       - { value: "mg",           label: "Mobile MG42 / Browning (mod v0.14.0+)" }
       - { value: "pistol",       label: "Luger / Colt (mod v0.14.0+)" }
+      # The Venom rotary gun (vanguard#93). The mod knows the word from
+      # v0.14.0, but the war only runs once the Venom's weapon assets are
+      # installed; without them the server runs no war (and !war venom
+      # refuses), hence the note in the label.
+      - { value: "venom",        label: "Venom rotary gun, once its weapon assets are installed (mod v0.14.0+)" }
       # Last, so the dropdown opens with the real choices first. Only
       # mod v0.11.0+ accepts them silently; v0.10.0 also treats them
       # as "off", but with a typo warning in the console.
@@ -6071,3 +6079,19 @@ rules:
       - { cvar: vanguard_netcode_profile, op: "==", value: cup }
       - { cvar: vanguard_cup_cvarrules, op: "==", value: 0 }
     message: "vanguard_netcode_profile cup with vanguard_cup_cvarrules 0: the shipped client cvar rules are off; make sure your own sv_cvar rules are loaded"
+
+  # 0.10.1: WolfGuard's integrity check (wolfguard/wg_integrity.c)
+  # asserts sv_pure 1, sv_cheats 0, g_antiwarp 1 and sv_wh_active 1 and
+  # warns loudly on a cup server when one fails ("weak:sv_wh_active").
+  # sv_wh_active defaults to 0, so a cup cfg must turn it on. Warning:
+  # a cup without it still runs, it is just less protected.
+  - id: cup-without-wh-active
+    kind: conflict
+    severity: warning
+    description: >-
+      WolfGuard reports "integrity weak" on a cup server without the
+      engine anti-wallhack (sv_wh_active 1).
+    when:
+      - { cvar: vanguard_netcode_profile, op: "==", value: cup }
+      - { cvar: sv_wh_active, op: "==", value: 0 }
+    message: "vanguard_netcode_profile cup with sv_wh_active 0: WolfGuard reports the server as \"integrity weak\"; cup servers should run the engine anti-wallhack"

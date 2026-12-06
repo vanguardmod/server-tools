@@ -1,0 +1,44 @@
+# =============================================================================
+# Official Insanity / War profile — the project's own chaos server.
+# -----------------------------------------------------------------------------
+# Rendered into official-servers/instances/insanity/profile.cfg ("Official
+# Insanity/War", marked "Official" on vanguardmod.com).
+#
+# Extends `official-fun`, so it has the same fun base (double jump,
+# throwing knives, sprees, killer info, goomba, shove, bots). What makes
+# it "insanity" is NOT in this profile: every map of the rotation gets
+# its own weapon war and insanity switches from a map settings sidecar
+# (official-servers/instances/insanity/maps/<map>.vgfun, read by the mod
+# because vg_fun_mapsettings is 1). Those values are per-map overrides:
+# the server cvars below stay the base, and on the next map the next
+# sidecar applies (docs/VG_FUN_MODE.md "For mappers").
+#
+# The base keeps the rotating keys at their "off" defaults (inherited
+# from official-fun, which states them explicitly: vg_fun_weaponwar "",
+# instantspawn / infiniteammo / nocharge / crazygravity / headshotonly /
+# instagib / infinitesprint 0, lowgrav 1.0), so a map without a sidecar
+# is a plain fun map, never a leftover war of the previous map.
+# =============================================================================
+
+profile_name: "Official Insanity / War (per-map chaos)"
+description: "VanguardMod official chaos server: official fun base, weapon wars and insanity switches per map via maps/<map>.vgfun"
+extends: official-fun
+
+overrides:
+  sv_hostname: "^7Vanguard^1Mod ^7| ^1Official Insanity/War ^7| bots"
+  g_motd: "VanguardMod Official Insanity/War - every map a different war. /vg_funinfo shows this map's rules"
+  # 20 player slots + 2 private: chaos modes get messy with more.
+  sv_maxclients: 22
+  sv_privateClients: 2
+  # The per-map sidecars are the whole point of this server: explicit
+  # although 1 is the mod default, so an archived 0 from a test run can
+  # never switch the rotation off silently.
+  vg_fun_mapsettings: 1
+  # Dog tags are off here: with instant spawn on many maps a tag is
+  # rarely picked up before the victim is back, it only adds clutter.
+  vg_fun_dogtags: 0
+  # Faster weapon-war refills for the maps that run a war (the sidecar
+  # chooses the weapon): one free clip of the war weapon every 10 s.
+  vg_fun_weaponwar_ammo_regen: 10
+  # Announce sprees in the centre of the screen: kills come fast here.
+  vg_fun_sprees_print: "1"

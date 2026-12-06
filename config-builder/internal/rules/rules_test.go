@@ -4,9 +4,11 @@
 package rules
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/vanguardmod/server-tools/config-builder/internal/catalog"
+	"github.com/vanguardmod/server-tools/config-builder/internal/issues"
 	"github.com/vanguardmod/server-tools/config-builder/internal/value"
 )
 
@@ -116,5 +118,35 @@ func TestFormatRequirementAndReleaseNote(t *testing.T) {
 	}
 	if ReleaseNoteText(nil) != "" {
 		t.Error("nil release")
+	}
+}
+
+// TestCustomConfig pins the 0.10.1 defaultpublic check (port of
+// tests/test_custom_config.py): a missing g_customConfig line means the
+// engine default "defaultpublic", the name is case-insensitive, other
+// configs are not guessed at, and values equal to the catalogue default
+// or to the file's own value are not reported.
+func TestCustomConfig(t *testing.T) {
+	d := db(t)
+	got := CheckCustomConfig(vals("g_doWarmup", value.Int(1), "team_maxSoldiers", value.Int(1), "sv_hostname", value.Str("x")), d)
+	if len(got) != 1 || !strings.Contains(got[0].Message, "overrides g_doWarmup, team_maxSoldiers from this cfg") ||
+		got[0].Severity != issues.Warning {
+		t.Fatalf("missing line: %v", got)
+	}
+	if len(CheckCustomConfig(vals("g_customConfig", value.Str("DefaultPublic"), "g_doWarmup", value.Int(1)), d)) != 1 {
+		t.Error("name must be case-insensitive")
+	}
+	for _, name := range []string{"", "legacy6"} {
+		if got := CheckCustomConfig(vals("g_customConfig", value.Str(name), "g_doWarmup", value.Int(1)), d); len(got) != 0 {
+			t.Errorf("%q: %v", name, got)
+		}
+	}
+	if got := CheckCustomConfig(vals("g_warmup", value.Int(60), "team_maxLandmines", value.Int(10), "sv_fps", value.Str("20")), d); len(got) != 0 {
+		t.Errorf("default / same value reported: %v", got)
+	}
+	for _, kv := range DefaultPublicValues {
+		if _, ok := d.Lookup(kv[0]); !ok {
+			t.Errorf("%s is not a catalogue cvar", kv[0])
+		}
 	}
 }

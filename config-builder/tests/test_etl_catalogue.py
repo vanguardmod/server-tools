@@ -273,7 +273,8 @@ class TestBitmaskSchema:
 class TestAllowPercent:
     @pytest.mark.parametrize("value", ["25%", "25%-", "100%", 3, "3", -1])
     def test_numbers_and_percentages_are_valid(self, value: object) -> None:
-        assert m.validate({"team_maxMortars": value}) == []
+        # g_customConfig "": keep the 0.10.1 defaultpublic warning out.
+        assert m.validate({"team_maxMortars": value, "g_customConfig": ""}) == []
 
     def test_percentage_above_100_is_an_error(self) -> None:
         issues = m.validate({"team_maxRockets": "150%"})

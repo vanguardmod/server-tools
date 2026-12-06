@@ -34,7 +34,13 @@ from typing import Any
 # German word order can move the values around.
 from ..i18n import _
 from .issues import SEVERITY_ERROR, SEVERITY_WARNING, Issue
-from .rules import check_deprecated, check_release, check_requirements, check_rules
+from .rules import (
+    check_custom_config,
+    check_deprecated,
+    check_release,
+    check_requirements,
+    check_rules,
+)
 
 # ETLegacy percentage limits: "25%" (round up) or "25%-" (round down),
 # see ``allow_percent`` in core/cvar_database.py.
@@ -257,6 +263,10 @@ def validate(
 
     # 0.8: cvars VanguardMod release builds lack or ignore, when set.
     issues.extend(check_release(values, cvars))
+
+    # 0.10.1: configs/defaultpublic.config (g_customConfig) silently
+    # overriding values of this cfg at every map start.
+    issues.extend(check_custom_config(values, cvars))
 
     # Top-level ``rules:`` (conflict / increasing). The v0.1.0
     # "sv_fps>=40 without g_antilag" check lives there now as rule

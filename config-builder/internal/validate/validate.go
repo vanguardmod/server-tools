@@ -191,6 +191,9 @@ func Validate(values *value.Values, db *catalog.DB) []issues.Issue {
 	out = append(out, rules.CheckRequirements(values, db)...)
 	out = append(out, rules.CheckDeprecated(values, db)...)
 	out = append(out, rules.CheckRelease(values, db)...)
+	// 0.10.1: defaultpublic.config (g_customConfig) silently overriding
+	// values of this cfg at every map start; same place as in Python.
+	out = append(out, rules.CheckCustomConfig(values, db)...)
 	out = append(out, rules.CheckRules(values, db, db.Rules())...)
 	return out
 }

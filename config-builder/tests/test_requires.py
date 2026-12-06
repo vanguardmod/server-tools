@@ -228,15 +228,16 @@ class TestBundledRequires:
 
     def test_warmup_message_is_unchanged_from_v010(self) -> None:
         # Exact v0.1.0 wording — CI pipelines may grep for it.
-        assert m.validate({"g_warmup": 90, "g_doWarmup": 0}) == [
+        # g_customConfig "": keep the 0.10.1 defaultpublic warning out.
+        assert m.validate({"g_warmup": 90, "g_doWarmup": 0, "g_customConfig": ""}) == [
             "g_warmup is set but g_doWarmup=0 — warmup will be ignored",
         ]
         # A changed value with warmup off still warns, like v0.1.0.
-        assert m.validate({"g_warmup": 30, "g_doWarmup": "0"}) != []
-        assert m.validate({"g_warmup": 0, "g_doWarmup": 0}) == []
+        assert m.validate({"g_warmup": 30, "g_doWarmup": "0", "g_customConfig": ""}) != []
+        assert m.validate({"g_warmup": 0, "g_doWarmup": 0, "g_customConfig": ""}) == []
         # 0.6: the source default (60) never warns: a fresh GUI has
         # every field at its default and must start without warnings.
-        assert m.validate({"g_warmup": 60, "g_doWarmup": 0}) == []
+        assert m.validate({"g_warmup": 60, "g_doWarmup": 0, "g_customConfig": ""}) == []
 
     def test_changed_fun_cvar_with_fun_off_warns(self) -> None:
         issues = m.validate({"vg_fun": 0, "vg_fun_doublejump": 1})
@@ -296,14 +297,16 @@ class TestBundledRequires:
         # (vanguard#58, vg_FM_ParseWeaponWar), accepted since 0.8.
         # grenade .. pistol are the mod v0.14.0 modes (mode table in
         # bg_vg_funwar.c); pinned in order so a dropped or reordered mode
-        # shows up here, not only in the GUI dropdown.
+        # shows up here, not only in the GUI dropdown. "venom" (mod
+        # v0.14.0, vanguard#93) only runs once the Venom's assets are
+        # installed, but it is a word the mod parses.
         db = load_cvar_database(default_database_path())
         assert db["vg_fun_weaponwar"].default == ""
         assert [o.value for o in db["vg_fun_weaponwar"].options] == [
             "", "panzer", "sniper", "rifle", "knife",
             "grenade", "riflenade", "flamethrower", "poison", "smoke",
             "binoculars", "pliers", "mortar", "smg", "mg", "pistol",
-            "off", "none",
+            "venom", "off", "none",
         ]
 
     def test_weaponwar_v014_sub_cvars_match_the_mod_clamps(self) -> None:

@@ -4676,10 +4676,10 @@
       "str": "match"
      },
      "description": {
-      "str": "ETLegacy server config (configs/<name>.config) loaded at start, e.g. defaultpublic, legacy3, legacy6"
+      "str": "ETLegacy server config (configs/<name>.config) loaded at every map start; its values override server.cfg. Empty = load none (the presets use that); engine default defaultpublic, others e.g. legacy3, legacy6"
      },
      "archive": {
-      "bool": false
+      "bool": true
      },
      "secret": {
       "bool": false
@@ -16769,6 +16769,16 @@
       {
        "dict": {
         "value": {
+         "str": "venom"
+        },
+        "label": {
+         "str": "Venom rotary gun, once its weapon assets are installed (mod v0.14.0+)"
+        }
+       }
+      },
+      {
+       "dict": {
+        "value": {
          "str": "off"
         },
         "label": {
@@ -16858,6 +16868,9 @@
       },
       {
        "str": "pistol"
+      },
+      {
+       "str": "venom"
       },
       {
        "str": "off"
@@ -30851,6 +30864,53 @@
      "str": "vanguard_netcode_profile cup with vanguard_cup_cvarrules 0: the shipped client cvar rules are off; make sure your own sv_cvar rules are loaded"
     }
    }
+  },
+  {
+   "dict": {
+    "id": {
+     "str": "cup-without-wh-active"
+    },
+    "description": {
+     "str": "WolfGuard reports \"integrity weak\" on a cup server without the engine anti-wallhack (sv_wh_active 1)."
+    },
+    "kind": {
+     "str": "conflict"
+    },
+    "severity": {
+     "str": "warning"
+    },
+    "when": [
+     {
+      "dict": {
+       "cvar": {
+        "str": "vanguard_netcode_profile"
+       },
+       "op": {
+        "str": "=="
+       },
+       "value": {
+        "str": "cup"
+       }
+      }
+     },
+     {
+      "dict": {
+       "cvar": {
+        "str": "sv_wh_active"
+       },
+       "op": {
+        "str": "=="
+       },
+       "value": {
+        "int": "0"
+       }
+      }
+     }
+    ],
+    "message": {
+     "str": "vanguard_netcode_profile cup with sv_wh_active 0: WolfGuard reports the server as \"integrity weak\"; cup servers should run the engine anti-wallhack"
+    }
+   }
   }
  ],
  "categories": [
@@ -31283,6 +31343,12 @@
      }
     ],
     [
+     "g_customConfig",
+     {
+      "str": ""
+     }
+    ],
+    [
      "g_speed",
      {
       "int": "320"
@@ -31407,6 +31473,24 @@
      {
       "int": "0"
      }
+    ],
+    [
+     "team_maxplayers",
+     {
+      "int": "6"
+     }
+    ],
+    [
+     "g_pronedelay",
+     {
+      "int": "1"
+     }
+    ],
+    [
+     "sv_wh_active",
+     {
+      "int": "1"
+     }
     ]
    ]
   },
@@ -31422,6 +31506,12 @@
      "sv_hostname",
      {
       "str": "VanguardMod Server"
+     }
+    ],
+    [
+     "g_customConfig",
+     {
+      "str": ""
      }
     ],
     [
@@ -31539,6 +31629,24 @@
      }
     ],
     [
+     "g_teamForceBalance",
+     {
+      "int": "1"
+     }
+    ],
+    [
+     "match_timeoutcount",
+     {
+      "int": "0"
+     }
+    ],
+    [
+     "g_pronedelay",
+     {
+      "int": "1"
+     }
+    ],
+    [
      "vg_fun",
      {
       "int": "1"
@@ -31588,6 +31696,12 @@
      "sv_hostname",
      {
       "str": "VanguardMod Server"
+     }
+    ],
+    [
+     "g_customConfig",
+     {
+      "str": ""
      }
     ],
     [
@@ -31709,6 +31823,12 @@
      {
       "int": "1"
      }
+    ],
+    [
+     "sv_wh_active",
+     {
+      "int": "1"
+     }
     ]
    ]
   },
@@ -31723,6 +31843,12 @@
      "sv_hostname",
      {
       "str": "VanguardMod Server"
+     }
+    ],
+    [
+     "g_customConfig",
+     {
+      "str": ""
      }
     ],
     [
@@ -32159,7 +32285,9 @@
   "Keep the map running past the time limit while the last objective is being carried/planted": "Map läuft über das Zeitlimit hinaus weiter, solange das letzte Objective getragen/platziert wird",
   "Length of the end-of-map intermission in seconds": "Dauer der Intermission am Map-Ende in Sekunden",
   "Percentage of ready players that ends the intermission early": "Prozentsatz bereiter Spieler, der die Intermission vorzeitig beendet",
-  "ETLegacy server config (configs/<name>.config) loaded at start, e.g. defaultpublic, legacy3, legacy6": "ETLegacy-Serverconfig (configs/<name>.config), die beim Start geladen wird, z. B. defaultpublic, legacy3, legacy6",
+  "ETLegacy server config (configs/<name>.config) loaded at every map start; its values override server.cfg. Empty = load none (the presets use that); engine default defaultpublic, others e.g. legacy3, legacy6": "ETLegacy-Serverconfig (configs/<name>.config), die bei jedem Mapstart geladen wird; ihre Werte überschreiben die server.cfg. Leer = keine laden (so machen es die Presets); Engine-Standard defaultpublic, andere z. B. legacy3, legacy6",
+  "g_customConfig \"{config}\" loads configs/{config}.config at every map start and overrides {cvars} from this cfg; set g_customConfig \"\" to keep the cfg values": "g_customConfig \"{config}\" lädt bei jedem Mapstart configs/{config}.config und überschreibt {cvars} aus dieser cfg; setze g_customConfig \"\", damit die cfg-Werte bleiben",
+  "vanguard_netcode_profile cup with sv_wh_active 0: WolfGuard reports the server as \"integrity weak\"; cup servers should run the engine anti-wallhack": "vanguard_netcode_profile cup mit sv_wh_active 0: WolfGuard meldet den Server als \"integrity weak\"; Cup-Server sollten den Anti-Wallhack der Engine nutzen",
   "Allow spectators the multiview (several players at once) feature (latched)": "Multiview (mehrere Spieler gleichzeitig) für Spectators erlauben (latched)",
   "LMS: rounds per match": "LMS: Runden pro Match",
   "LMS: matches per map before the map changes": "LMS: Matches pro Map, bevor die Map wechselt",
@@ -32456,6 +32584,7 @@
   "MP40 / Thompson (mod v0.14.0+)": "MP40 / Thompson (ab Mod v0.14.0)",
   "Mobile MG42 / Browning (mod v0.14.0+)": "Mobiles MG42 / Browning (ab Mod v0.14.0)",
   "Luger / Colt (mod v0.14.0+)": "Luger / Colt (ab Mod v0.14.0)",
+  "Venom rotary gun, once its weapon assets are installed (mod v0.14.0+)": "Venom-Drehlaufwaffe, sobald ihre Waffen-Assets installiert sind (ab Mod v0.14.0)",
   "Weapon war: everyone spawns with only this weapon plus the knife and the class tools (pliers war: pliers instead of the knife); takes effect at the next spawn": "Waffenkrieg: Alle spawnen nur mit dieser Waffe plus Messer und den Klassenwerkzeugen (Zangenkrieg: Zange statt Messer); gilt ab dem nächsten Spawn",
   "Weapon war: seconds between refills of the war weapon (0 = the mode's default: off for firearms, 5 s for grenade, riflenade and poison; -1 = never); overrides vg_fun_regen_ammo while a war runs": "Waffenkrieg: Sekunden zwischen zwei Nachfüllungen der Kriegswaffe (0 = Standard des Modus: aus bei Schusswaffen, 5 s bei grenade, riflenade und poison; -1 = nie); ersetzt vg_fun_regen_ammo, solange ein Waffenkrieg läuft",
   "Weapon war: damage multiplier for the war weapon": "Waffenkrieg: Schadensmultiplikator für die Kriegswaffe",

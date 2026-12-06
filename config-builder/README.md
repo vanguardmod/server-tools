@@ -3,66 +3,77 @@
 Desktop GUI tool for generating and validating VanguardMod `server.cfg`
 files. Save server admins the pain of hand-editing cvars in a text editor.
 
-**Status:** latest release **v0.9.1** (`config-builder-v0.9.1`: "Find
-cvar" search, File menu / Ctrl+F, across all categories by name and
-English or German description; names of cvars whose prerequisite is
-unmet are greyed. v0.9.0: every
-fun-mode setting of VanguardMod v0.13.0 — explosives & projectiles,
-sprees and insanity, admin fun command rights and `vg_fun_tyranny`,
-play dead / poison / dog tags / hurt speed, items & classes — with
-`since_version` v0.13.0; v0.9.0: `since_version` v0.11.0; v0.8.0: admin
-system phase 2 — rights `finger`/`seen`/`adminchat`/`report`, the new
-default levels and `vg_admin_historyexpire`; fun-mode `vg_fun_gravity`
-and `vg_fun_mapsettings`; cvars that VanguardMod release builds lack or
-ignore are marked; v0.7.0 brought the admin system and the levels file
-editor, v0.6.x all ETLegacy 2.83.2 server cvars, the bilingual
-English/German UI and a much faster start-up). GUI plus a
-scriptable CLI (`generate`, `validate`,
-`list-profiles`, `list-cvars`, `diff`, `admin-levels`); cvar database and profiles live
-in YAML — see [CHANGELOG](CHANGELOG.md). Bilingual: English and German
-(**Deutsch: siehe [README.de.md](README.de.md)**).
+**Status:** latest release **v0.10.1** (`config-builder-v0.10.1`: the
+presets write `g_customConfig ""`, so ETLegacy's
+`configs/defaultpublic.config` no longer resets class limits, warmup and
+team balance at every map start; the cup preset adds `sv_wh_active 1`
+and `g_pronedelay 1`; the validator warns when `defaultpublic` would
+override a cfg's values). v0.10.0 was the
+first release built in **Go**: a native program that opens in under a
+second and switches pages instantly — measured about 2.4x faster to the
+first window and 4x faster to the Fun Mode page than the Python
+version; an always-visible cvar search above the category list
+(Ctrl+F); save and load your own profile files; a Copy button under
+the preview; the same CLI, byte for byte. Earlier releases: v0.9.x
+added the first cvar search and every fun-mode setting of VanguardMod
+v0.13.0, v0.8.0 admin system phase 2, v0.7.0 the admin system and the
+levels file editor, v0.6.x all ETLegacy 2.83.2 server cvars and the
+bilingual English/German UI). GUI plus a scriptable CLI (`generate`,
+`validate`, `list-profiles`, `list-cvars`, `diff`, `admin-levels`); cvar
+database and profiles live in YAML — see [CHANGELOG](CHANGELOG.md).
+Bilingual: English and German (**Deutsch: siehe
+[README.de.md](README.de.md)**).
 
 ## Download
 
-Prebuilt single-file binaries (no Python needed) are attached to every
-GitHub Release of this repository — pick the newest
+Prebuilt binaries — one self-contained file, nothing to install — are
+attached to every GitHub Release of this repository: pick the newest
 `config-builder-v*` release on the
 [Releases page](https://github.com/vanguardmod/server-tools/releases).
 Asset names follow `vanguard-config-builder-<platform>-<version>[.exe]`:
 
-| Platform | Asset (`<version>` e.g. `v0.9.1`) | Notes |
-|---|---|---|
-| Linux x64 | `vanguard-config-builder-linux-x64-<version>` | always included; glibc 2.35+ (Ubuntu 22.04+, Debian 12+) |
-| Linux ARM64 (aarch64) | `vanguard-config-builder-linux-arm64-<version>` | Raspberry Pi 3/4/5 with 64-bit OS, ARM servers; glibc 2.35+ |
-| Linux x86 (32-bit, i386/i686) | `vanguard-config-builder-linux-x86-<version>` | glibc 2.36+ (Debian 12+) |
-| Linux ARMv7 (32-bit ARM, armhf) | `vanguard-config-builder-linux-armv7-<version>` | Raspberry Pi with 32-bit OS; glibc 2.36+ |
-| Windows x64 | `vanguard-config-builder-windows-x64-<version>.exe` | always included |
-| Windows x64, folder version | `vanguard-config-builder-windows-x64-<version>.zip` | since v0.6.1; **starts faster** — see below |
-| Windows x86 (32-bit) | `vanguard-config-builder-windows-x86-<version>.exe` | 32-bit Windows 10/11 |
-| Windows ARM64 | `vanguard-config-builder-windows-arm64-<version>.exe` | Windows 11 on ARM (Snapdragon etc.) |
-| macOS Apple Silicon | `vanguard-config-builder-macos-arm64-<version>` | M1 and newer |
-| macOS Intel | `vanguard-config-builder-macos-x64-<version>` | Intel Macs |
+| Platform | Asset (`<version>` e.g. `v0.10.1`) | GUI | Notes |
+|---|---|---|---|
+| Linux x64 | `vanguard-config-builder-linux-x64-<version>` | yes | always included; glibc 2.35+ (Ubuntu 22.04+, Debian 12+), desktop libraries see below |
+| Linux ARM64 (aarch64) | `vanguard-config-builder-linux-arm64-<version>` | yes | Raspberry Pi 3/4/5 with 64-bit OS, ARM servers; glibc 2.35+ |
+| Linux x86 (32-bit, i386/i686) | `vanguard-config-builder-linux-x86-<version>` | **CLI only** | static, runs on any 32-bit x86 Linux |
+| Linux ARMv7 (32-bit ARM, armhf) | `vanguard-config-builder-linux-armv7-<version>` | **CLI only** | Raspberry Pi with 32-bit OS; static |
+| Windows x64 | `vanguard-config-builder-windows-x64-<version>.exe` | yes | always included |
+| Windows x86 (32-bit) | `vanguard-config-builder-windows-x86-<version>.exe` | yes | 32-bit Windows 10/11 |
+| Windows ARM64 | `vanguard-config-builder-windows-arm64-<version>.exe` | **CLI only** | Windows 11 on ARM (Snapdragon etc.); console program |
+| macOS Apple Silicon | `vanguard-config-builder-macos-arm64-<version>` | yes | M1 and newer, macOS 11+ |
+| macOS Intel | `vanguard-config-builder-macos-x64-<version>` | yes | Intel Macs, macOS 11+ |
 
 Linux x64 and Windows x64 are in every release. The other binaries are
 built in the same release run but attached as soon as their build
 finishes; if one is missing from a release (e.g. a macOS runner was
 cancelled), it can be added later without a new release — the release
-notes always list exactly the files that are attached. Older releases
-(up to v0.4.0) shipped only Linux x64, Windows x64 and macOS arm64
-unless backfilled.
+notes always list exactly the files that are attached.
+
+**CLI only** (since v0.10.0): the graphical editor needs OpenGL and a C
+toolchain for the target, which these three platforms do not have in
+the release build. Their binaries contain every subcommand (`generate`,
+`validate`, ...) — what a server needs. Started without a subcommand
+they print "This build of the config builder has no GUI" and exit
+with `3`. Up to v0.9.1 these platforms had a GUI build (PyInstaller).
+
+**Linux GUI requirements:** glibc 2.35 or newer and the usual desktop
+libraries — OpenGL, X11 and the Wayland client library. On
+Debian/Ubuntu these are `libgl1 libx11-6 libwayland-client0
+libxcursor1 libxrandr2 libxinerama1 libxi6`, present on any desktop
+install. On a server without a desktop just use the subcommands: they
+need none of these libraries.
 
 **Any other system** (FreeBSD, musl/Alpine, older glibc, other CPUs):
-run from source with Python 3.10 or newer — see
-[Run from source](#run-from-source). The tool itself is pure Python;
-it runs wherever Python, Tkinter, PyYAML and pydantic can be installed.
+build it from source with Go — see [Run from source](#run-from-source).
 
 Run the binary without arguments for the GUI, or with a subcommand for
 the CLI. On Linux and macOS make it executable first:
 
 ```bash
-chmod +x vanguard-config-builder-linux-x64-v0.9.1
-./vanguard-config-builder-linux-x64-v0.9.1 generate --profile cup -o server.cfg
-./vanguard-config-builder-linux-x64-v0.9.1 validate server.cfg
+chmod +x vanguard-config-builder-linux-x64-v0.10.1
+./vanguard-config-builder-linux-x64-v0.10.1 generate --profile cup -o server.cfg
+./vanguard-config-builder-linux-x64-v0.10.1 validate server.cfg
 ```
 
 The macOS binaries are not notarized by Apple. After downloading,
@@ -70,22 +81,15 @@ clear the quarantine flag once (or allow the binary under System
 Settings → Privacy & Security):
 
 ```bash
-xattr -d com.apple.quarantine vanguard-config-builder-macos-arm64-v0.9.1
+xattr -d com.apple.quarantine vanguard-config-builder-macos-arm64-v0.10.1
 ```
 
-**Windows: slow start?** The single `.exe` unpacks its bundled
-Python, Tcl/Tk and data files into a temporary folder on every start,
-and the virus scanner checks each of those files — that can take a few
-seconds. The folder version (`…-windows-x64-<version>.zip`, from v0.6.1)
-skips this: unzip it anywhere and start
-`vanguard-config-builder\vanguard-config-builder.exe`; keep the
-`_internal` folder next to it. Same program, same features. (v0.6.1 also
-trimmed the single `.exe` from ~1000 to ~270 unpacked files.)
-
-The Windows binaries are built as GUI programs: CLI subcommands work,
-but an interactive `cmd`/PowerShell window does not show their output.
-Redirect it to see it (`... validate server.cfg > result.txt`), or run
-from source for interactive CLI use.
+The Windows x64 and x86 binaries are built as GUI programs: CLI
+subcommands work, but an interactive `cmd`/PowerShell window does not
+show their output. Redirect it to see it (`... validate server.cfg >
+result.txt`). The CLI-only Windows ARM64 binary is a normal console
+program. (The Windows x64 "folder version" zip of v0.6.1–v0.9.1 is
+gone: the Go `.exe` has nothing to unpack and starts at once.)
 
 ### Validation severities and exit codes
 
@@ -100,20 +104,21 @@ combination.
 |---|---|
 | `0` | No errors (warnings are printed) |
 | `2` | Errors found — or any issue with `--warnings-as-errors` |
-| `3` | IO / configuration error (file or profile not found, …) |
+| `3` | IO / configuration error (file or profile not found, …); also a CLI-only build started without a subcommand |
 
 Severity levels exist since v0.4.0. Details: [CLI Usage](docs/CLI_USAGE.md#severity-levels).
 
 ## Features (current)
 
 - **English and German UI** — every menu, dialog, validator message,
-  profile name and all ~300 cvar descriptions/labels. See
+  profile name and all ~490 cvar descriptions/labels. See
   [Language](#language--sprache) below.
 - Editor with one page per section (a section list on the left),
   covering every server-side cvar of ETLegacy 2.83.2 plus VanguardMod's
-  own — about 300 cvars. Every field shows a short explanation under
-  the input; hovering shows the full text, default and range/flags. The
-  form scrolls with the mouse wheel. Sections:
+  own — about 490 cvars. Every field shows a short explanation under
+  the input; hovering over the name or the description, or clicking the
+  (i) button next to the input, shows the full text, default and
+  range/flags. The form scrolls with the mouse wheel. Sections:
   - Server Identity — name, MOTD lines, passwords, master servers
   - Network & Netcode — sv_fps, slots, rates, pings, timeouts, antilag,
     fixed physics, sockets, VanguardMod netcode profile
@@ -127,7 +132,8 @@ Severity levels exist since v0.4.0. Details: [CLI Usage](docs/CLI_USAGE.md#sever
     name, with a preview) and one checkbox per permission (`kick (k)`,
     `ban (b)`, ... `immune (!)`; hover for what it grants), including the
     admin phase 2 rights `finger (F)`, `seen (E)`, `adminchat (A)` and
-    `report (T)` (0.8). Starts with the mod's six default levels (since
+    `report (T)` (0.8) and `bot (I)` (Omni-bot control, mod v0.14.0;
+    0.10). Starts with the mod's six default levels (since
     0.8 the phase 2 template: Guest also `report`, Regular `seen`,
     Moderator `finger` and `adminchat`); checks duplicate numbers, unknown
     permissions and lengths live; imports/exports the file and by
@@ -174,6 +180,8 @@ Severity levels exist since v0.4.0. Details: [CLI Usage](docs/CLI_USAGE.md#sever
 - Three built-in profile templates: Cup/Tournament, Public Server,
   Practice/Scrim
 - Live preview pane that re-renders the `server.cfg` as you type
+  (read-only), with **Refresh**, **Copy** (to the clipboard) and
+  **Export...** below it
 - Real-time validation (range checks, enum membership, basic
   cross-cvar sanity rules) with two severity levels: **errors** (red —
   the config is broken) and **warnings** (orange — works, but probably
@@ -183,22 +191,34 @@ Severity levels exist since v0.4.0. Details: [CLI Usage](docs/CLI_USAGE.md#sever
 - Import existing `server.cfg` files and edit them (cvar names are
   matched case-insensitively, `//` inside quoted values is kept)
 - Export with optional metadata header (date, profile, tool version)
-- Tooltips on every cvar field (hover or keyboard focus): full
-  description, default, range / options, prerequisites, `since_version`
+- Tooltips on every cvar field (hover the name or description, or click
+  the (i) button next to the input): full description, default, range / options, prerequisites, `since_version`
 - Cross-cvar checks declared in `data/cvars.yaml` (`requires` per cvar,
   `rules:` list) with a live "needs X=V" hint in the GUI; while the
   prerequisite is unmet the cvar name is greyed (0.9.1), the row stays
   visible and editable
-- **Find cvar** (File → Find cvar..., Ctrl+F, 0.9.1): searches every
-  category at once by cvar name, English and German description and
-  option / flag labels; Enter or a double-click opens the category,
-  scrolls to the row and flashes the name
+- **Search** (0.10.0): a search field above the category list, always
+  visible. **Ctrl+F** (Cmd+F on macOS) or File → Find cvar... puts the
+  cursor in it. It searches every category at once — cvar name,
+  English and German description, option / flag labels and the
+  category name; all typed words must match, name hits rank first. The
+  hits replace the category list: the matching text is highlighted and
+  each hit names its category. Clicking a hit (or Enter for the first
+  one) opens the category, scrolls to the cvar, flashes its name and
+  puts the cursor in its input; **Esc** or the X button clears the
+  search and brings the category list back. (0.9.1 had the first
+  version as a separate search window.)
+- **Own profile files** (0.10.0): Profile → Save profile... writes the
+  current values — only those that differ from the defaults — as a
+  profile YAML ([Profile Format](docs/PROFILE_FORMAT.md)); Profile →
+  Load profile file... applies such a file again (also one with
+  `extends: cup` etc.)
+- Keyboard: Ctrl+F search, Esc clear the search, Ctrl+Q quit (Cmd on
+  macOS)
 - VanguardMod version badges and deprecation markers per cvar
 - `admin-levels generate|validate` on the CLI: write the default levels
   file or check / normalise an existing one — see
   [CLI Usage](docs/CLI_USAGE.md#admin-levels--the-admin-levels-file-07)
-- Live reload of `cvars.yaml` and the profile YAMLs (File → Reload
-  cvars & profiles, Ctrl+R) without restarting the GUI
 - VanguardMod logo as window icon, and a Help → About window with the
   logo, version, clickable project links (website, mod, server tools,
   manual) and credits
@@ -209,32 +229,58 @@ Severity levels exist since v0.4.0. Details: [CLI Usage](docs/CLI_USAGE.md#sever
 headless CLI for CI/Ansible, cfg diff — see the features above and the
 [CLI Usage](docs/CLI_USAGE.md).)
 
-- Modern look (customtkinter or PySide6)
 - Multi-server tab mode
 - Side-by-side diff view in the GUI
 
-## Requirements
-
-- Python 3.10 or newer
-- Tkinter (ships with Python on Windows/macOS; on Linux you may need
-  `sudo apt install python3-tk` or your distro's equivalent)
-
-Only needed when running from source (the release binaries bundle
-everything). Runtime dependencies — PyYAML and pydantic — are declared
-in `pyproject.toml` and installed by pip.
-
 ## Run from source
+
+The release binaries need nothing else. To build one yourself — for a
+platform without a release binary, or to work on the code — you need
+**Go 1.24 or newer** (CI builds with Go 1.27). The Go module root is
+`config-builder/`; the cvar database, profiles, translations and logo
+are embedded into the binary at build time.
+
+```bash
+cd config-builder
+go build ./cmd/vanguard-config-builder            # GUI + CLI
+./vanguard-config-builder                          # GUI
+./vanguard-config-builder --help                   # CLI subcommands
+
+# CLI only: no cgo, no C compiler, cross-compiles anywhere
+CGO_ENABLED=0 go build -tags nogui ./cmd/vanguard-config-builder
+GOOS=linux GOARCH=arm GOARM=7 CGO_ENABLED=0 go build -tags nogui ./cmd/vanguard-config-builder
+```
+
+The GUI build uses [Fyne](https://fyne.io) and needs cgo, i.e. a C
+compiler, and on Linux the OpenGL, X11 and Wayland development headers.
+On Debian/Ubuntu:
+
+```bash
+sudo apt install gcc pkg-config libgl1-mesa-dev xorg-dev libwayland-dev libxkbcommon-dev wayland-protocols
+```
+
+(the same list as the `gui-build` job in
+`.github/workflows/config-builder-ci.yml`). Windows needs a MinGW gcc,
+macOS the Xcode command line tools. Without cgo (`CGO_ENABLED=0`) the
+build silently becomes CLI only, like `-tags nogui`.
+
+The GUI opens with the default values pre-filled.
+
+**Legacy Python version (until it is removed).** The previous
+Python/tkinter implementation is still in `src/vanguard_config_builder/`
+— it produces the reference output the Go port is checked against (see
+[Development](#development)) and will be deleted once the Go release
+is verified. It needs Python 3.10+ with Tkinter:
 
 ```bash
 cd config-builder
 python -m venv .venv && . .venv/bin/activate
 pip install -e .
-vanguard-config-builder            # GUI
-vanguard-config-builder --help     # CLI subcommands
+vanguard-config-builder            # Python GUI (tkinter)
 ```
 
-`python -m vanguard_config_builder` launches the GUI too. The GUI opens
-with the default values pre-filled.
+It has no search field, no profile files and no Copy button; new
+features land only in Go.
 
 ## Quick walkthrough
 
@@ -247,6 +293,10 @@ with the default values pre-filled.
    the moment you set an out-of-range value: errors in red, warnings
    in orange, with the counts in the panel title
 4. Click **Export...** to save to disk
+
+Looking for one setting among ~490? Press **Ctrl+F**, type part of its
+name or description (e.g. `tyranny`) and press Enter: the editor opens
+the right category and puts the cursor in that field.
 
 To round-trip an existing config: **File → Import server.cfg...**,
 edit, then **File → Export server.cfg...**.
@@ -284,7 +334,8 @@ German entry, so add the German line in the same change. Details:
 For server admins extending the tool or scripting it from CI / Ansible:
 
 - [Cvar Database Schema](docs/CVAR_DATABASE_SCHEMA.md) — how to add
-  new cvars and categories to `data/cvars.yaml` without touching Python.
+  new cvars and categories to `data/cvars.yaml` (then rebuild: the
+  data is embedded in the binary).
 - [Profile Format](docs/PROFILE_FORMAT.md) — how profile inheritance
   works and how to write your own `data/profiles/<name>.yaml`.
 - [CLI Usage](docs/CLI_USAGE.md) — every subcommand, every flag, with
@@ -294,7 +345,28 @@ For server admins extending the tool or scripting it from CI / Ansible:
 
 ## Development
 
-### Running the smoke tests
+### Build, lint and test (Go)
+
+The same checks as CI (`go-core` and `gui-build` jobs):
+
+```bash
+cd config-builder
+test -z "$(gofmt -l .)"                                   # formatting
+go vet ./...
+go run honnef.co/go/tools/cmd/staticcheck@2026.2.2 ./...   # pinned like CI
+CGO_ENABLED=0 go test ./...       # core, CLI and parity tests (no GUI)
+go test ./internal/gui/...        # GUI logic, headless (needs cgo + headers)
+```
+
+The CLI is checked against goldens recorded from the Python version,
+byte for byte: `internal/parity` compares the Go output with
+`internal/parity/testdata/golden/`, which `tools/make_golden.py`
+generates from the Python package (Python 3.13.5, because argparse's
+help text differs between versions). After a change to the data files
+or to shared behaviour, refresh them with `python tools/make_golden.py`;
+the CI job `golden` fails when they are out of date.
+
+### Python checks (legacy, until removed)
 
 ```bash
 cd config-builder
@@ -303,57 +375,54 @@ python -m pytest tests/ -v
 ruff check .
 ```
 
-The tests stub tkinter so they run in headless CI environments.
+The Python tests still run in CI. Two of them guard data shared with Go
+and stay relevant: `tests/test_i18n.py` (every English text, including
+the `i18n.T`/`i18n.N` literals of the Go code, has a German entry) and
+the catalogue tests over `data/cvars.yaml`.
 
 ### Project layout
 
 ```
-src/vanguard_config_builder/
-├── cli.py            CLI entry point (no subcommand -> GUI)
-├── i18n.py           English/German lookup (_()), language selection,
-│                     settings.json
-├── core/             pure logic, no tkinter
-│   ├── cvar_database.py   load + schema-check data/cvars.yaml
-│   ├── profiles.py        profile YAML loading / inheritance
-│   ├── cfg_generator.py   values -> server.cfg text
-│   ├── cfg_parser.py      server.cfg text -> values
-│   ├── validator.py       per-cvar checks, delegates to rules.py
-│   ├── rules.py           requires / deprecated / cross-cvar rules
-│   ├── admin_levels.py    admin levels file: parse / check / write
-│   └── issues.py          Issue type + error/warning severities
-├── gui/              tkinter front-end
-│   ├── about.py           Help → About dialog (links, credits)
-│   ├── admin_levels_page.py  "Admin levels file" editor page
-│   └── branding.py        window icon / logo loading (Tk PNG, no Pillow)
-├── assets/           brand images: emblem PNGs + favicon.ico
-└── data/             cvars.yaml + profiles/*.yaml + locale/de.yaml
+config-builder/
+├── go.mod, version.go          module root; version.go embeds VERSION
+├── cmd/vanguard-config-builder/
+│   ├── main.go                 entry point: CLI, or GUI without subcommand
+│   └── gui_enabled.go          links the GUI when cgo is on and no "nogui" tag
+├── internal/
+│   ├── cli/                    subcommands, flags, exit codes
+│   ├── argparse/               the parts of Python's argparse the CLI needs
+│   │                           (help and errors match the Python version)
+│   ├── catalog/                load + check data/cvars.yaml
+│   ├── profiles/               profile YAMLs, inheritance, profile files
+│   ├── cfg/                    values <-> server.cfg text
+│   ├── validate/, rules/       per-cvar checks, requires / cross-cvar rules
+│   ├── issues/                 error / warning severities
+│   ├── adminlevels/            admin levels file: parse / check / write
+│   ├── search/, tooltip/       cvar search and tooltip text
+│   ├── i18n/                   English/German lookup (i18n.T), language
+│   │                           selection, settings.json
+│   ├── value/, pyfmt/, pyjson/, pyyaml/
+│   │                           value model and Python-identical formatting
+│   ├── parity/                 Go vs. Python golden tests
+│   └── gui/                    Fyne GUI (pages, search, preview, admin
+│                               levels editor, About)
+├── src/vanguard_config_builder/
+│   ├── data/                   cvars.yaml, profiles/*.yaml, locale/de.yaml
+│   │                           (embedded by data/embed.go)
+│   ├── assets/                 emblem PNGs + favicon.ico (assets/embed.go)
+│   └── ...                     legacy Python implementation
+├── tests/                      Python tests (incl. i18n check over Go)
+└── tools/                      make_golden.py, sync_release_status.py, ...
 ```
 
-The images in `assets/` are copies of the website's generated brand set
+The data and the images stay under `src/vanguard_config_builder/` while
+both implementations exist (`go:embed` cannot reach outside a package
+directory, so small `embed.go` files sit next to them). The images in
+`assets/` are copies of the website's generated brand set
 (`public/images/brand/` in the website repo, made from the master logo
-`docs/images/logo.png` in the docs repo). Re-copy them from there when
-the logo changes. They ship as package data (`pyproject.toml`) and via
-the PyInstaller build recipe (`packaging/vanguard-config-builder.spec`); if they are missing the GUI
-still starts, just with the stock Tk icon and no logo.
-
-### Go port (in progress)
-
-A Go implementation of core + CLI lives next to the Python package
-(`go.mod` in `config-builder/`, `cmd/vanguard-config-builder/`,
-`internal/...`; the data files are embedded from
-`src/vanguard_config_builder/data/`). Its output must match the Python
-version byte for byte:
-
-```bash
-cd config-builder
-CGO_ENABLED=0 go test ./...          # unit + parity tests
-go run ./cmd/vanguard-config-builder --help
-python tools/make_golden.py          # after a Python change: refresh goldens
-```
-
-`internal/parity/testdata/golden/` is generated from the Python package
-(Python 3.13.5, because argparse's help text differs between versions);
-CI fails if it is out of date.
+`docs/images/logo.png` in the docs repo); re-copy them from there when
+the logo changes. On Windows `favicon.ico` also becomes the `.exe` icon
+(`.github/scripts/config-builder-winres.sh`).
 
 ### Versioning and releases
 
@@ -362,7 +431,9 @@ This tool follows the monorepo tag-prefix convention:
 - Version is stored in `VERSION` (single line, e.g. `v0.1.0`)
 - Tags are pushed as `config-builder-v<MAJOR>.<MINOR>.<PATCH>`
 - Pushing such a tag triggers `.github/workflows/config-builder-release.yml`,
-  which builds artifacts and creates a GitHub Release
+  which builds the binaries (Go since v0.10.0; older tags keep the
+  PyInstaller recipe when a missing binary is backfilled) and creates a
+  GitHub Release
 
 Release procedure:
 

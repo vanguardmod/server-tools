@@ -1,0 +1,67 @@
+# =============================================================================
+# Official Cup profile — the VanguardMod project's own competitive server.
+# -----------------------------------------------------------------------------
+# Rendered into official-servers/instances/cup/profile.cfg (the "Official Cup"
+# server listed and marked "Official" on vanguardmod.com) by
+# tools/build-configs.sh. Any admin may use it as a ready 6v6 stopwatch
+# preset (config builder Go GUI: "Load profile file..."): it is the bundled Cup
+# profile plus the settings a real public cup server needs and the plain
+# Cup preset leaves to the admin.
+#
+# Why it extends `cup` instead of copying it: the official cup server
+# must keep promising exactly what the Cup preset promises (40 fps,
+# cup netcode, cup client cvar rules, strict class limits, vg_fun 0).
+# If the Cup preset changes, the official server follows automatically.
+#
+# Deliberately NOT in here (per-installation or secret, so they live in
+# the instance files of the package, never in a profile):
+# rconpassword / refereePassword / shoutcastPassword / sv_privatePassword
+# (secrets.cfg with CHANGE_ME placeholders), net_port (run script),
+# the map rotation (mapcycle.cfg) and omnibot_path.
+# =============================================================================
+
+profile_name: "Official Cup (6v6 stopwatch)"
+description: "VanguardMod official cup server: Cup preset + stopwatch, 6 per team, 2 private slots, game log, no bots"
+extends: cup
+
+overrides:
+  sv_hostname: "^7Vanguard^1Mod ^7| ^3Official Cup ^7| 6v6"
+  g_motd: "VanguardMod Official Cup - 6v6 stopwatch, cup rules, no fun mode. vanguardmod.com"
+  # Stopwatch (3): the standard competitive format, each team attacks
+  # once and the faster attack wins the map.
+  g_gametype: "3"
+  # 12 player slots + 2 private slots for referee / shoutcaster / admin
+  # (sv_privatePassword in secrets.cfg). The Cup preset's 12 becomes 14
+  # so the 2 private slots do not eat into the 6v6 player slots.
+  sv_maxclients: 14
+  sv_privateClients: 2
+  # Hard 6 per team on top of the Cup preset's class limits.
+  team_maxplayers: 6
+  # Game log for the stats backend (lines are tagged mode=cup because
+  # vg_fun 0) and for admins; the engine default "" writes no log.
+  g_log: "games.log"
+  # No bots on a cup server: explicit although 0 is the default, so the
+  # generated cfg states it and an archived 1 from a test run is
+  # overwritten on every start.
+  omnibot_enable: 0
+  # ETLegacy's server config system: g_customConfig (default
+  # "defaultpublic") loads configs/defaultpublic.config at EVERY map load
+  # and overwrites what server.cfg set: g_doWarmup 0, g_warmup 30,
+  # team_maxSoldiers..Covertops -1, team_maxplayers 0,
+  # g_teamForceBalance 1, and before that resets g_friendlyFire etc.
+  # (found in the local test of this profile: the Cup preset's class
+  # limits and warmup were silently gone). "" switches
+  # that system off, so this profile is the only source of the values.
+  g_customConfig: ""
+  # The defaultpublic values a cup server still wants, now stated here:
+  # g_pronedelay 1 = ETPro cup prone rule (1750 ms unprone lock, vanguard
+  # docs/CUP_VS_PUBLIC.md); fixed physics at 125 fps are the engine
+  # defaults and need no line. The client network rules of
+  # defaultpublic (rate/snaps/maxpackets/maxfps) are covered by the cup
+  # cvar rule set (vanguard_cup_cvarrules 1 from the Cup preset).
+  g_pronedelay: 1
+  # Teams stay as the players picked them (clans), no auto-balance.
+  g_teamForceBalance: 0
+  # Engine anti-wallhack: players the client cannot see are not sent.
+  # WolfGuard's integrity check (wg_integrity) flags a server without it.
+  sv_wh_active: 1
