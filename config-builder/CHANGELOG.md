@@ -9,6 +9,18 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+### Changed
+
+- **`vg_fun_tripmines_classes` is deprecated** (mod: the trip mine is
+  engineer-only since the release after v0.15.0, owner decision
+  2026-12-06; the mod ignores the mask and logs one warning per map
+  when it is not `4`). The catalogue keeps the cvar with
+  `deprecated: true`, so a config that still sets it gets the
+  deprecation warning instead of "unknown cvar"; description EN + DE
+  updated. `vg_fun_tripmines` mentions "engineer-only, shares the
+  landmine key". Goldens regenerated; the pin test now lists the one
+  deprecated cvar and checks that no bundled preset uses it.
+
 ## [0.11.0] — 2026-12-06
 
 Cvar database for mod v0.15.0 (released 2026-12-06).

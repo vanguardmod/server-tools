@@ -13,7 +13,7 @@ führst du selbst aus.
 | Instanz | Port (UDP) | Modus | Spieler | Bots | Rangliste |
 |---|---|---|---|---|---|
 | **Official Cup** (`cup`) | 27960 | 6v6 Stopwatch, Cup-Regeln, `vg_fun 0` | 12 + 2 private Slots | keine | Cup |
-| **Official Fun** (`fun`) | 27961 | Public-Fun-Modus: Doppelsprung, Wurfmesser, Dog Tags, Kill-Serien, Killer-Info, Goomba, Schubsen, Verwundete ziehen, tot stellen, Granaten wegkicken, Admin-Spaßbefehle | 24 + 2 private | Omni-bot füllt bis 12 Spieler auf, Stärke 4 | Fun |
+| **Official Fun** (`fun`) | 27961 | Public-Fun-Modus: Doppelsprung, Wurfmesser, Dog Tags, Kill-Serien, Killer-Info, Goomba, Schubsen, Verwundete ziehen, tot stellen, Granaten wegkicken, Stolperdraht-Minen für Pioniere, Admin-Spaßbefehle | 24 + 2 private | Omni-bot füllt bis 12 Spieler auf, Stärke 4 | Fun |
 | **Official Insanity/War** (`insanity`) | 27962 | Fun-Basis + auf jeder Map ein anderer Waffenkrieg und andere Insanity-Schalter (`maps/<map>.vgfun`) | 20 + 2 private | Omni-bot füllt bis 10 Spieler auf, Stärke 5 | Fun |
 
 Map-Rotation aller drei: die sechs Original-W:ET-Maps aus `pak0.pk3`
