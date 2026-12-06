@@ -208,8 +208,9 @@ class TestBundledRequires:
         # 8 vg_fun_tyranny* cvars (admin fun commands, v0.13.0) + the 35
         # group-A cvars (drop, pickany, packthrow, adrenshare, classsteal,
         # livesteal) + the 4 weapon-war sub-cvars and 3 fun camera cvars
-        # of mod v0.14.0 (charge, pliers, smoke, missile/killer cam).
-        assert len(subs) == 205
+        # of mod v0.14.0 (charge, pliers, smoke, missile/killer cam) + the
+        # 12 Venom rotary gun cvars of mod v0.14.0.
+        assert len(subs) == 217
         for name in subs:
             assert ("vg_fun", 1) in [(r.cvar, r.value) for r in db[name].requires], name
 

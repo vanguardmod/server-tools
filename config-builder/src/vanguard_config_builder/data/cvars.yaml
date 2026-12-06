@@ -5623,6 +5623,185 @@ cvars:
       - { cvar: vg_fun_livesteal, value: 1 }
 
   # ---------------------------------------------------------------------------
+  # Fun mode: the Venom rotary gun (VanguardMod v0.14.0, settings table
+  # vg_venom_settings in src/game/bg_vg_venom.c, registered in
+  # g_vg_fun_venom.c). Holding fire spins the barrels up, then the gun
+  # fires continuously, then spins down; optional MG42-style overheating.
+  # All twelve are CVAR_ARCHIVE in the mod, ignored in cup mode (vg_fun 0)
+  # and settable per map; defaults and ranges equal the mod's table, which
+  # clamps every value. The sub-settings only require vg_fun 1, not
+  # vg_fun_venom: the weapon war `venom` also hands the gun out while
+  # vg_fun_venom is 0, and vg_fun_venom has two "on" values (1 and 2),
+  # which `requires` (equality on one value) cannot express.
+  # The mod ships no Venom model/texture/sound yet: the gun is available
+  # once the weapon assets are installed; until then the server refuses
+  # it ("Venom assets not installed"). The master's description says so,
+  # because that is the text the admin sees next to the field.
+  # The read-only asset flag vg_fun_venom_available (CVAR_ROM, set by the
+  # server's asset check at map start) is listed under not_configurable.
+  # ---------------------------------------------------------------------------
+  # Enum, not int: 0/1/2 are three distinct modes, not a quantity.
+  vg_fun_venom:
+    type: enum
+    default: "0"
+    options:
+      - { value: "0", label: "Off" }
+      - { value: "1", label: "Soldiers' mobile MG becomes the Venom" }
+      - { value: "2", label: "Everyone gets the Venom" }
+    category: fun
+    description: "Venom rotary gun (available once the weapon assets are installed): who gets it; also via the weapon war venom and the !insanity flag venom"
+    archive: true
+    secret: false
+    since_version: "v0.14.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  # The Venom's trade-off for its fire rate: no shot until the barrels are at full speed.
+  vg_fun_venom_spinup:
+    type: int
+    default: 600
+    range: [0, 3000]
+    category: fun
+    description: "Venom: ms from still barrels to full speed; it fires only at full speed (0 = fires at once)"
+    archive: true
+    secret: false
+    since_version: "v0.14.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  # Re-pressing during the spin-down starts from the current speed, so a longer spin-down makes short pauses cheaper.
+  vg_fun_venom_spindown:
+    type: int
+    default: 1000
+    range: [100, 5000]
+    category: fun
+    description: "Venom: ms from full barrel speed to still after fire is released"
+    archive: true
+    secret: false
+    since_version: "v0.14.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  # Interval, not rounds/min: lower is faster. Mod minimum 25 ms.
+  vg_fun_venom_firerate:
+    type: int
+    default: 40
+    range: [25, 200]
+    category: fun
+    description: "Venom: ms between shots at full barrel speed (40 = 1500 rounds/min; MG42: 50)"
+    archive: true
+    secret: false
+    since_version: "v0.14.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  # 14 every 40 ms = 350 damage/s, just below the MG42's 360 (body hits only).
+  vg_fun_venom_damage:
+    type: int
+    default: 14
+    range: [1, 100]
+    category: fun
+    description: "Venom: damage per bullet (MG42: 18); falls off with distance like an SMG"
+    archive: true
+    secret: false
+    since_version: "v0.14.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  # Same units as the stock weapon table; crouch/prone bonus as for the MG.
+  vg_fun_venom_spread:
+    type: int
+    default: 900
+    range: [0, 4000]
+    category: fun
+    description: "Venom: spread (SMG about 400, undeployed MG42 2500)"
+    archive: true
+    secret: false
+    since_version: "v0.14.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  # Belt size; the reserve below always holds at least one belt.
+  vg_fun_venom_clip:
+    type: int
+    default: 150
+    range: [10, 500]
+    category: fun
+    description: "Venom: rounds per belt"
+    archive: true
+    secret: false
+    since_version: "v0.14.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  # Spawn reserve = carry maximum; the mod raises it to one belt if lower.
+  vg_fun_venom_ammo:
+    type: int
+    default: 300
+    range: [0, 999]
+    category: fun
+    description: "Venom: reserve rounds at spawn and the most a player carries (at least one belt)"
+    archive: true
+    secret: false
+    since_version: "v0.14.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  # Bool: the mod's range is 0..1 (overheating off/on).
+  vg_fun_venom_heat:
+    type: bool
+    default: 1
+    category: fun
+    description: "Venom: the gun can overheat like the mobile MG42"
+    archive: true
+    secret: false
+    since_version: "v0.14.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+
+  # Heat settings also require vg_fun_venom_heat 1: they do nothing while overheating is off.
+  vg_fun_venom_heat_time:
+    type: int
+    default: 4000
+    range: [500, 20000]
+    category: fun
+    description: "Venom: ms of continuous fire until it overheats (MG42: 1500)"
+    archive: true
+    secret: false
+    since_version: "v0.14.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_venom_heat, value: 1 }
+
+  # Cooling speed; 4000 heat ms / 800 per s = 5 s from overheated to cold.
+  vg_fun_venom_cooldown:
+    type: int
+    default: 800
+    range: [100, 10000]
+    category: fun
+    description: "Venom: heat ms cooled per second (defaults: fully cool after 5 s)"
+    archive: true
+    secret: false
+    since_version: "v0.14.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_venom_heat, value: 1 }
+
+  # Lock-out after an overheat.
+  vg_fun_venom_heat_recovery:
+    type: int
+    default: 2500
+    range: [500, 10000]
+    category: fun
+    description: "Venom: ms the overheated gun stays locked (MG42: 2000)"
+    archive: true
+    secret: false
+    since_version: "v0.14.0"
+    requires:
+      - { cvar: vg_fun, value: 1 }
+      - { cvar: vg_fun_venom_heat, value: 1 }
+
+  # ---------------------------------------------------------------------------
   # WolfGuard (server-side anti-cheat — VanguardMod v0.8.0+)
   # v0.9.0 added the enforcement path: wg_announce, wg_appeal_url,
   # wg_bridge, wg_bridge_secret and wg_cvarrules. wg_bridge,
@@ -5775,6 +5954,9 @@ not_configurable:
   wg_integrity: "read-only status cvar (CVAR_ROM), set by the server itself"
   wg_agent: "read-only status cvar (CVAR_ROM), set by the server itself"
   wg_proof: "read-only status cvar (CVAR_ROM), set by the server itself"
+  # Mod v0.14.0 (g_vg_fun_venom.c): 1 when the Venom's asset check at map
+  # start found every required file; a status value, not a setting.
+  vg_fun_venom_available: "read-only (CVAR_ROM): set by the server's Venom asset check at map start; the Venom is available once the weapon assets are installed"
   # Mod v0.9.x (/vg_link, g_vg_link.c): serverinfo key with the pending
   # account-link hashes the website polls; written only by the game.
   vg_link: "read-only serverinfo key (CVAR_ROM) written by the /vg_link command"

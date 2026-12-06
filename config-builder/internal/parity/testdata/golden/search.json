@@ -242,7 +242,19 @@
    "vg_fun_livesteal_cone",
    "vg_fun_livesteal_cooldown",
    "vg_fun_livesteal_notify",
-   "vg_fun_livesteal_xp"
+   "vg_fun_livesteal_xp",
+   "vg_fun_venom",
+   "vg_fun_venom_spinup",
+   "vg_fun_venom_spindown",
+   "vg_fun_venom_firerate",
+   "vg_fun_venom_damage",
+   "vg_fun_venom_spread",
+   "vg_fun_venom_clip",
+   "vg_fun_venom_ammo",
+   "vg_fun_venom_heat",
+   "vg_fun_venom_heat_time",
+   "vg_fun_venom_cooldown",
+   "vg_fun_venom_heat_recovery"
   ]
  },
  {
@@ -445,6 +457,10 @@
    "vg_fun_drop_perplayer",
    "vg_fun_pickany",
    "vg_fun_pickany_weapons",
+   "vg_fun_venom",
+   "vg_fun_venom_spindown",
+   "vg_fun_venom_firerate",
+   "vg_fun_venom_clip",
    "wg_appeal_url"
   ]
  },
