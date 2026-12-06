@@ -24,6 +24,13 @@ Files starting with an underscore (`_base.yaml`) are *abstract* — they
 exist only to be inherited from. They're filtered out of the GUI's
 profile list and the CLI's `list-profiles` output.
 
+Since v0.10.0 the release binaries are built in Go and **embed** this
+folder at build time, so a downloaded binary has no profile files on
+disk. To add a bundled profile, add the file in your checkout and
+rebuild. For a personal profile no rebuild is needed: save and load it
+as a file from the GUI (see
+[Profile files from the GUI](#profile-files-from-the-gui-0100)).
+
 ## File structure
 
 Two shapes are accepted depending on whether the profile inherits or not.
@@ -73,6 +80,11 @@ overrides:
 A concrete profile must use `overrides:`, never `values:`. A base
 profile must use `values:`, never `overrides:`. Mixing them is a
 schema error caught at load time.
+
+Values are plain scalars: numbers, quoted or unquoted strings,
+`true` / `false`. The Go loader (v0.10.0+) rejects lists, mappings and
+YAML timestamps (an unquoted `2026-12-06`) as a value — quote such a
+string. (The legacy Python loader is less strict here.)
 
 ## How inheritance resolves
 
@@ -151,9 +163,11 @@ the offending file.
 2. Decide whether to inherit. Almost always you want
    `extends: _base` so you don't repeat the cross-profile defaults.
 3. Write only the deltas in `overrides:`.
-4. Save, then re-launch the tool or use **File → Reload cvars &
-   profiles** (Ctrl+R) in the running GUI — the new profile appears in
-   the Quick Profile bar and the Profile menu without a restart.
+4. Save and rebuild the binary (the bundled profiles are embedded at
+   build time, like `cvars.yaml`); the new profile then appears in the
+   Quick Profile bar, the Profile menu and `list-profiles`. Without
+   rebuilding, load the file in the GUI with **Profile → Load profile
+   file...** (see below).
 
 Example — a "small private LAN" profile:
 
@@ -211,6 +225,24 @@ appropriate `_base` edits:
 Write a new profile (or override in an existing one) when the change
 is only relevant to a specific use case — a tournament series, a
 particular event, your own private server.
+
+### Profile files from the GUI (0.10.0)
+
+**Profile → Save profile...** asks for a name and a description and
+writes the current editor values as a *base* profile: `profile_name`,
+`description` and a `values:` block that contains only the cvars whose
+value differs from the catalogue default (cvars unknown to the
+database, e.g. from an imported cfg, are kept). So the file says what
+you changed, and a later change of a catalogue default still reaches
+every cvar you left alone. Strings are always double-quoted, so `"1"`
+or `"yes"` stay strings.
+
+**Profile → Load profile file...** applies such a file — or any profile
+written by hand in the format above. A file with `extends:` resolves
+against the bundled profiles, so `extends: cup` plus a few `overrides:`
+("cup with my hostname") works without rebuilding. The file's stem is
+its name in the chain; unknown cvars are an error, as for bundled
+profiles.
 
 ## Validation
 

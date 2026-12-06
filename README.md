@@ -9,7 +9,7 @@ and is versioned and released independently using a tag-prefix convention.
 
 | Tool | Latest release | Description |
 |---|---|---|
-| [config-builder](config-builder/) | [v0.5.0](https://github.com/vanguardmod/server-tools/releases/tag/config-builder-v0.5.0) | Desktop GUI + CLI to generate and validate VanguardMod `server.cfg` files (profiles cup / public / scrim, YAML cvar database, cross-cvar checks; covers VanguardMod up to v0.8.1 incl. vg_fun, WolfGuard cvars and `vanguard_cup_cvarrules`) |
+| [config-builder](config-builder/) | [v0.10.0](https://github.com/vanguardmod/server-tools/releases/tag/config-builder-v0.10.0) | Desktop GUI + CLI to generate and validate VanguardMod `server.cfg` files, written in Go (profiles cup / public / scrim, YAML cvar database, cross-cvar checks, cvar search, admin levels editor; every server cvar of ETLegacy 2.83.2 and VanguardMod up to v0.14.0) |
 | [official-servers](official-servers/) | not released (run from `main`) | Ready configuration of the three official VanguardMod servers (Cup, Fun, Insanity/War): profiles, map rotations, per-map fun overrides, Omni-bot settings, admin levels, systemd units, placeholder check; [README](official-servers/README.md) / [Deutsch](official-servers/README.de.md) |
 | [updater](updater/) | not released yet (run from `main`) | `vanguard-update`: checks for and installs VanguardMod server updates from GitHub releases, with SHA-256 verification, backup and rollback |
 
@@ -20,14 +20,16 @@ Future tools will be added here as they appear.
 - **Download:** standalone binaries on the
   [Releases page](https://github.com/vanguardmod/server-tools/releases)
   (`config-builder-v*` tags), named
-  `vanguard-config-builder-<platform>-<version>[.exe]`, for
-  Linux x64 / ARM64 / x86 (32-bit) / ARMv7, Windows x64 / x86 (32-bit) /
-  ARM64 and macOS Apple Silicon / Intel. No Python install needed.
+  `vanguard-config-builder-<platform>-<version>[.exe]`, one
+  self-contained file each: with GUI for Linux x64 / ARM64, Windows
+  x64 / x86 (32-bit) and macOS Apple Silicon / Intel; **CLI only** for
+  Linux x86 (32-bit), Linux ARMv7 and Windows ARM64 (since v0.10.0).
   Linux x64 and Windows x64 are in every release, the others are
   attached when their build succeeds (see the
-  [download table](config-builder/README.md#download)). Anything else:
-  run from source with Python 3.10+.
-- **GUI:** start the binary without arguments.
+  [download table](config-builder/README.md#download), also for the
+  Linux GUI libraries). Anything else: build from source with Go 1.24+.
+- **GUI:** start the binary without arguments. Ctrl+F searches all
+  ~490 cvars.
 - **CLI:** `generate --profile cup -o server.cfg`, `validate server.cfg`,
   `list-profiles`, `list-cvars`, `diff a.cfg b.cfg` — see
   [CLI Usage](config-builder/docs/CLI_USAGE.md).

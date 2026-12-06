@@ -17,19 +17,40 @@ CI (Pfadfilter). Bug-Reports: nenn das Werkzeug und seine Version
 
 ## Bauen, Lint und Tests
 
-Python 3.10 oder neuer. Führ dieselben Prüfungen wie die CI im Ordner
-des Werkzeugs aus:
+Der **Config Builder** ist seit v0.10.0 in Go geschrieben (Go 1.24 oder
+neuer, die CI nutzt 1.27; Modul-Wurzel `config-builder/`). Dieselben
+Prüfungen wie die CI:
 
-    cd config-builder            # oder: cd updater
+    cd config-builder
+    test -z "$(gofmt -l .)"
+    go vet ./...
+    go run honnef.co/go/tools/cmd/staticcheck@2026.2.2 ./...
+    CGO_ENABLED=0 go test ./...      # Kern, CLI, Paritäts-Goldens
+    go test ./internal/gui/...       # GUI-Logik (cgo + GL/X11/Wayland-Header)
+    go build ./cmd/vanguard-config-builder   # Programm mit GUI und CLI
+
+Ein reines CLI-Programm braucht keinen C-Compiler:
+`CGO_ENABLED=0 go build -tags nogui ./cmd/vanguard-config-builder`. Der
+GUI-Build braucht cgo und unter Linux die Entwicklungspakete für
+OpenGL/X11/Wayland aus der
+[README](config-builder/README.de.md#aus-dem-quellcode-bauen) des Config
+Builders.
+
+Die alte Python-Umsetzung bleibt im Ordner, bis das Go-Release geprüft
+ist; ihre Tests laufen weiter in der CI, und zwei davon prüfen Daten,
+die auch Go nutzt (`tests/test_i18n.py` durchsucht auch die
+`i18n.T`/`i18n.N`-Literale im Go-Code). Nach Änderungen an Datendateien
+oder gemeinsamem Verhalten die Paritäts-Goldens mit
+`python tools/make_golden.py` (Python 3.13.5) erneuern:
+
+    cd config-builder
     python -m venv .venv && . .venv/bin/activate
     pip install -r requirements-dev.txt
     ruff check .
     python -m pytest tests/ -v
 
-Config Builder aus dem Quellcode starten: `pip install -e .` in
-`config-builder/`, dann `vanguard-config-builder` (GUI) oder
-`vanguard-config-builder --help` (CLI); siehe seine
-[README](config-builder/README.de.md). Der Updater ist eine einzelne
+**Updater**: Python 3.10 oder neuer, dieselben Befehle in `updater/`
+(`ruff check .`, `python -m pytest tests/ -v`). Er ist eine einzelne
 Datei nur mit Standardbibliothek (`updater/vanguard_update.py`), seine
 Tests greifen nie aufs Netz zu. `official-servers/` besteht aus Shell-
 und Konfigurationsdateien: `official-servers/tests/run_tests.sh`
@@ -48,7 +69,8 @@ ausführen und das Ergebnis committen.
   Release-Workflow nutzt den Abschnitt aus dem Changelog des Werkzeugs
   als Release-Text.
 - **Englisch und Deutsch.** Jeder sichtbare Text des Config Builders
-  braucht EN + DE, im Code (`_()`) und in den Daten-YAMLs; die
+  braucht EN + DE, im Code (Go `i18n.T()`, alte Python-Version `_()`)
+  und in den Daten-YAMLs; die
   Testsuite prüft das. Wie es geht:
   [config-builder/docs/TRANSLATIONS.md](config-builder/docs/TRANSLATIONS.md).
   Die README des Config Builders gibt es auch auf Deutsch

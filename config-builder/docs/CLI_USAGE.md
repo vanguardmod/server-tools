@@ -6,21 +6,37 @@ Ansible playbooks, CI pipelines, or just a one-off shell command.
 
 ## Invoking the CLI
 
-After installing via the standalone binary or `pip install`, the
-command is `vanguard-config-builder`:
+The release binary (`vanguard-config-builder-<platform>-<version>`,
+renamed or not) is the command; the examples call it
+`vanguard-config-builder`:
 
 ```bash
 vanguard-config-builder COMMAND [OPTIONS]
 ```
 
-If you're running from a checkout without installing:
+From a checkout, build it with Go first (module root `config-builder/`):
 
 ```bash
-python -m vanguard_config_builder COMMAND [OPTIONS]
+cd config-builder
+go build ./cmd/vanguard-config-builder                         # GUI + CLI
+CGO_ENABLED=0 go build -tags nogui ./cmd/vanguard-config-builder   # CLI only
+./vanguard-config-builder COMMAND [OPTIONS]
 ```
 
+Since v0.10.0 the binaries are built from the Go code; the CLI —
+subcommands, flags, help text, output and exit codes — is the same as in
+the Python versions up to v0.9.1, byte for byte (checked against goldens
+in CI). The legacy Python package still works from a checkout
+(`pip install -e .`, or `python -m vanguard_config_builder COMMAND`)
+until it is removed.
+
 Without a command the GUI launches — same behavior as v0.1.0's
-double-click flow.
+double-click flow. A **CLI-only build** has no GUI: the release binaries
+for Linux x86, Linux ARMv7 and Windows ARM64, and any build made with
+`-tags nogui` or `CGO_ENABLED=0`. Started without a command it prints
+"This build of the config builder has no GUI. Use a subcommand (see
+--help)." (German with `--lang de`) to stderr and exits with `3`; every
+subcommand works as usual.
 
 ### Language (`--lang`, `VGM_LANG`)
 
@@ -64,7 +80,7 @@ vanguard-config-builder generate --help
 | `0` | Success — warnings may have been printed |
 | `1` | Usage error (argparse output, e.g. missing required flag) |
 | `2` | Validation **errors** found — by `validate`, or by `generate --strict`. With `--warnings-as-errors`, warnings count too. |
-| `3` | IO / configuration error — file not found, profile not found, unwritable path |
+| `3` | IO / configuration error — file not found, profile not found, unwritable path; also a CLI-only build started without a command |
 
 CI pipelines should treat `2` as "config has problems, fix it" and
 `3` as "infrastructure issue, retry won't help".
@@ -472,4 +488,4 @@ done
 | Want to know what profiles are available | `list-profiles` |
 | Want to know what cvars exist or filter by category | `list-cvars` |
 | Want to review a config change before applying | `diff` |
-| Want the GUI for interactive editing | run the binary with no subcommand |
+| Want the GUI for interactive editing | run the binary with no subcommand (not on the CLI-only builds) |

@@ -9,7 +9,27 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+## [0.10.0] — 2026-12-06
+
+The first Go release: a native single binary (GUI + CLI) replaces the
+Python/PyInstaller build. The Python code stays in the repository until
+this release is verified.
+
 ### Changed
+
+- **Documentation for the Go release.** README / README.de: status,
+  download table with the GUI / CLI-only column (Linux x86, Linux ARMv7
+  and Windows ARM64 are CLI only), the Linux GUI libraries, the search
+  field and keyboard shortcuts, profile files, building from source with
+  Go (GUI headers, `-tags nogui`), Go build/lint/test and project
+  layout; the Windows "slow start" / folder-zip advice and the
+  PyInstaller notes are gone, the Python instructions are marked legacy.
+  `docs/CLI_USAGE.md`: binaries are Go, CLI unchanged, CLI-only builds
+  exit 3 without a subcommand. `docs/TRANSLATIONS.md`: `i18n.T`/`i18n.N`
+  in Go and how `tests/test_i18n.py` scans them.
+  `docs/CVAR_DATABASE_SCHEMA.md` / `docs/PROFILE_FORMAT.md`: the data is
+  embedded (rebuild instead of Reload), Save/Load profile file, the Go
+  loader's scalar-only profile values.
 
 - **GUI rewritten in Go with Fyne** (`internal/gui`), replacing the
   Python/tkinter GUI: a native binary that starts in well under a second
@@ -21,11 +41,24 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
   profiles, cfg import/export, "write all cvars", live preview with
   validation, admin levels editor, About, English/German switch at
   runtime (same `settings.json`).
+- **Release binaries are built with Go** instead of PyInstaller (same
+  asset names, same nine platforms). Linux x64/ARM64, Windows x64/x86
+  and macOS get the GUI; Linux x86, Linux ARMv7 and Windows ARM64 get a
+  static CLI-only build (marked "CLI only" in the release
+  table). The Linux GUI needs glibc 2.35+ and the usual OpenGL/X11
+  desktop libraries. The Windows x64 one-folder zip is gone (the Go exe
+  starts fast on its own).
 - File → "Reload cvars & profiles" (Ctrl+R) is gone: the data is
   embedded in the binary, there is nothing on disk to re-read.
 
 ### Added
 
+- **Admin right `bot` (letter `I`)** for VanguardMod v0.14.0
+  (vanguard#90): "!bot: Omni-bot control (add/kick bots, bot count,
+  difficulty)", English + German, in the admin levels editor, parser and
+  validator of both the Go and the Python tool (no more "unknown token
+  bot" warning). Like the mod it comes right before `immune`, and only
+  `*` grants it by default (levels 4 and 5).
 - **Go port, step 1: core + CLI** (Go code next to the Python package,
   module root `config-builder/`, entry point
   `cmd/vanguard-config-builder`). Every core module is ported

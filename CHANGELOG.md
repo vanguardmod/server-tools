@@ -25,6 +25,15 @@ section here is renamed to the date.
 
 ### Changed
 
+- config-builder release 0.10.0: rewritten in Go (native GUI with
+  search, instant page switches; same CLI), see its changelog.
+
+- README and `CONTRIBUTING.md` / `CONTRIBUTING.de.md`: build, lint and
+  test the config builder with Go (gofmt, go vet, staticcheck, go test,
+  GUI build headers, CLI-only `nogui` build); the Python commands stay
+  as legacy until the Python code is removed. The README's tools table
+  and "at a glance" list name the CLI-only platforms.
+
 - config-builder release 0.9.1 ("Find cvar" search with Ctrl+F, greyed
   names of cvars with an unmet prerequisite, see its changelog).
 

@@ -63,6 +63,13 @@ var Permissions = []Permission{
 	// Mod v0.13.0 fun-mode commands.
 	{"slap", "x"}, {"fling", "y"}, {"launch", "L"}, {"throw", "o"},
 	{"pip", "j"}, {"pop", "O"}, {"burn", "U"}, {"lol", "D"},
+	// Mod v0.14.0 Omni-bot control (vanguard#90). Same place as in the
+	// mod's table (after the fun commands, before immune) because the
+	// order is also the order of a written flags line and of the GUI
+	// checkboxes; only "*" grants it by default, so DefaultLevels is
+	// unchanged. Must stay in sync with PERMISSIONS in admin_levels.py
+	// (the parity goldens catch a drift).
+	{"bot", "I"},
 	{"immune", "!"},
 }
 
@@ -128,6 +135,7 @@ var PermissionLabels = map[string]string{
 	"pop":         i18n.N("!pop: knock a player's helmet off (fun mode)"),
 	"burn":        i18n.N("!burn: set a player on fire (fun mode)"),
 	"lol":         i18n.N("!lol: a player drops live grenades (fun mode)"),
+	"bot":         i18n.N("!bot: Omni-bot control (add/kick bots, bot count, difficulty)"),
 	"immune":      i18n.N("immune: only the console can target this level"),
 }
 

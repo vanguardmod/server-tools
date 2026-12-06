@@ -3,7 +3,7 @@
 This document explains the format of the cvar database that drives the
 config-builder. If you're a VanguardMod server admin and you want to
 add new cvars, change defaults, or restructure the categories shown in
-the GUI, this is the file you edit — no Python required.
+the GUI, this is the file you edit — no code changes required.
 
 ## Where it lives
 
@@ -13,14 +13,22 @@ The database is shipped at:
 config-builder/src/vanguard_config_builder/data/cvars.yaml
 ```
 
-When the config-builder is installed via `pip` it sits next to the
-package code; when it's run as a standalone PyInstaller binary it
-lives inside the bundle and is extracted to a temporary directory at
-launch. Either way, you don't address it directly — the tool reads it
-automatically.
+Since v0.10.0 the release binaries are built in Go, which **embeds**
+this file (with the profiles and translations) into the binary at build
+time (`src/vanguard_config_builder/data/embed.go`). There is no copy on
+disk to edit next to a downloaded binary, and nothing is extracted at
+launch. The legacy Python package (until it is removed) reads the same
+file from its package directory.
 
 If you maintain a fork or want to ship your own cvar set, edit this
-file in your checkout and run / package the tool from your tree.
+file in your checkout and rebuild (`go build ./cmd/vanguard-config-builder`
+in `config-builder/`, see the [README](../README.md#run-from-source)).
+
+Both implementations apply the same load-time checks (types, ranges,
+enum membership, `requires` references and cycles, rules). A broken file
+is reported with the same consistency messages; the wording of pure
+schema errors (unknown field, wrong type) can differ slightly between
+the Go loader and pydantic, but names the same field.
 
 ## Top-level structure
 
@@ -448,10 +456,13 @@ You'll see a message in the GUI dialog or in the CLI's stderr.
    key, German text as value. `tests/test_i18n.py` fails otherwise, and
    also when you *edit* an English text without updating its German
    entry. See [Translations](TRANSLATIONS.md).
-6. Save, then either re-launch the tool or use **File → Reload cvars &
-   profiles** (Ctrl+R) in the running GUI. The reload keeps the values
-   you already entered; if the edited file is invalid, an error dialog
-   shows the loader message and the GUI keeps the previous data.
+6. Save, rebuild (`go build ./cmd/vanguard-config-builder`) and start
+   the new binary. `CGO_ENABLED=0 go test ./...` loads the catalogue
+   with every check, and the parity goldens need a refresh
+   (`python tools/make_golden.py`). If the file is invalid, the tool
+   reports the loader message at start and exits. (The GUI's *Reload
+   cvars & profiles*, Ctrl+R, of the Python versions is gone since
+   v0.10.0: the data is embedded.)
 
 Example — adding `g_logSync`:
 
