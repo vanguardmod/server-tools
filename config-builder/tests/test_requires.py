@@ -207,8 +207,9 @@ class TestBundledRequires:
         # group-B cvars (kick, panzer, rockets, shootable, dynamite) + the
         # 8 vg_fun_tyranny* cvars (admin fun commands, v0.13.0) + the 35
         # group-A cvars (drop, pickany, packthrow, adrenshare, classsteal,
-        # livesteal).
-        assert len(subs) == 198
+        # livesteal) + the 4 weapon-war sub-cvars and 3 fun camera cvars
+        # of mod v0.14.0 (charge, pliers, smoke, missile/killer cam).
+        assert len(subs) == 205
         for name in subs:
             assert ("vg_fun", 1) in [(r.cvar, r.value) for r in db[name].requires], name
 
@@ -288,15 +289,58 @@ class TestBundledRequires:
         ]
 
     def test_fun_pack_weaponwar_only_knows_the_mod_words(self) -> None:
-        # The empty default means "off"; anything but the four words the
+        # The empty default means "off"; anything but the words the
         # mod parses is an error instead of a silently disabled war.
         # "off"/"none" are the mod's explicit "no war" spellings
         # (vanguard#58, vg_FM_ParseWeaponWar), accepted since 0.8.
+        # grenade .. pistol are the mod v0.14.0 modes (mode table in
+        # bg_vg_funwar.c); pinned in order so a dropped or reordered mode
+        # shows up here, not only in the GUI dropdown.
         db = load_cvar_database(default_database_path())
         assert db["vg_fun_weaponwar"].default == ""
         assert [o.value for o in db["vg_fun_weaponwar"].options] == [
-            "", "panzer", "sniper", "rifle", "knife", "off", "none",
+            "", "panzer", "sniper", "rifle", "knife",
+            "grenade", "riflenade", "flamethrower", "poison", "smoke",
+            "binoculars", "pliers", "mortar", "smg", "mg", "pistol",
+            "off", "none",
         ]
+
+    def test_weaponwar_v014_sub_cvars_match_the_mod_clamps(self) -> None:
+        # Mod v0.14.0 (vg_FunMods_Refresh / bg_vg_funwar.c /
+        # g_vg_fun_cams.c): defaults are the registered defaults (= cup
+        # values), ranges the clamps. ammo_regen gained -1 (= never).
+        db = load_cvar_database(default_database_path())
+        expected = {
+            "vg_fun_weaponwar_ammo_regen":    (0,   (-1, 300)),
+            "vg_fun_weaponwar_charge":        (0.0, (0.0, 1.0)),
+            "vg_fun_weaponwar_pliers_damage": (25,  (1, 200)),
+            "vg_fun_weaponwar_pliers_rate":   (500, (100, 2000)),
+            "vg_fun_weaponwar_smoke_damage":  (5,   (0, 50)),
+            "vg_fun_killercam_time":          (3,   (1, 10)),
+        }
+        for name, (default, rng) in expected.items():
+            cvar = db[name]
+            assert cvar.default == default, name
+            assert tuple(cvar.range) == rng, name
+        assert db["vg_fun_killercam"].default == 0
+        assert db["vg_fun_missilecam"].default == 0
+        assert [f.value for f in db["vg_fun_missilecam"].flags] == [1, 2]
+        for name in ("vg_fun_weaponwar_charge", "vg_fun_weaponwar_pliers_damage",
+                     "vg_fun_weaponwar_pliers_rate", "vg_fun_weaponwar_smoke_damage",
+                     "vg_fun_missilecam", "vg_fun_killercam",
+                     "vg_fun_killercam_time"):
+            assert db[name].since_version == "v0.14.0", name
+            assert db[name].requires[0].cvar == "vg_fun", name
+
+    def test_weaponwar_v014_values_validate(self) -> None:
+        import vanguard_config_builder as m
+        from vanguard_config_builder.core.issues import errors_only
+        for value in ("grenade", "smoke", "pliers", "pistol"):
+            assert errors_only(m.validate({"vg_fun": 1, "vg_fun_weaponwar": value})) == [], value
+        assert errors_only(m.validate({"vg_fun": 1, "vg_fun_weaponwar_ammo_regen": -1})) == []
+        assert errors_only(m.validate({"vg_fun": 1, "vg_fun_weaponwar_ammo_regen": -2})) != []
+        assert errors_only(m.validate({"vg_fun": 1, "vg_fun_missilecam": 3})) == []
+        assert errors_only(m.validate({"vg_fun": 1, "vg_fun_missilecam": 4})) != []
 
 
 # ---------------------------------------------------------------------------
