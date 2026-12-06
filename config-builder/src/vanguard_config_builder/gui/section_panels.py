@@ -308,7 +308,34 @@ def build_category_tab(
         # Each cvar uses two grid rows: input row + description row.
         row += 2
 
+    # 0.10.1 (owner: "when my mouse is over an input field I can't
+    # scroll anymore"): ttk.Spinbox and ttk.Combobox have class bindings
+    # for the wheel that step the value / the selection — the wheel over
+    # a number field silently changed it (sv_fps 20 -> 19, netcode
+    # profile public -> custom) instead of only scrolling the form. A
+    # binding on the widget itself runs before the class binding;
+    # scrolling the page there and returning "break" skips the class
+    # binding (and the global one, which would scroll a second time).
+    # Plain entries get the same binding so every field behaves alike.
+    def wheel_scrolls_page(event: Any) -> str:
+        on_wheel(event)
+        return "break"
+
+    for field in _descendants(inner):
+        if isinstance(field, (ttk.Spinbox, ttk.Combobox, ttk.Entry)):
+            for seq in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+                field.bind(seq, wheel_scrolls_page)
+
     return outer
+
+
+def _descendants(widget: tk.Misc) -> list[tk.Misc]:
+    """All widgets below *widget* (bitmask blocks nest their inputs)."""
+    out: list[tk.Misc] = []
+    for child in widget.winfo_children():
+        out.append(child)
+        out.extend(_descendants(child))
+    return out
 
 
 def build_cvar_row(

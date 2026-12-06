@@ -196,3 +196,40 @@ func TestBitmaskSync(t *testing.T) {
 		t.Fatal("set() did not tick the boxes of the value's bits")
 	}
 }
+
+// TestWheelOverEntryScrollsPage pins the 0.10.1 fix for "when my mouse
+// is over an input field I can't scroll anymore": a wheel event over a
+// number field, a text field and an admin-levels entry must move the
+// page's scroll container (wheel.go). test.Scroll picks the target the
+// same way the desktop driver does (deepest Scrollable under the
+// pointer), so before the fix it hit the entry's inner scroller and the
+// page offset stayed put.
+func TestWheelOverEntryScrollsPage(t *testing.T) {
+	u := newTestUI(t)
+	buildAll(u)
+	c := u.win.Canvas()
+	drv := fyne.CurrentApp().Driver()
+	for _, name := range []string{"vg_fun_tyranny_cooldown", "sv_hostname"} {
+		// Jump there first: selects the page and scrolls the row into
+		// view, away from the top, so both wheel directions can move.
+		u.search.entry.SetText(name)
+		u.search.list.Select(0)
+		r := u.rows[name]
+		obj, ok := r.focus.(fyne.CanvasObject)
+		if !ok {
+			t.Fatalf("%s: focus target is not a canvas object", name)
+		}
+		pos := drv.AbsolutePositionForObject(obj).Add(fyne.NewPos(5, 5))
+		before := r.page.scroll.Offset.Y
+		test.Scroll(c, pos, 0, -60) // wheel down
+		after := r.page.scroll.Offset.Y
+		if after == before {
+			test.Scroll(c, pos, 0, 60) // already at the bottom: wheel up
+			after = r.page.scroll.Offset.Y
+		}
+		if after == before {
+			t.Errorf("%s: wheel over the field did not scroll the page (offset %v)", name, before)
+		}
+		u.search.entry.SetText("")
+	}
+}

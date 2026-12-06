@@ -98,6 +98,10 @@ func (u *ui) buildAdminLevelsPage() fyne.CanvasObject {
 	intro := widget.NewLabel(i18n.T("Levels of the admin system: number, name, greeting and the commands each level may use. Saved as the levels file (vg_adminlevels) in the mod's home directory; the admin database (vg_admin.db) is managed by the server and not edited here."))
 	intro.Wrapping = fyne.TextWrapWord
 
+	// The page's scroll container, assigned at the end; the wheel over
+	// the three entries is forwarded to it (wheel.go, 0.10.1).
+	var pageScroll *container.Scroll
+	scrollTarget := func() *container.Scroll { return pageScroll }
 	levelEntry := widget.NewEntry()
 	nameEntry := widget.NewEntry()
 	greetEntry := widget.NewEntry()
@@ -347,9 +351,9 @@ func (u *ui) buildAdminLevelsPage() fyne.CanvasObject {
 		return container.New(&labelColumn{w: 122, gap: 8}, widget.NewLabel(label), input)
 	}
 	right := container.NewVBox(
-		field(i18n.T("Level number"), container.New(&fixedWidth{w: numberWidth}, levelEntry)),
-		field(i18n.T("Name"), nameEntry),
-		field(i18n.T("Greeting"), greetEntry),
+		field(i18n.T("Level number"), wheelThrough(container.New(&fixedWidth{w: numberWidth}, levelEntry), scrollTarget)),
+		field(i18n.T("Name"), wheelThrough(nameEntry, scrollTarget)),
+		field(i18n.T("Greeting"), wheelThrough(greetEntry, scrollTarget)),
 		greetPreview, letters)
 
 	// 2x2 grid instead of one row of three: the German labels
@@ -372,7 +376,8 @@ func (u *ui) buildAdminLevelsPage() fyne.CanvasObject {
 	selectIndex(st.selected)
 	// Two-way scroll for the same reason as the cvar pages (page.go):
 	// never let the page's minimum width move the split divider.
-	return container.NewScroll(container.NewPadded(content))
+	pageScroll = container.NewScroll(container.NewPadded(content))
+	return pageScroll
 }
 
 // saveLevelsFile writes the levels to path after validation and calls

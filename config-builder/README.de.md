@@ -4,8 +4,13 @@ Desktop-GUI und CLI, um `server.cfg`-Dateien für VanguardMod zu erzeugen und zu
 prüfen — ohne Cvars von Hand im Texteditor zu pflegen. Die ausführliche
 Dokumentation ist auf Englisch: [README.md](README.md).
 
-**Stand:** aktuelles Release **v0.10.0** (`config-builder-v0.10.0`), das
-erste in **Go** gebaute: ein natives Programm, das in unter einer Sekunde
+**Stand:** aktuelles Release **v0.10.1** (`config-builder-v0.10.1`: die
+Presets schreiben `g_customConfig ""`, damit ETLegacys
+`configs/defaultpublic.config` nicht mehr bei jedem Mapstart Klassenlimits,
+Warmup und Teamausgleich zurücksetzt; das Cup-Preset setzt zusätzlich
+`sv_wh_active 1` und `g_pronedelay 1`; der Validator warnt, wenn
+`defaultpublic` Werte der cfg überschreiben würde). v0.10.0 war das
+erste in **Go** gebaute Release: ein natives Programm, das in unter einer Sekunde
 startet und Seiten sofort wechselt (gemessen rund 2,4-mal schneller bis
 zum ersten Fenster und 4-mal schneller bis zur Fun-Modus-Seite als die
 Python-Version); ein immer sichtbares Suchfeld über der Bereichsliste
@@ -124,7 +129,7 @@ Fertige Programme gibt es unter
 `config-builder-v*`), je eine eigenständige Datei pro Plattform, nichts
 zu installieren:
 
-| Plattform | Datei (`<version>` z. B. `v0.10.0`) | GUI | Hinweise |
+| Plattform | Datei (`<version>` z. B. `v0.10.1`) | GUI | Hinweise |
 |---|---|---|---|
 | Linux x64 | `vanguard-config-builder-linux-x64-<version>` | ja | in jedem Release; glibc 2.35+ (Ubuntu 22.04+, Debian 12+), Desktop-Bibliotheken siehe unten |
 | Linux ARM64 | `vanguard-config-builder-linux-arm64-<version>` | ja | Raspberry Pi 3/4/5 mit 64-Bit-System, ARM-Server; glibc 2.35+ |

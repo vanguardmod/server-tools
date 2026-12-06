@@ -33,3 +33,7 @@ overrides:
   # so the generated cfg states it instead of relying on the default.
   vanguard_cup_cvarrules: 1
   vanguard_dev: 1
+  # 0.10.1: practice runs the cup netcode profile, so it gets the cup's
+  # engine anti-wallhack too (WolfGuard's integrity check would report
+  # "weak:sv_wh_active" otherwise).
+  sv_wh_active: 1

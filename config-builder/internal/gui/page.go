@@ -317,7 +317,9 @@ func (u *ui) buildInput(r *cvarRow, c *cvarInfo) (fyne.CanvasObject, bool) {
 		e.PlaceHolder = formatNumber(lo) + ".." + formatNumber(hi)
 		r.set = func(text string) { e.SetText(text) }
 		r.focus = e
-		return container.NewHBox(container.New(&fixedWidth{w: numberWidth}, e), minus, plus), false
+		// wheelThrough (wheel.go): the wheel over the field scrolls the
+		// page instead of being eaten by the entry's inner scroller.
+		return container.NewHBox(wheelThrough(container.New(&fixedWidth{w: numberWidth}, e), r.pageScroll), minus, plus), false
 
 	case c.Type == "int" || c.Type == "float":
 		// Unbounded numbers and "25%" team limits: free text.
@@ -326,7 +328,7 @@ func (u *ui) buildInput(r *cvarRow, c *cvarInfo) (fyne.CanvasObject, bool) {
 		e.OnChanged = changed
 		r.set = func(text string) { e.SetText(text) }
 		r.focus = e
-		return container.New(&fixedWidth{w: numberWidth}, e), false
+		return wheelThrough(container.New(&fixedWidth{w: numberWidth}, e), r.pageScroll), false
 	}
 	// string (secret ones masked)
 	var e *widget.Entry
@@ -339,7 +341,16 @@ func (u *ui) buildInput(r *cvarRow, c *cvarInfo) (fyne.CanvasObject, bool) {
 	e.OnChanged = changed
 	r.set = func(text string) { e.SetText(text) }
 	r.focus = e
-	return e, true
+	return wheelThrough(e, r.pageScroll), true
+}
+
+// pageScroll is the scroll container of the row's page, the target of
+// the wheel pass-through (wheel.go); nil until the page is assembled.
+func (r *cvarRow) pageScroll() *container.Scroll {
+	if r.page == nil {
+		return nil
+	}
+	return r.page.scroll
 }
 
 // formatNumber prints a range bound without a pointless ".0".

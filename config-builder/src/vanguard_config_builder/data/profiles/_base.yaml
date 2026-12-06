@@ -21,6 +21,13 @@ values:
   # from a profile shows up as a VanguardMod server in the browser until
   # the admin types the real name. Concrete profiles may override it.
   sv_hostname: "VanguardMod Server"
+  # 0.10.1: load no configs/*.config at map start. The engine default
+  # "defaultpublic" re-applies public values (class limits -1,
+  # g_doWarmup 0, g_teamForceBalance 1, ...) on every map start and
+  # silently undid the cup preset on the official servers. Every value
+  # a preset relies on is therefore written explicitly below / in the
+  # concrete profiles instead of coming from that file.
+  g_customConfig: ""
   g_speed: 320
   g_gravity: 800
   g_knockback: 1000

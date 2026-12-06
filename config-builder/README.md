@@ -3,7 +3,12 @@
 Desktop GUI tool for generating and validating VanguardMod `server.cfg`
 files. Save server admins the pain of hand-editing cvars in a text editor.
 
-**Status:** latest release **v0.10.0** (`config-builder-v0.10.0`, the
+**Status:** latest release **v0.10.1** (`config-builder-v0.10.1`: the
+presets write `g_customConfig ""`, so ETLegacy's
+`configs/defaultpublic.config` no longer resets class limits, warmup and
+team balance at every map start; the cup preset adds `sv_wh_active 1`
+and `g_pronedelay 1`; the validator warns when `defaultpublic` would
+override a cfg's values). v0.10.0 was the
 first release built in **Go**: a native program that opens in under a
 second and switches pages instantly — measured about 2.4x faster to the
 first window and 4x faster to the Fun Mode page than the Python
@@ -27,7 +32,7 @@ attached to every GitHub Release of this repository: pick the newest
 [Releases page](https://github.com/vanguardmod/server-tools/releases).
 Asset names follow `vanguard-config-builder-<platform>-<version>[.exe]`:
 
-| Platform | Asset (`<version>` e.g. `v0.10.0`) | GUI | Notes |
+| Platform | Asset (`<version>` e.g. `v0.10.1`) | GUI | Notes |
 |---|---|---|---|
 | Linux x64 | `vanguard-config-builder-linux-x64-<version>` | yes | always included; glibc 2.35+ (Ubuntu 22.04+, Debian 12+), desktop libraries see below |
 | Linux ARM64 (aarch64) | `vanguard-config-builder-linux-arm64-<version>` | yes | Raspberry Pi 3/4/5 with 64-bit OS, ARM servers; glibc 2.35+ |
@@ -66,9 +71,9 @@ Run the binary without arguments for the GUI, or with a subcommand for
 the CLI. On Linux and macOS make it executable first:
 
 ```bash
-chmod +x vanguard-config-builder-linux-x64-v0.10.0
-./vanguard-config-builder-linux-x64-v0.10.0 generate --profile cup -o server.cfg
-./vanguard-config-builder-linux-x64-v0.10.0 validate server.cfg
+chmod +x vanguard-config-builder-linux-x64-v0.10.1
+./vanguard-config-builder-linux-x64-v0.10.1 generate --profile cup -o server.cfg
+./vanguard-config-builder-linux-x64-v0.10.1 validate server.cfg
 ```
 
 The macOS binaries are not notarized by Apple. After downloading,
@@ -76,7 +81,7 @@ clear the quarantine flag once (or allow the binary under System
 Settings → Privacy & Security):
 
 ```bash
-xattr -d com.apple.quarantine vanguard-config-builder-macos-arm64-v0.10.0
+xattr -d com.apple.quarantine vanguard-config-builder-macos-arm64-v0.10.1
 ```
 
 The Windows x64 and x86 binaries are built as GUI programs: CLI

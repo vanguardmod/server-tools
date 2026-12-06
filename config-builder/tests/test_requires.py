@@ -227,15 +227,16 @@ class TestBundledRequires:
 
     def test_warmup_message_is_unchanged_from_v010(self) -> None:
         # Exact v0.1.0 wording — CI pipelines may grep for it.
-        assert m.validate({"g_warmup": 90, "g_doWarmup": 0}) == [
+        # g_customConfig "": keep the 0.10.1 defaultpublic warning out.
+        assert m.validate({"g_warmup": 90, "g_doWarmup": 0, "g_customConfig": ""}) == [
             "g_warmup is set but g_doWarmup=0 — warmup will be ignored",
         ]
         # A changed value with warmup off still warns, like v0.1.0.
-        assert m.validate({"g_warmup": 30, "g_doWarmup": "0"}) != []
-        assert m.validate({"g_warmup": 0, "g_doWarmup": 0}) == []
+        assert m.validate({"g_warmup": 30, "g_doWarmup": "0", "g_customConfig": ""}) != []
+        assert m.validate({"g_warmup": 0, "g_doWarmup": 0, "g_customConfig": ""}) == []
         # 0.6: the source default (60) never warns: a fresh GUI has
         # every field at its default and must start without warnings.
-        assert m.validate({"g_warmup": 60, "g_doWarmup": 0}) == []
+        assert m.validate({"g_warmup": 60, "g_doWarmup": 0, "g_customConfig": ""}) == []
 
     def test_changed_fun_cvar_with_fun_off_warns(self) -> None:
         issues = m.validate({"vg_fun": 0, "vg_fun_doublejump": 1})
