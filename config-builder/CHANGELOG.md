@@ -9,6 +9,35 @@ Tags follow the monorepo prefix convention: `config-builder-vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+## [0.12.0] — 2026-12-06
+
+Cvar database for mod v0.16.0 (released 2026-12-06).
+
+<!-- The two "Added" entries below were merged into the [0.11.0] section by mistake
+     (merge-conflict resolution after that tag); config-builder v0.11.0 did not ship them. -->
+
+### Added
+
+- **Hide 'n Seek (mod v0.16.0).** The catalogue knows the 29
+  `vg_fun_hns*` cvars of the new fun mode (one team hides, the other
+  seeks; seekers frozen and blind in the hide phase, infection, taunts,
+  XP, Omni-bot handling): master switch, phase times, round limit,
+  pick / team mode, infection, speeds, the two loadout words (weapon-war
+  words or `class`), taunt bitmask, sound and timing, XP rewards and the
+  bots mode. Defaults and ranges equal the mod's table
+  (`src/game/bg_vg_hns.c`); every sub-cvar requires `vg_fun 1` and
+  `vg_fun_hns 1`. EN + DE texts, goldens regenerated.
+- **Server banners and level editor (mod v0.16.0).** The catalogue
+  knows `vg_banners`, `vg_banners_interval` (10-3600 s),
+  `vg_banners_order` (file order / random) and `vg_banners_file` (same
+  file-name rule as the admin files), with German texts. The admin
+  levels editor (Python and Go) knows the two new permissions `banner`
+  (letter `d`, part of `*`) and `leveledit` (letter `C`, **not** part
+  of `*`, like `immune`); the default level 5 is now
+  `* immune leveledit`, a level with everything is written as
+  `* leveledit immune`, and the file header says what `*` leaves out.
+  Goldens regenerated.
+
 ### Changed
 
 - **`vg_fun_tripmines_classes` is deprecated** (mod: the trip mine is
@@ -27,15 +56,6 @@ Cvar database for mod v0.15.0 (released 2026-12-06).
 
 ### Added
 
-- **Hide 'n Seek (mod v0.16.0).** The catalogue knows the 29
-  `vg_fun_hns*` cvars of the new fun mode (one team hides, the other
-  seeks; seekers frozen and blind in the hide phase, infection, taunts,
-  XP, Omni-bot handling): master switch, phase times, round limit,
-  pick / team mode, infection, speeds, the two loadout words (weapon-war
-  words or `class`), taunt bitmask, sound and timing, XP rewards and the
-  bots mode. Defaults and ranges equal the mod's table
-  (`src/game/bg_vg_hns.c`); every sub-cvar requires `vg_fun 1` and
-  `vg_fun_hns 1`. EN + DE texts, goldens regenerated.
 - **`vg_progressdb`** (mod v0.15.0): VanguardMod's own SQLite file for
   XP save, prestige and skill rating, default `vg_progress.db`. New
   catalogue format `db_file_or_empty` checks the mod's rule
@@ -54,17 +74,6 @@ Cvar database for mod v0.15.0 (released 2026-12-06).
   limits, wire visibility and charge cost, with the mod's defaults and
   ranges and German texts. The read-only asset count
   `vg_fun_tripmines_assets` is listed as not configurable.
-- **Server banners and level editor (mod v0.16.0).** The catalogue
-  knows `vg_banners`, `vg_banners_interval` (10-3600 s),
-  `vg_banners_order` (file order / random) and `vg_banners_file` (same
-  file-name rule as the admin files), with German texts. The admin
-  levels editor (Python and Go) knows the two new permissions `banner`
-  (letter `d`, part of `*`) and `leveledit` (letter `C`, **not** part
-  of `*`, like `immune`); the default level 5 is now
-  `* immune leveledit`, a level with everything is written as
-  `* leveledit immune`, and the file header says what `*` leaves out.
-  Goldens regenerated.
-
 ### Changed
 
 - **Release marks follow mod v0.15.0**, whose release builds carry

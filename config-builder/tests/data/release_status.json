@@ -1,6 +1,6 @@
 {
-  "mod_ref": "v0.15.0",
-  "commit": "13b292a52b6b6cfd6ea517b97a4c626b308d7ae6",
+  "mod_ref": "v0.16.0",
+  "commit": "2b369ef53c12bf2c7dfeed8f386af48262e2286a",
   "cvars": {
     "db_mode": {
       "status": "no_effect",
